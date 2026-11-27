@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Agency: 'Agency',
   AgencyMember: 'AgencyMember',
+  AgencyInvitation: 'AgencyInvitation',
   Customer: 'Customer',
   Itinerary: 'Itinerary',
   ItineraryDay: 'ItineraryDay',
@@ -107,6 +108,7 @@ export const AgencyScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   legalName: 'legalName',
+  businessRegistrationNumber: 'businessRegistrationNumber',
   email: 'email',
   phone: 'phone',
   website: 'website',
@@ -145,6 +147,24 @@ export const AgencyMemberScalarFieldEnum = {
 } as const
 
 export type AgencyMemberScalarFieldEnum = (typeof AgencyMemberScalarFieldEnum)[keyof typeof AgencyMemberScalarFieldEnum]
+
+
+export const AgencyInvitationScalarFieldEnum = {
+  id: 'id',
+  agencyId: 'agencyId',
+  email: 'email',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  status: 'status',
+  invitedById: 'invitedById',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgencyInvitationScalarFieldEnum = (typeof AgencyInvitationScalarFieldEnum)[keyof typeof AgencyInvitationScalarFieldEnum]
 
 
 export const CustomerScalarFieldEnum = {
@@ -255,6 +275,7 @@ export const InvoiceScalarFieldEnum = {
   agencyPhone: 'agencyPhone',
   agencyAddress: 'agencyAddress',
   agencyLogoUrl: 'agencyLogoUrl',
+  agencyTaxRegistrationNumber: 'agencyTaxRegistrationNumber',
   customerName: 'customerName',
   customerEmail: 'customerEmail',
   customerPhone: 'customerPhone',
@@ -447,7 +468,19 @@ export const AgencyDocumentSettingsScalarFieldEnum = {
   invoiceTemplateId: 'invoiceTemplateId',
   invoiceShowLogo: 'invoiceShowLogo',
   invoiceShowFooter: 'invoiceShowFooter',
+  quotationTemplateId: 'quotationTemplateId',
+  quotationShowLogo: 'quotationShowLogo',
+  quotationShowFooter: 'quotationShowFooter',
   footerText: 'footerText',
+  letterheadLogoPosition: 'letterheadLogoPosition',
+  letterheadLogoSize: 'letterheadLogoSize',
+  letterheadHeaderHeight: 'letterheadHeaderHeight',
+  letterheadFooterHeight: 'letterheadFooterHeight',
+  letterheadMarginTop: 'letterheadMarginTop',
+  letterheadMarginRight: 'letterheadMarginRight',
+  letterheadMarginBottom: 'letterheadMarginBottom',
+  letterheadMarginLeft: 'letterheadMarginLeft',
+  letterheadShowAgencyDetails: 'letterheadShowAgencyDetails',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

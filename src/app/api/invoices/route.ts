@@ -170,6 +170,7 @@ export async function GET(request: NextRequest) {
       {
         invoices,
         total: invoices.length,
+        currentUserRole: membership.role,
       },
       { status: 200 }
     );
@@ -288,6 +289,26 @@ export async function POST(request: NextRequest) {
     if (!membership) {
       return NextResponse.json(
         { error: "No active agency membership found." },
+        { status: 403 }
+      );
+    }
+
+    // RBAC: STAFF can create draft invoices only.
+    // OWNER and ADMIN can create and issue invoices.
+    if (membership.role === "STAFF" && action === "ISSUE") {
+      return NextResponse.json(
+        {
+          error: "Only an OWNER or ADMIN can issue invoices.",
+        },
+        { status: 403 }
+      );
+    }
+
+    if (!["OWNER", "ADMIN", "STAFF"].includes(membership.role)) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to create invoices.",
+        },
         { status: 403 }
       );
     }
@@ -612,7 +633,9 @@ export async function POST(request: NextRequest) {
           agencyPhone: sourceQuotation?.agencyPhone ?? agency.phone,
           agencyAddress: sourceQuotation?.agencyAddress ?? (agencyAddress || null),
           agencyLogoUrl: sourceQuotation?.agencyLogoUrl ?? agency.logoUrl,
-
+          agencyTaxRegistrationNumber:
+          billingSettings?.taxRegistrationNumber ?? null,
+          
           // Customer information snapshot
           customerName,
           customerEmail: customer.email,

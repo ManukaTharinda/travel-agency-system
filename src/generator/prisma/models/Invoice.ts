@@ -59,6 +59,7 @@ export type InvoiceMinAggregateOutputType = {
   agencyPhone: string | null
   agencyAddress: string | null
   agencyLogoUrl: string | null
+  agencyTaxRegistrationNumber: string | null
   customerName: string | null
   customerEmail: string | null
   customerPhone: string | null
@@ -97,6 +98,7 @@ export type InvoiceMaxAggregateOutputType = {
   agencyPhone: string | null
   agencyAddress: string | null
   agencyLogoUrl: string | null
+  agencyTaxRegistrationNumber: string | null
   customerName: string | null
   customerEmail: string | null
   customerPhone: string | null
@@ -135,6 +137,7 @@ export type InvoiceCountAggregateOutputType = {
   agencyPhone: number
   agencyAddress: number
   agencyLogoUrl: number
+  agencyTaxRegistrationNumber: number
   customerName: number
   customerEmail: number
   customerPhone: number
@@ -193,6 +196,7 @@ export type InvoiceMinAggregateInputType = {
   agencyPhone?: true
   agencyAddress?: true
   agencyLogoUrl?: true
+  agencyTaxRegistrationNumber?: true
   customerName?: true
   customerEmail?: true
   customerPhone?: true
@@ -231,6 +235,7 @@ export type InvoiceMaxAggregateInputType = {
   agencyPhone?: true
   agencyAddress?: true
   agencyLogoUrl?: true
+  agencyTaxRegistrationNumber?: true
   customerName?: true
   customerEmail?: true
   customerPhone?: true
@@ -269,6 +274,7 @@ export type InvoiceCountAggregateInputType = {
   agencyPhone?: true
   agencyAddress?: true
   agencyLogoUrl?: true
+  agencyTaxRegistrationNumber?: true
   customerName?: true
   customerEmail?: true
   customerPhone?: true
@@ -394,6 +400,7 @@ export type InvoiceGroupByOutputType = {
   agencyPhone: string | null
   agencyAddress: string | null
   agencyLogoUrl: string | null
+  agencyTaxRegistrationNumber: string | null
   customerName: string
   customerEmail: string | null
   customerPhone: string | null
@@ -455,6 +462,7 @@ export type InvoiceWhereInput = {
   agencyPhone?: Prisma.StringNullableFilter<"Invoice"> | string | null
   agencyAddress?: Prisma.StringNullableFilter<"Invoice"> | string | null
   agencyLogoUrl?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  agencyTaxRegistrationNumber?: Prisma.StringNullableFilter<"Invoice"> | string | null
   customerName?: Prisma.StringFilter<"Invoice"> | string
   customerEmail?: Prisma.StringNullableFilter<"Invoice"> | string | null
   customerPhone?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -499,6 +507,7 @@ export type InvoiceOrderByWithRelationInput = {
   agencyPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   agencyAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   agencyLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  agencyTaxRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -547,6 +556,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   agencyPhone?: Prisma.StringNullableFilter<"Invoice"> | string | null
   agencyAddress?: Prisma.StringNullableFilter<"Invoice"> | string | null
   agencyLogoUrl?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  agencyTaxRegistrationNumber?: Prisma.StringNullableFilter<"Invoice"> | string | null
   customerName?: Prisma.StringFilter<"Invoice"> | string
   customerEmail?: Prisma.StringNullableFilter<"Invoice"> | string | null
   customerPhone?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -591,6 +601,7 @@ export type InvoiceOrderByWithAggregationInput = {
   agencyPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   agencyAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   agencyLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  agencyTaxRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -637,6 +648,7 @@ export type InvoiceScalarWhereWithAggregatesInput = {
   agencyPhone?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   agencyAddress?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   agencyLogoUrl?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
+  agencyTaxRegistrationNumber?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   customerName?: Prisma.StringWithAggregatesFilter<"Invoice"> | string
   customerEmail?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   customerPhone?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
@@ -671,6 +683,7 @@ export type InvoiceCreateInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -715,6 +728,7 @@ export type InvoiceUncheckedCreateInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -751,6 +765,7 @@ export type InvoiceUpdateInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -795,6 +810,7 @@ export type InvoiceUncheckedUpdateInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -835,6 +851,7 @@ export type InvoiceCreateManyInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -869,6 +886,7 @@ export type InvoiceUpdateManyMutationInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -907,6 +925,7 @@ export type InvoiceUncheckedUpdateManyInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -960,6 +979,7 @@ export type InvoiceCountOrderByAggregateInput = {
   agencyPhone?: Prisma.SortOrder
   agencyAddress?: Prisma.SortOrder
   agencyLogoUrl?: Prisma.SortOrder
+  agencyTaxRegistrationNumber?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
   customerPhone?: Prisma.SortOrder
@@ -1007,6 +1027,7 @@ export type InvoiceMaxOrderByAggregateInput = {
   agencyPhone?: Prisma.SortOrder
   agencyAddress?: Prisma.SortOrder
   agencyLogoUrl?: Prisma.SortOrder
+  agencyTaxRegistrationNumber?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
   customerPhone?: Prisma.SortOrder
@@ -1045,6 +1066,7 @@ export type InvoiceMinOrderByAggregateInput = {
   agencyPhone?: Prisma.SortOrder
   agencyAddress?: Prisma.SortOrder
   agencyLogoUrl?: Prisma.SortOrder
+  agencyTaxRegistrationNumber?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
   customerPhone?: Prisma.SortOrder
@@ -1288,6 +1310,7 @@ export type InvoiceCreateWithoutAgencyInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1330,6 +1353,7 @@ export type InvoiceUncheckedCreateWithoutAgencyInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1399,6 +1423,7 @@ export type InvoiceScalarWhereInput = {
   agencyPhone?: Prisma.StringNullableFilter<"Invoice"> | string | null
   agencyAddress?: Prisma.StringNullableFilter<"Invoice"> | string | null
   agencyLogoUrl?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  agencyTaxRegistrationNumber?: Prisma.StringNullableFilter<"Invoice"> | string | null
   customerName?: Prisma.StringFilter<"Invoice"> | string
   customerEmail?: Prisma.StringNullableFilter<"Invoice"> | string | null
   customerPhone?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -1433,6 +1458,7 @@ export type InvoiceCreateWithoutCustomerInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1475,6 +1501,7 @@ export type InvoiceUncheckedCreateWithoutCustomerInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1537,6 +1564,7 @@ export type InvoiceCreateWithoutSourceItineraryInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1579,6 +1607,7 @@ export type InvoiceUncheckedCreateWithoutSourceItineraryInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1641,6 +1670,7 @@ export type InvoiceCreateWithoutItemsInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1684,6 +1714,7 @@ export type InvoiceUncheckedCreateWithoutItemsInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1735,6 +1766,7 @@ export type InvoiceUpdateWithoutItemsInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1778,6 +1810,7 @@ export type InvoiceUncheckedUpdateWithoutItemsInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1813,6 +1846,7 @@ export type InvoiceCreateWithoutPaymentsInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1856,6 +1890,7 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -1907,6 +1942,7 @@ export type InvoiceUpdateWithoutPaymentsInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1950,6 +1986,7 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1985,6 +2022,7 @@ export type InvoiceCreateWithoutSourceQuotationInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -2027,6 +2065,7 @@ export type InvoiceUncheckedCreateWithoutSourceQuotationInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -2079,6 +2118,7 @@ export type InvoiceUpdateWithoutSourceQuotationInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2121,6 +2161,7 @@ export type InvoiceUncheckedUpdateWithoutSourceQuotationInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2160,6 +2201,7 @@ export type InvoiceCreateManyAgencyInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -2194,6 +2236,7 @@ export type InvoiceUpdateWithoutAgencyInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2236,6 +2279,7 @@ export type InvoiceUncheckedUpdateWithoutAgencyInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2275,6 +2319,7 @@ export type InvoiceUncheckedUpdateManyWithoutAgencyInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2312,6 +2357,7 @@ export type InvoiceCreateManyCustomerInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -2346,6 +2392,7 @@ export type InvoiceUpdateWithoutCustomerInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2388,6 +2435,7 @@ export type InvoiceUncheckedUpdateWithoutCustomerInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2427,6 +2475,7 @@ export type InvoiceUncheckedUpdateManyWithoutCustomerInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2464,6 +2513,7 @@ export type InvoiceCreateManySourceItineraryInput = {
   agencyPhone?: string | null
   agencyAddress?: string | null
   agencyLogoUrl?: string | null
+  agencyTaxRegistrationNumber?: string | null
   customerName: string
   customerEmail?: string | null
   customerPhone?: string | null
@@ -2498,6 +2548,7 @@ export type InvoiceUpdateWithoutSourceItineraryInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2540,6 +2591,7 @@ export type InvoiceUncheckedUpdateWithoutSourceItineraryInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2579,6 +2631,7 @@ export type InvoiceUncheckedUpdateManyWithoutSourceItineraryInput = {
   agencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   agencyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agencyTaxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2657,6 +2710,7 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   agencyPhone?: boolean
   agencyAddress?: boolean
   agencyLogoUrl?: boolean
+  agencyTaxRegistrationNumber?: boolean
   customerName?: boolean
   customerEmail?: boolean
   customerPhone?: boolean
@@ -2702,6 +2756,7 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   agencyPhone?: boolean
   agencyAddress?: boolean
   agencyLogoUrl?: boolean
+  agencyTaxRegistrationNumber?: boolean
   customerName?: boolean
   customerEmail?: boolean
   customerPhone?: boolean
@@ -2744,6 +2799,7 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   agencyPhone?: boolean
   agencyAddress?: boolean
   agencyLogoUrl?: boolean
+  agencyTaxRegistrationNumber?: boolean
   customerName?: boolean
   customerEmail?: boolean
   customerPhone?: boolean
@@ -2786,6 +2842,7 @@ export type InvoiceSelectScalar = {
   agencyPhone?: boolean
   agencyAddress?: boolean
   agencyLogoUrl?: boolean
+  agencyTaxRegistrationNumber?: boolean
   customerName?: boolean
   customerEmail?: boolean
   customerPhone?: boolean
@@ -2809,7 +2866,7 @@ export type InvoiceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "customerId" | "sourceItineraryId" | "sourceQuotationId" | "invoiceNumber" | "status" | "issueDate" | "dueDate" | "agencyName" | "agencyEmail" | "agencyPhone" | "agencyAddress" | "agencyLogoUrl" | "customerName" | "customerEmail" | "customerPhone" | "customerAddress" | "currencyCode" | "subtotal" | "discount" | "tax" | "totalAmount" | "amountPaid" | "balanceDue" | "notes" | "paymentTerms" | "bankName" | "bankBranch" | "accountName" | "accountNumber" | "swiftCode" | "paymentInstructions" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
+export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "customerId" | "sourceItineraryId" | "sourceQuotationId" | "invoiceNumber" | "status" | "issueDate" | "dueDate" | "agencyName" | "agencyEmail" | "agencyPhone" | "agencyAddress" | "agencyLogoUrl" | "agencyTaxRegistrationNumber" | "customerName" | "customerEmail" | "customerPhone" | "customerAddress" | "currencyCode" | "subtotal" | "discount" | "tax" | "totalAmount" | "amountPaid" | "balanceDue" | "notes" | "paymentTerms" | "bankName" | "bankBranch" | "accountName" | "accountNumber" | "swiftCode" | "paymentInstructions" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
 export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -2857,6 +2914,7 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     agencyPhone: string | null
     agencyAddress: string | null
     agencyLogoUrl: string | null
+    agencyTaxRegistrationNumber: string | null
     customerName: string
     customerEmail: string | null
     customerPhone: string | null
@@ -3321,6 +3379,7 @@ export interface InvoiceFieldRefs {
   readonly agencyPhone: Prisma.FieldRef<"Invoice", 'String'>
   readonly agencyAddress: Prisma.FieldRef<"Invoice", 'String'>
   readonly agencyLogoUrl: Prisma.FieldRef<"Invoice", 'String'>
+  readonly agencyTaxRegistrationNumber: Prisma.FieldRef<"Invoice", 'String'>
   readonly customerName: Prisma.FieldRef<"Invoice", 'String'>
   readonly customerEmail: Prisma.FieldRef<"Invoice", 'String'>
   readonly customerPhone: Prisma.FieldRef<"Invoice", 'String'>

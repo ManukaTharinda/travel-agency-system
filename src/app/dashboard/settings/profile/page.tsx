@@ -9,7 +9,6 @@ import {
   Save,
   CheckCircle2,
   Loader2,
-  Mail,
   Phone,
   Globe,
   Share2,
@@ -29,6 +28,8 @@ import { ContactSection } from "./components/contact-section";
 import { AddressSection } from "./components/address-section";
 import { SocialSection } from "./components/social-section";
 
+type AgencyRole = "OWNER" | "ADMIN" | "STAFF";
+
 const navigation = [
   { id: "company", label: "Company", icon: Building2 },
   { id: "contact", label: "Contact", icon: Phone },
@@ -44,7 +45,14 @@ export default function AgencyProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Load agency profile
+  const [currentUserRole, setCurrentUserRole] =
+    useState<AgencyRole | null>(null);
+
+  const canEdit =
+    currentUserRole === "OWNER" ||
+    currentUserRole === "ADMIN";
+
+  // Load agency profile and current user role
   useEffect(() => {
     async function loadProfile() {
       try {
@@ -52,10 +60,21 @@ export default function AgencyProfilePage() {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || "Unable to load agency profile.");
+          throw new Error(
+            data.error || "Unable to load agency profile."
+          );
         }
 
         const agency = data.agency;
+
+        const role: AgencyRole =
+          data.currentUserRole === "OWNER" ||
+          data.currentUserRole === "ADMIN" ||
+          data.currentUserRole === "STAFF"
+            ? data.currentUserRole
+            : "STAFF";
+
+        setCurrentUserRole(role);
 
         setProfile({
           name: agency.name ?? "",
@@ -77,7 +96,9 @@ export default function AgencyProfilePage() {
         });
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Unable to load profile."
+          err instanceof Error
+            ? err.message
+            : "Unable to load profile."
         );
       } finally {
         setLoading(false);
@@ -88,7 +109,12 @@ export default function AgencyProfilePage() {
   }, []);
 
   // Update form fields
-  function updateField(field: keyof AgencyProfile, value: string) {
+  function updateField(
+    field: keyof AgencyProfile,
+    value: string
+  ) {
+    if (!canEdit) return;
+
     setProfile((previous) => ({
       ...previous,
       [field]: value,
@@ -99,8 +125,17 @@ export default function AgencyProfilePage() {
   }
 
   // Save agency profile
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+  async function saveProfile(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
+    if (!canEdit) {
+      setError(
+        "You do not have permission to edit agency information."
+      );
+      return;
+    }
 
     setSaving(true);
     setMessage("");
@@ -118,13 +153,19 @@ export default function AgencyProfilePage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to save profile.");
+        throw new Error(
+          data.error || "Unable to save profile."
+        );
       }
 
-      setMessage("Your agency profile has been saved successfully.");
+      setMessage(
+        "Your agency profile has been saved successfully."
+      );
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Something went wrong."
+        err instanceof Error
+          ? err.message
+          : "Something went wrong."
       );
     } finally {
       setSaving(false);
@@ -255,6 +296,21 @@ export default function AgencyProfilePage() {
             dark:bg-red-500/10 dark:text-red-400
           ">
             {error}
+          </div>
+        )}
+
+        {/* STAFF Read-only Notice */}
+        {!canEdit && (
+          <div className="
+            rounded-xl border border-amber-200
+            bg-amber-50 px-4 py-3.5
+            text-sm text-amber-800
+            dark:border-amber-500/20
+            dark:bg-amber-500/10
+            dark:text-amber-400
+          ">
+            You are viewing this agency profile in read-only mode.
+            Contact your agency OWNER or ADMIN to make changes.
           </div>
         )}
 
@@ -403,84 +459,94 @@ export default function AgencyProfilePage() {
             </div>
           </div>
 
-          {/* Independent Sections */}
-          <CompanySection
-            profile={profile}
-            updateField={updateField}
-          />
+          {/* Profile Sections and Save Bar */}
+          <fieldset
+            disabled={!canEdit}
+            className="
+              m-0 min-w-0 w-full
+              space-y-6 border-0 p-0
+              disabled:opacity-75
+            "
+          >
+            {/* Independent Sections */}
+            <CompanySection
+              profile={profile}
+              updateField={updateField}
+            />
 
-          <ContactSection
-            profile={profile}
-            updateField={updateField}
-          />
+            <ContactSection
+              profile={profile}
+              updateField={updateField}
+            />
 
-          <AddressSection
-            profile={profile}
-            updateField={updateField}
-          />
+            <AddressSection
+              profile={profile}
+              updateField={updateField}
+            />
 
-          <SocialSection
-            profile={profile}
-            updateField={updateField}
-          />
+            <SocialSection
+              profile={profile}
+              updateField={updateField}
+            />
 
-          {/* Sticky Save Bar */}
-          <div className="
-            sticky bottom-4 z-30
-            flex flex-col justify-between gap-4
-            rounded-2xl border border-slate-200/80
-            bg-white/90 p-4 shadow-xl
-            shadow-slate-300/20 backdrop-blur-xl
-            dark:border-white/[0.08]
-            dark:bg-slate-900/90 dark:shadow-black/20
-            sm:flex-row sm:items-center sm:p-5
-          ">
-            <div className="flex items-center gap-3">
-              <div className="
-                flex h-10 w-10 shrink-0 items-center
-                justify-center rounded-xl
-                bg-blue-50 text-blue-600
-                dark:bg-blue-500/10 dark:text-blue-400
-              ">
-                <Save className="h-4 w-4" />
+            {/* Sticky Save Bar */}
+            <div className="
+              sticky bottom-4 z-30
+              flex flex-col justify-between gap-4
+              rounded-2xl border border-slate-200/80
+              bg-white/90 p-4 shadow-xl
+              shadow-slate-300/20 backdrop-blur-xl
+              dark:border-white/[0.08]
+              dark:bg-slate-900/90 dark:shadow-black/20
+              sm:flex-row sm:items-center sm:p-5
+            ">
+              <div className="flex items-center gap-3">
+                <div className="
+                  flex h-10 w-10 shrink-0 items-center
+                  justify-center rounded-xl
+                  bg-blue-50 text-blue-600
+                  dark:bg-blue-500/10 dark:text-blue-400
+                ">
+                  <Save className="h-4 w-4" />
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Save your agency information
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Save your changes to your agency account.
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Save your agency information
-                </p>
+              <button
+                type="submit"
+                disabled={saving || !canEdit}
+                className="
+                  inline-flex items-center justify-center gap-2
+                  rounded-xl bg-blue-600 px-6 py-3
+                  text-sm font-semibold text-white
+                  shadow-sm shadow-blue-600/20
+                  transition-all duration-200
+                  hover:-translate-y-0.5 hover:bg-blue-700
+                  hover:shadow-md hover:shadow-blue-600/20
+                  focus-visible:outline-none
+                  focus-visible:ring-4 focus-visible:ring-blue-500/20
+                  disabled:cursor-not-allowed disabled:opacity-60
+                "
+              >
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
 
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Save your changes to your agency account.
-                </p>
-              </div>
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
             </div>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="
-                inline-flex items-center justify-center gap-2
-                rounded-xl bg-blue-600 px-6 py-3
-                text-sm font-semibold text-white
-                shadow-sm shadow-blue-600/20
-                transition-all duration-200
-                hover:-translate-y-0.5 hover:bg-blue-700
-                hover:shadow-md hover:shadow-blue-600/20
-                focus-visible:outline-none
-                focus-visible:ring-4 focus-visible:ring-blue-500/20
-                disabled:cursor-not-allowed disabled:opacity-60
-              "
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-          </div>
+          </fieldset>
         </form>
 
         {/* Footer */}

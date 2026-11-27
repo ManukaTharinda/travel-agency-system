@@ -112,11 +112,11 @@ export default function CreateInvoicePage() {
   const [customerId, setCustomerId] = useState("");
   const [itineraryId, setItineraryId] = useState("");
 
-  const [issueDate, setIssueDate] = useState(todayDate());
+  const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
 
   const [currencyCode, setCurrencyCode] = useState("LKR");
-  const [items, setItems] = useState<InvoiceItem[]>([createItem()]);
+  const [items, setItems] = useState<InvoiceItem[]>([]);
 
   const [discount, setDiscount] = useState("0");
   const [taxRate, setTaxRate] = useState("0");
@@ -124,6 +124,12 @@ export default function CreateInvoicePage() {
 
   const [notes, setNotes] = useState("");
   const [paymentTerms, setPaymentTerms] = useState("");
+
+  // Initialize browser-only values after the component mounts.
+  useEffect(() => {
+    setIssueDate(todayDate());
+    setItems([createItem()]);
+  }, []);
 
   // Load invoice form information.
   useEffect(() => {

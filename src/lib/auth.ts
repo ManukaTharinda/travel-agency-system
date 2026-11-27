@@ -1,8 +1,13 @@
 
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+
 import { prisma } from "@/lib/prisma";
-import { sendPasswordResetEmail } from "@/lib/email";
+
+import {
+  sendPasswordResetEmail,
+  sendEmailVerificationEmail,
+} from "@/lib/email";
 
 const authSecret = process.env.BETTER_AUTH_SECRET;
 const authUrl = process.env.BETTER_AUTH_URL;
@@ -23,6 +28,7 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
 
+  // Email and password authentication
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
@@ -34,6 +40,26 @@ export const auth = betterAuth({
         url,
       }).catch((error) => {
         console.error("Password reset email failed:", error);
+      });
+    },
+  },
+
+  // User account settings
+  user: {
+    changeEmail: {
+      enabled: true,
+      updateEmailWithoutVerification: false,
+    },
+  },
+
+  // Email verification
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      void sendEmailVerificationEmail({
+        to: user.email,
+        url,
+      }).catch((error) => {
+        console.error("Email verification failed:", error);
       });
     },
   },

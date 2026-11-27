@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
       },
       select: {
         agencyId: true,
+        role: true,
       },
     });
 
@@ -75,6 +76,12 @@ export async function GET(request: NextRequest) {
                     mode: "insensitive",
                   },
                 },
+                {
+                  nationality: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
               ],
             }
           : {}),
@@ -85,7 +92,10 @@ export async function GET(request: NextRequest) {
       take: 100,
     });
 
-    return NextResponse.json({ customers });
+    return NextResponse.json({
+      customers,
+      currentUserRole: membership.role,
+    });
   } catch (error) {
     console.error("Get customers error:", error);
 
@@ -97,6 +107,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST: Create a new customer.
+// OWNER, ADMIN and STAFF can create customers.
 export async function POST(request: NextRequest) {
   try {
     const session = await auth.api.getSession({
@@ -119,6 +130,7 @@ export async function POST(request: NextRequest) {
       },
       select: {
         agencyId: true,
+        role: true,
       },
     });
 
@@ -129,8 +141,44 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    // All three agency roles can create customers.
+    if (
+      membership.role !== "OWNER" &&
+      membership.role !== "ADMIN" &&
+      membership.role !== "STAFF"
+    ) {
+      return NextResponse.json(
+        { error: "You do not have permission to create customers." },
+        { status: 403 }
+      );
+    }
 
+    // Safely parse request body.
+    let body: Record<string, unknown>;
+
+    try {
+      const parsedBody: unknown = await request.json();
+
+      if (
+        !parsedBody ||
+        typeof parsedBody !== "object" ||
+        Array.isArray(parsedBody)
+      ) {
+        return NextResponse.json(
+          { error: "Invalid request body." },
+          { status: 400 }
+        );
+      }
+
+      body = parsedBody as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    // Extract and sanitize fields.
     const firstName =
       typeof body.firstName === "string"
         ? body.firstName.trim()
@@ -161,6 +209,7 @@ export async function POST(request: NextRequest) {
         ? body.notes.trim()
         : "";
 
+    // Required field validation.
     if (!firstName) {
       return NextResponse.json(
         { error: "Customer first name is required." },
@@ -168,13 +217,57 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // Name validation.
+    if (firstName.length > 100 || lastName.length > 100) {
+      return NextResponse.json(
+        { error: "Customer name cannot exceed 100 characters." },
+        { status: 400 }
+      );
+    }
+
+    // Correct email validation.
+    if (
+      email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
         { status: 400 }
       );
     }
 
+    if (email.length > 254) {
+      return NextResponse.json(
+        { error: "Email address cannot exceed 254 characters." },
+        { status: 400 }
+      );
+    }
+
+    // Phone validation.
+    if (phone.length > 30) {
+      return NextResponse.json(
+        { error: "Phone number cannot exceed 30 characters." },
+        { status: 400 }
+      );
+    }
+
+    // Nationality validation.
+    if (nationality.length > 100) {
+      return NextResponse.json(
+        { error: "Nationality cannot exceed 100 characters." },
+        { status: 400 }
+      );
+    }
+
+    // Notes validation.
+    if (notes.length > 5000) {
+      return NextResponse.json(
+        { error: "Notes cannot exceed 5000 characters." },
+        { status: 400 }
+      );
+    }
+
+    // Create customer within the authenticated agency.
     const customer = await prisma.customer.create({
       data: {
         agencyId: membership.agencyId,

@@ -2,8 +2,8 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import {
   LayoutDashboard,
   Map,
@@ -24,7 +24,7 @@ const navigation = [
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
-export default function DashboardNavigation() {
+function DashboardNavigationContent() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -68,7 +68,7 @@ export default function DashboardNavigation() {
         onClick={() => setMobileOpen(true)}
         aria-label="Open navigation"
         className="fixed left-4 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E293B] bg-[#10192D] text-slate-300 md:hidden"
-        >
+      >
         <Menu className="h-5 w-5" />
       </button>
 
@@ -79,7 +79,9 @@ export default function DashboardNavigation() {
           </div>
           <div>
             <h1 className="text-sm font-bold text-white">Travel Agency</h1>
-            <p className="mt-0.5 text-xs text-slate-500">Management System</p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Management System
+            </p>
           </div>
         </div>
 
@@ -134,5 +136,17 @@ export default function DashboardNavigation() {
         </div>
       )}
     </>
+  );
+}
+
+export default function DashboardNavigation() {
+  return (
+    <Suspense
+      fallback={
+        <aside className="hidden w-64 shrink-0 border-r border-[#1E293B] bg-[#050914] md:block" />
+      }
+    >
+      <DashboardNavigationContent />
+    </Suspense>
   );
 }

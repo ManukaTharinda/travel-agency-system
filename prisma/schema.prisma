@@ -27,6 +27,12 @@ enum AgencyStatus {
   SUSPENDED
 }
 
+enum AgencyInvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
 enum CustomerStatus {
   ACTIVE
   ARCHIVED
@@ -94,6 +100,8 @@ model User {
   sessions         Session[]
   accounts         Account[]
 
+  sentAgencyInvitations AgencyInvitation[] @relation("AgencyInvitationInvitedBy")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -110,16 +118,17 @@ model Agency {
   name String
   slug String @unique
 
-  legalName    String?
-  email        String?
-  phone        String?
-  website      String?
-  logoUrl      String?
-  description  String?
-  facebookUrl  String?
-  instagramUrl String?
-  tiktokUrl    String?
-  linkedinUrl  String?
+  legalName                  String?
+  businessRegistrationNumber String?
+  email                      String?
+  phone                      String?
+  website                    String?
+  logoUrl                    String?
+  description                String?
+  facebookUrl                String?
+  instagramUrl               String?
+  tiktokUrl                  String?
+  linkedinUrl                String?
 
   addressLine1 String?
   addressLine2 String?
@@ -142,6 +151,7 @@ model Agency {
 
   members          AgencyMember[]
   customers        Customer[]
+  invitations      AgencyInvitation[]
   itineraries      Itinerary[]
   invoices         Invoice[]
   quotations       Quotation[]
@@ -174,6 +184,34 @@ model AgencyMember {
   @@unique([agencyId, userId])
   @@index([userId])
   @@index([agencyId, role])
+}
+
+// ==========================================
+// AGENCY INVITATION MODEL
+// ==========================================
+
+model AgencyInvitation {
+  id          String                 @id @default(cuid())
+  agencyId    String
+  email       String
+  role        AgencyRole             @default(STAFF)
+  tokenHash   String                 @unique
+  status      AgencyInvitationStatus @default(PENDING)
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+
+  agency    Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  invitedBy User   @relation("AgencyInvitationInvitedBy", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([agencyId, email])
+  @@index([agencyId, status])
+  @@index([expiresAt])
+  @@index([invitedById])
 }
 
 // ==========================================
@@ -355,11 +393,12 @@ model Invoice {
   dueDate   DateTime? @db.Date
 
   // Agency information snapshot
-  agencyName    String
-  agencyEmail   String?
-  agencyPhone   String?
-  agencyAddress String?
-  agencyLogoUrl String?
+  agencyName                  String
+  agencyEmail                 String?
+  agencyPhone                 String?
+  agencyAddress               String?
+  agencyLogoUrl               String?
+  agencyTaxRegistrationNumber String?
 
   // Customer information snapshot
   customerName    String
@@ -668,11 +707,29 @@ model AgencyDocumentSettings {
   invoiceShowLogo   Boolean @default(true)
   invoiceShowFooter Boolean @default(true)
 
+  // Quotation settings
+  quotationTemplateId String?
+  quotationShowLogo   Boolean @default(true)
+  quotationShowFooter Boolean @default(true)
+
   // Document footer
   footerText String?
+
+  // Shared letterhead customization
+  letterheadLogoPosition      String  @default("left")
+  letterheadLogoSize          String  @default("medium")
+  letterheadHeaderHeight      Int     @default(120)
+  letterheadFooterHeight      Int     @default(70)
+  letterheadMarginTop         Int     @default(24)
+  letterheadMarginRight       Int     @default(24)
+  letterheadMarginBottom      Int     @default(24)
+  letterheadMarginLeft        Int     @default(24)
+  letterheadShowAgencyDetails Boolean @default(true)
 
   agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([agencyId])
 }

@@ -49,6 +49,7 @@ export async function GET(request: NextRequest) {
       },
       select: {
         agencyId: true,
+        role: true,
       },
     });
 
@@ -68,12 +69,14 @@ export async function GET(request: NextRequest) {
         agencyId: membership.agencyId,
         ...(status &&
         ["DRAFT", "READY", "SENT", "CONFIRMED", "CANCELLED"].includes(status)
-          ? { status: status as
-              | "DRAFT"
-              | "READY"
-              | "SENT"
-              | "CONFIRMED"
-              | "CANCELLED" }
+          ? {
+              status: status as
+                | "DRAFT"
+                | "READY"
+                | "SENT"
+                | "CONFIRMED"
+                | "CANCELLED",
+            }
           : {}),
         ...(search
           ? {
@@ -149,6 +152,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       itineraries,
+      currentUserRole: membership.role,
     });
   } catch (error) {
     console.error("Get itineraries error:", error);
@@ -183,12 +187,21 @@ export async function POST(request: NextRequest) {
       },
       select: {
         agencyId: true,
+        role: true,
       },
     });
 
     if (!membership) {
       return NextResponse.json(
         { error: "No active agency membership found." },
+        { status: 403 }
+      );
+    }
+
+    // OWNER, ADMIN and STAFF can create itineraries.
+    if (!["OWNER", "ADMIN", "STAFF"].includes(membership.role)) {
+      return NextResponse.json(
+        { error: "You do not have permission to create itineraries." },
         { status: 403 }
       );
     }
@@ -300,7 +313,10 @@ export async function POST(request: NextRequest) {
         usedDayNumbers.has(day.dayNumber)
       ) {
         return NextResponse.json(
-          { error: "Each itinerary day must have a unique positive day number." },
+          {
+            error:
+              "Each itinerary day must have a unique positive day number.",
+          },
           { status: 400 }
         );
       }

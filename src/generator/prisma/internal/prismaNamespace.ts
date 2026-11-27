@@ -400,6 +400,7 @@ export const ModelName = {
   User: 'User',
   Agency: 'Agency',
   AgencyMember: 'AgencyMember',
+  AgencyInvitation: 'AgencyInvitation',
   Customer: 'Customer',
   Itinerary: 'Itinerary',
   ItineraryDay: 'ItineraryDay',
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "agency" | "agencyMember" | "customer" | "itinerary" | "itineraryDay" | "itineraryItem" | "itineraryPriceItem" | "invoice" | "invoiceItem" | "invoicePayment" | "quotation" | "quotationItem" | "agencyBillingSettings" | "session" | "account" | "verification" | "agencyDocumentSettings"
+    modelProps: "user" | "agency" | "agencyMember" | "agencyInvitation" | "customer" | "itinerary" | "itineraryDay" | "itineraryItem" | "itineraryPriceItem" | "invoice" | "invoiceItem" | "invoicePayment" | "quotation" | "quotationItem" | "agencyBillingSettings" | "session" | "account" | "verification" | "agencyDocumentSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -653,6 +654,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AgencyMemberCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AgencyMemberCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgencyInvitation: {
+      payload: Prisma.$AgencyInvitationPayload<ExtArgs>
+      fields: Prisma.AgencyInvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgencyInvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgencyInvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.AgencyInvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgencyInvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>
+        }
+        findMany: {
+          args: Prisma.AgencyInvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>[]
+        }
+        create: {
+          args: Prisma.AgencyInvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>
+        }
+        createMany: {
+          args: Prisma.AgencyInvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgencyInvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.AgencyInvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>
+        }
+        update: {
+          args: Prisma.AgencyInvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgencyInvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgencyInvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgencyInvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AgencyInvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyInvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.AgencyInvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgencyInvitation>
+        }
+        groupBy: {
+          args: Prisma.AgencyInvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgencyInvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgencyInvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgencyInvitationCountAggregateOutputType> | number
         }
       }
     }
@@ -1825,6 +1900,7 @@ export const AgencyScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   legalName: 'legalName',
+  businessRegistrationNumber: 'businessRegistrationNumber',
   email: 'email',
   phone: 'phone',
   website: 'website',
@@ -1863,6 +1939,24 @@ export const AgencyMemberScalarFieldEnum = {
 } as const
 
 export type AgencyMemberScalarFieldEnum = (typeof AgencyMemberScalarFieldEnum)[keyof typeof AgencyMemberScalarFieldEnum]
+
+
+export const AgencyInvitationScalarFieldEnum = {
+  id: 'id',
+  agencyId: 'agencyId',
+  email: 'email',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  status: 'status',
+  invitedById: 'invitedById',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgencyInvitationScalarFieldEnum = (typeof AgencyInvitationScalarFieldEnum)[keyof typeof AgencyInvitationScalarFieldEnum]
 
 
 export const CustomerScalarFieldEnum = {
@@ -1973,6 +2067,7 @@ export const InvoiceScalarFieldEnum = {
   agencyPhone: 'agencyPhone',
   agencyAddress: 'agencyAddress',
   agencyLogoUrl: 'agencyLogoUrl',
+  agencyTaxRegistrationNumber: 'agencyTaxRegistrationNumber',
   customerName: 'customerName',
   customerEmail: 'customerEmail',
   customerPhone: 'customerPhone',
@@ -2165,7 +2260,19 @@ export const AgencyDocumentSettingsScalarFieldEnum = {
   invoiceTemplateId: 'invoiceTemplateId',
   invoiceShowLogo: 'invoiceShowLogo',
   invoiceShowFooter: 'invoiceShowFooter',
+  quotationTemplateId: 'quotationTemplateId',
+  quotationShowLogo: 'quotationShowLogo',
+  quotationShowFooter: 'quotationShowFooter',
   footerText: 'footerText',
+  letterheadLogoPosition: 'letterheadLogoPosition',
+  letterheadLogoSize: 'letterheadLogoSize',
+  letterheadHeaderHeight: 'letterheadHeaderHeight',
+  letterheadFooterHeight: 'letterheadFooterHeight',
+  letterheadMarginTop: 'letterheadMarginTop',
+  letterheadMarginRight: 'letterheadMarginRight',
+  letterheadMarginBottom: 'letterheadMarginBottom',
+  letterheadMarginLeft: 'letterheadMarginLeft',
+  letterheadShowAgencyDetails: 'letterheadShowAgencyDetails',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2291,6 +2398,20 @@ export type EnumAgencyRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'AgencyRole[]'
  */
 export type ListEnumAgencyRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AgencyRole[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AgencyInvitationStatus'
+ */
+export type EnumAgencyInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AgencyInvitationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AgencyInvitationStatus[]'
+ */
+export type ListEnumAgencyInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AgencyInvitationStatus[]'>
     
 
 
@@ -2559,6 +2680,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   agency?: Prisma.AgencyOmit
   agencyMember?: Prisma.AgencyMemberOmit
+  agencyInvitation?: Prisma.AgencyInvitationOmit
   customer?: Prisma.CustomerOmit
   itinerary?: Prisma.ItineraryOmit
   itineraryDay?: Prisma.ItineraryDayOmit

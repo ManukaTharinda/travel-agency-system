@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -74,9 +74,6 @@ interface ItineraryResponse {
   }[];
 }
 
-const inputClass =
-  "h-10 w-full rounded-lg border border-[#1E293B] bg-[#10192D] px-3 text-sm text-[#F8FAFC] outline-none transition focus:border-blue-500";
-
 function formatDate(value: string | null) {
   if (!value) return "";
 
@@ -87,7 +84,7 @@ function formatDate(value: string | null) {
   return date.toISOString().slice(0, 10);
 }
 
-export default function EditItineraryPage() {
+function EditItineraryContent() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const itineraryId = params.id;
@@ -487,5 +484,19 @@ export default function EditItineraryPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function EditItineraryPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-5xl px-3 py-12 text-center text-sm text-[#94A3B8]">
+          Loading itinerary editor...
+        </div>
+      }
+    >
+      <EditItineraryContent />
+    </Suspense>
   );
 }

@@ -34,6 +34,15 @@ export const AgencyStatus = {
 export type AgencyStatus = (typeof AgencyStatus)[keyof typeof AgencyStatus]
 
 
+export const AgencyInvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type AgencyInvitationStatus = (typeof AgencyInvitationStatus)[keyof typeof AgencyInvitationStatus]
+
+
 export const CustomerStatus = {
   ACTIVE: 'ACTIVE',
   ARCHIVED: 'ARCHIVED'

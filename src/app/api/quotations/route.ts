@@ -37,6 +37,7 @@ function roundMoney(value: number): number {
 
 function optionalText(value: unknown): string | null {
   if (typeof value !== "string") return null;
+
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
 }
@@ -148,6 +149,11 @@ export async function GET(request: NextRequest) {
         status: true,
         customerName: true,
         customerEmail: true,
+        customerPhone: true,
+        agencyName: true,
+        agencyEmail: true,
+        agencyPhone: true,
+        agencyAddress: true,
         issueDate: true,
         validUntil: true,
         currencyCode: true,
@@ -162,11 +168,12 @@ export async function GET(request: NextRequest) {
       take: 100,
     });
 
-    // 5. Return quotation records
+    // 5. Return quotation records and current user's role
     return NextResponse.json(
       {
         quotations,
         total: quotations.length,
+        currentUserRole: membership.role,
       },
       { status: 200 }
     );
@@ -238,7 +245,9 @@ export async function POST(request: NextRequest) {
     }
 
     const currency =
-      typeof currencyCode === "string" ? currencyCode.trim().toUpperCase() : "";
+      typeof currencyCode === "string"
+        ? currencyCode.trim().toUpperCase()
+        : "";
 
     if (!/^[A-Z]{3}$/.test(currency)) {
       return NextResponse.json(
@@ -264,7 +273,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 3. Validate all quotation items
-     const validatedItems: ValidatedQuotationItem[] = [];
+    const validatedItems: ValidatedQuotationItem[] = [];
 
     for (const item of items) {
       const name = optionalText(item?.name);
@@ -320,9 +329,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 5. Enforce role-based access control
+    // OWNER, ADMIN and STAFF can create draft quotations.
+    if (!["OWNER", "ADMIN", "STAFF"].includes(membership.role)) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to create quotations.",
+        },
+        { status: 403 }
+      );
+    }
+
     const agency = membership.agency;
 
-    // 5. Verify that the customer belongs to this agency
+    // 6. Verify that the customer belongs to this agency
     const customer = await prisma.customer.findFirst({
       where: {
         id: customerId,
@@ -338,7 +358,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 6. Verify the optional itinerary
+    // 7. Verify the optional itinerary
     let itinerary = null;
 
     if (itineraryId) {
@@ -359,13 +379,15 @@ export async function POST(request: NextRequest) {
 
       if (!itinerary) {
         return NextResponse.json(
-          { error: "The selected itinerary does not belong to this customer." },
+          {
+            error: "The selected itinerary does not belong to this customer.",
+          },
           { status: 400 }
         );
       }
     }
 
-    // 7. Calculate all financial values on the server
+    // 8. Calculate all financial values on the server
     const subtotal = roundMoney(
       validatedItems.reduce((sum, item) => sum + item.lineTotal, 0)
     );
@@ -379,12 +401,14 @@ export async function POST(request: NextRequest) {
 
     const finalDiscount = roundMoney(requestedDiscount);
     const taxableAmount = roundMoney(subtotal - finalDiscount);
+
     const taxAmount = roundMoney(
       (taxableAmount * requestedTaxRate) / 100
     );
+
     const totalAmount = roundMoney(taxableAmount + taxAmount);
 
-    // 8. Create the quotation in a transaction
+    // 9. Create the quotation in a transaction
     const quotation = await prisma.$transaction(async (tx) => {
       // Increment numbering atomically to avoid duplicate numbers
       const updatedAgency = await tx.agency.update({

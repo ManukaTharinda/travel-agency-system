@@ -1,9 +1,13 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { connection } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
+  // Wait for an incoming request before accessing request-specific data.
+  await connection();
+
   try {
     // Authenticate the user.
     const session = await auth.api.getSession({

@@ -20,8 +20,28 @@ export type AgencyDocumentSettingsModel = runtime.Types.Result.DefaultSelection<
 
 export type AggregateAgencyDocumentSettings = {
   _count: AgencyDocumentSettingsCountAggregateOutputType | null
+  _avg: AgencyDocumentSettingsAvgAggregateOutputType | null
+  _sum: AgencyDocumentSettingsSumAggregateOutputType | null
   _min: AgencyDocumentSettingsMinAggregateOutputType | null
   _max: AgencyDocumentSettingsMaxAggregateOutputType | null
+}
+
+export type AgencyDocumentSettingsAvgAggregateOutputType = {
+  letterheadHeaderHeight: number | null
+  letterheadFooterHeight: number | null
+  letterheadMarginTop: number | null
+  letterheadMarginRight: number | null
+  letterheadMarginBottom: number | null
+  letterheadMarginLeft: number | null
+}
+
+export type AgencyDocumentSettingsSumAggregateOutputType = {
+  letterheadHeaderHeight: number | null
+  letterheadFooterHeight: number | null
+  letterheadMarginTop: number | null
+  letterheadMarginRight: number | null
+  letterheadMarginBottom: number | null
+  letterheadMarginLeft: number | null
 }
 
 export type AgencyDocumentSettingsMinAggregateOutputType = {
@@ -40,7 +60,19 @@ export type AgencyDocumentSettingsMinAggregateOutputType = {
   invoiceTemplateId: string | null
   invoiceShowLogo: boolean | null
   invoiceShowFooter: boolean | null
+  quotationTemplateId: string | null
+  quotationShowLogo: boolean | null
+  quotationShowFooter: boolean | null
   footerText: string | null
+  letterheadLogoPosition: string | null
+  letterheadLogoSize: string | null
+  letterheadHeaderHeight: number | null
+  letterheadFooterHeight: number | null
+  letterheadMarginTop: number | null
+  letterheadMarginRight: number | null
+  letterheadMarginBottom: number | null
+  letterheadMarginLeft: number | null
+  letterheadShowAgencyDetails: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -61,7 +93,19 @@ export type AgencyDocumentSettingsMaxAggregateOutputType = {
   invoiceTemplateId: string | null
   invoiceShowLogo: boolean | null
   invoiceShowFooter: boolean | null
+  quotationTemplateId: string | null
+  quotationShowLogo: boolean | null
+  quotationShowFooter: boolean | null
   footerText: string | null
+  letterheadLogoPosition: string | null
+  letterheadLogoSize: string | null
+  letterheadHeaderHeight: number | null
+  letterheadFooterHeight: number | null
+  letterheadMarginTop: number | null
+  letterheadMarginRight: number | null
+  letterheadMarginBottom: number | null
+  letterheadMarginLeft: number | null
+  letterheadShowAgencyDetails: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -82,12 +126,42 @@ export type AgencyDocumentSettingsCountAggregateOutputType = {
   invoiceTemplateId: number
   invoiceShowLogo: number
   invoiceShowFooter: number
+  quotationTemplateId: number
+  quotationShowLogo: number
+  quotationShowFooter: number
   footerText: number
+  letterheadLogoPosition: number
+  letterheadLogoSize: number
+  letterheadHeaderHeight: number
+  letterheadFooterHeight: number
+  letterheadMarginTop: number
+  letterheadMarginRight: number
+  letterheadMarginBottom: number
+  letterheadMarginLeft: number
+  letterheadShowAgencyDetails: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type AgencyDocumentSettingsAvgAggregateInputType = {
+  letterheadHeaderHeight?: true
+  letterheadFooterHeight?: true
+  letterheadMarginTop?: true
+  letterheadMarginRight?: true
+  letterheadMarginBottom?: true
+  letterheadMarginLeft?: true
+}
+
+export type AgencyDocumentSettingsSumAggregateInputType = {
+  letterheadHeaderHeight?: true
+  letterheadFooterHeight?: true
+  letterheadMarginTop?: true
+  letterheadMarginRight?: true
+  letterheadMarginBottom?: true
+  letterheadMarginLeft?: true
+}
 
 export type AgencyDocumentSettingsMinAggregateInputType = {
   id?: true
@@ -105,7 +179,19 @@ export type AgencyDocumentSettingsMinAggregateInputType = {
   invoiceTemplateId?: true
   invoiceShowLogo?: true
   invoiceShowFooter?: true
+  quotationTemplateId?: true
+  quotationShowLogo?: true
+  quotationShowFooter?: true
   footerText?: true
+  letterheadLogoPosition?: true
+  letterheadLogoSize?: true
+  letterheadHeaderHeight?: true
+  letterheadFooterHeight?: true
+  letterheadMarginTop?: true
+  letterheadMarginRight?: true
+  letterheadMarginBottom?: true
+  letterheadMarginLeft?: true
+  letterheadShowAgencyDetails?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,7 +212,19 @@ export type AgencyDocumentSettingsMaxAggregateInputType = {
   invoiceTemplateId?: true
   invoiceShowLogo?: true
   invoiceShowFooter?: true
+  quotationTemplateId?: true
+  quotationShowLogo?: true
+  quotationShowFooter?: true
   footerText?: true
+  letterheadLogoPosition?: true
+  letterheadLogoSize?: true
+  letterheadHeaderHeight?: true
+  letterheadFooterHeight?: true
+  letterheadMarginTop?: true
+  letterheadMarginRight?: true
+  letterheadMarginBottom?: true
+  letterheadMarginLeft?: true
+  letterheadShowAgencyDetails?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -147,7 +245,19 @@ export type AgencyDocumentSettingsCountAggregateInputType = {
   invoiceTemplateId?: true
   invoiceShowLogo?: true
   invoiceShowFooter?: true
+  quotationTemplateId?: true
+  quotationShowLogo?: true
+  quotationShowFooter?: true
   footerText?: true
+  letterheadLogoPosition?: true
+  letterheadLogoSize?: true
+  letterheadHeaderHeight?: true
+  letterheadFooterHeight?: true
+  letterheadMarginTop?: true
+  letterheadMarginRight?: true
+  letterheadMarginBottom?: true
+  letterheadMarginLeft?: true
+  letterheadShowAgencyDetails?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -191,6 +301,18 @@ export type AgencyDocumentSettingsAggregateArgs<ExtArgs extends runtime.Types.Ex
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AgencyDocumentSettingsAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AgencyDocumentSettingsSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AgencyDocumentSettingsMinAggregateInputType
@@ -221,6 +343,8 @@ export type AgencyDocumentSettingsGroupByArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   _count?: AgencyDocumentSettingsCountAggregateInputType | true
+  _avg?: AgencyDocumentSettingsAvgAggregateInputType
+  _sum?: AgencyDocumentSettingsSumAggregateInputType
   _min?: AgencyDocumentSettingsMinAggregateInputType
   _max?: AgencyDocumentSettingsMaxAggregateInputType
 }
@@ -241,10 +365,24 @@ export type AgencyDocumentSettingsGroupByOutputType = {
   invoiceTemplateId: string | null
   invoiceShowLogo: boolean
   invoiceShowFooter: boolean
+  quotationTemplateId: string | null
+  quotationShowLogo: boolean
+  quotationShowFooter: boolean
   footerText: string | null
+  letterheadLogoPosition: string
+  letterheadLogoSize: string
+  letterheadHeaderHeight: number
+  letterheadFooterHeight: number
+  letterheadMarginTop: number
+  letterheadMarginRight: number
+  letterheadMarginBottom: number
+  letterheadMarginLeft: number
+  letterheadShowAgencyDetails: boolean
   createdAt: Date
   updatedAt: Date
   _count: AgencyDocumentSettingsCountAggregateOutputType | null
+  _avg: AgencyDocumentSettingsAvgAggregateOutputType | null
+  _sum: AgencyDocumentSettingsSumAggregateOutputType | null
   _min: AgencyDocumentSettingsMinAggregateOutputType | null
   _max: AgencyDocumentSettingsMaxAggregateOutputType | null
 }
@@ -283,7 +421,19 @@ export type AgencyDocumentSettingsWhereInput = {
   invoiceTemplateId?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   invoiceShowLogo?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   invoiceShowFooter?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
+  quotationTemplateId?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
+  quotationShowLogo?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
+  quotationShowFooter?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   footerText?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
+  letterheadLogoPosition?: Prisma.StringFilter<"AgencyDocumentSettings"> | string
+  letterheadLogoSize?: Prisma.StringFilter<"AgencyDocumentSettings"> | string
+  letterheadHeaderHeight?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadFooterHeight?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginTop?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginRight?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginBottom?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginLeft?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadShowAgencyDetails?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AgencyDocumentSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AgencyDocumentSettings"> | Date | string
   agency?: Prisma.XOR<Prisma.AgencyScalarRelationFilter, Prisma.AgencyWhereInput>
@@ -305,7 +455,19 @@ export type AgencyDocumentSettingsOrderByWithRelationInput = {
   invoiceTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceShowLogo?: Prisma.SortOrder
   invoiceShowFooter?: Prisma.SortOrder
+  quotationTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  quotationShowLogo?: Prisma.SortOrder
+  quotationShowFooter?: Prisma.SortOrder
   footerText?: Prisma.SortOrderInput | Prisma.SortOrder
+  letterheadLogoPosition?: Prisma.SortOrder
+  letterheadLogoSize?: Prisma.SortOrder
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
+  letterheadShowAgencyDetails?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   agency?: Prisma.AgencyOrderByWithRelationInput
@@ -330,7 +492,19 @@ export type AgencyDocumentSettingsWhereUniqueInput = Prisma.AtLeast<{
   invoiceTemplateId?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   invoiceShowLogo?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   invoiceShowFooter?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
+  quotationTemplateId?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
+  quotationShowLogo?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
+  quotationShowFooter?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   footerText?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
+  letterheadLogoPosition?: Prisma.StringFilter<"AgencyDocumentSettings"> | string
+  letterheadLogoSize?: Prisma.StringFilter<"AgencyDocumentSettings"> | string
+  letterheadHeaderHeight?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadFooterHeight?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginTop?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginRight?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginBottom?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginLeft?: Prisma.IntFilter<"AgencyDocumentSettings"> | number
+  letterheadShowAgencyDetails?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AgencyDocumentSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AgencyDocumentSettings"> | Date | string
   agency?: Prisma.XOR<Prisma.AgencyScalarRelationFilter, Prisma.AgencyWhereInput>
@@ -352,12 +526,26 @@ export type AgencyDocumentSettingsOrderByWithAggregationInput = {
   invoiceTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceShowLogo?: Prisma.SortOrder
   invoiceShowFooter?: Prisma.SortOrder
+  quotationTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  quotationShowLogo?: Prisma.SortOrder
+  quotationShowFooter?: Prisma.SortOrder
   footerText?: Prisma.SortOrderInput | Prisma.SortOrder
+  letterheadLogoPosition?: Prisma.SortOrder
+  letterheadLogoSize?: Prisma.SortOrder
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
+  letterheadShowAgencyDetails?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AgencyDocumentSettingsCountOrderByAggregateInput
+  _avg?: Prisma.AgencyDocumentSettingsAvgOrderByAggregateInput
   _max?: Prisma.AgencyDocumentSettingsMaxOrderByAggregateInput
   _min?: Prisma.AgencyDocumentSettingsMinOrderByAggregateInput
+  _sum?: Prisma.AgencyDocumentSettingsSumOrderByAggregateInput
 }
 
 export type AgencyDocumentSettingsScalarWhereWithAggregatesInput = {
@@ -379,7 +567,19 @@ export type AgencyDocumentSettingsScalarWhereWithAggregatesInput = {
   invoiceTemplateId?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
   invoiceShowLogo?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
   invoiceShowFooter?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
+  quotationTemplateId?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
+  quotationShowLogo?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
+  quotationShowFooter?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
   footerText?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
+  letterheadLogoPosition?: Prisma.StringWithAggregatesFilter<"AgencyDocumentSettings"> | string
+  letterheadLogoSize?: Prisma.StringWithAggregatesFilter<"AgencyDocumentSettings"> | string
+  letterheadHeaderHeight?: Prisma.IntWithAggregatesFilter<"AgencyDocumentSettings"> | number
+  letterheadFooterHeight?: Prisma.IntWithAggregatesFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginTop?: Prisma.IntWithAggregatesFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginRight?: Prisma.IntWithAggregatesFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginBottom?: Prisma.IntWithAggregatesFilter<"AgencyDocumentSettings"> | number
+  letterheadMarginLeft?: Prisma.IntWithAggregatesFilter<"AgencyDocumentSettings"> | number
+  letterheadShowAgencyDetails?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AgencyDocumentSettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AgencyDocumentSettings"> | Date | string
 }
@@ -399,7 +599,19 @@ export type AgencyDocumentSettingsCreateInput = {
   invoiceTemplateId?: string | null
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: string | null
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: string | null
+  letterheadLogoPosition?: string
+  letterheadLogoSize?: string
+  letterheadHeaderHeight?: number
+  letterheadFooterHeight?: number
+  letterheadMarginTop?: number
+  letterheadMarginRight?: number
+  letterheadMarginBottom?: number
+  letterheadMarginLeft?: number
+  letterheadShowAgencyDetails?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   agency: Prisma.AgencyCreateNestedOneWithoutDocumentSettingsInput
@@ -421,7 +633,19 @@ export type AgencyDocumentSettingsUncheckedCreateInput = {
   invoiceTemplateId?: string | null
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: string | null
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: string | null
+  letterheadLogoPosition?: string
+  letterheadLogoSize?: string
+  letterheadHeaderHeight?: number
+  letterheadFooterHeight?: number
+  letterheadMarginTop?: number
+  letterheadMarginRight?: number
+  letterheadMarginBottom?: number
+  letterheadMarginLeft?: number
+  letterheadShowAgencyDetails?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -441,7 +665,19 @@ export type AgencyDocumentSettingsUpdateInput = {
   invoiceTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   invoiceShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadLogoPosition?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadLogoSize?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadHeaderHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadFooterHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginTop?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginRight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginBottom?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadShowAgencyDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agency?: Prisma.AgencyUpdateOneRequiredWithoutDocumentSettingsNestedInput
@@ -463,7 +699,19 @@ export type AgencyDocumentSettingsUncheckedUpdateInput = {
   invoiceTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   invoiceShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadLogoPosition?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadLogoSize?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadHeaderHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadFooterHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginTop?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginRight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginBottom?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadShowAgencyDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -484,7 +732,19 @@ export type AgencyDocumentSettingsCreateManyInput = {
   invoiceTemplateId?: string | null
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: string | null
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: string | null
+  letterheadLogoPosition?: string
+  letterheadLogoSize?: string
+  letterheadHeaderHeight?: number
+  letterheadFooterHeight?: number
+  letterheadMarginTop?: number
+  letterheadMarginRight?: number
+  letterheadMarginBottom?: number
+  letterheadMarginLeft?: number
+  letterheadShowAgencyDetails?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -504,7 +764,19 @@ export type AgencyDocumentSettingsUpdateManyMutationInput = {
   invoiceTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   invoiceShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadLogoPosition?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadLogoSize?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadHeaderHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadFooterHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginTop?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginRight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginBottom?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadShowAgencyDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -525,7 +797,19 @@ export type AgencyDocumentSettingsUncheckedUpdateManyInput = {
   invoiceTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   invoiceShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadLogoPosition?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadLogoSize?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadHeaderHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadFooterHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginTop?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginRight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginBottom?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadShowAgencyDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -551,9 +835,30 @@ export type AgencyDocumentSettingsCountOrderByAggregateInput = {
   invoiceTemplateId?: Prisma.SortOrder
   invoiceShowLogo?: Prisma.SortOrder
   invoiceShowFooter?: Prisma.SortOrder
+  quotationTemplateId?: Prisma.SortOrder
+  quotationShowLogo?: Prisma.SortOrder
+  quotationShowFooter?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
+  letterheadLogoPosition?: Prisma.SortOrder
+  letterheadLogoSize?: Prisma.SortOrder
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
+  letterheadShowAgencyDetails?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AgencyDocumentSettingsAvgOrderByAggregateInput = {
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
 }
 
 export type AgencyDocumentSettingsMaxOrderByAggregateInput = {
@@ -572,7 +877,19 @@ export type AgencyDocumentSettingsMaxOrderByAggregateInput = {
   invoiceTemplateId?: Prisma.SortOrder
   invoiceShowLogo?: Prisma.SortOrder
   invoiceShowFooter?: Prisma.SortOrder
+  quotationTemplateId?: Prisma.SortOrder
+  quotationShowLogo?: Prisma.SortOrder
+  quotationShowFooter?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
+  letterheadLogoPosition?: Prisma.SortOrder
+  letterheadLogoSize?: Prisma.SortOrder
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
+  letterheadShowAgencyDetails?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -593,9 +910,30 @@ export type AgencyDocumentSettingsMinOrderByAggregateInput = {
   invoiceTemplateId?: Prisma.SortOrder
   invoiceShowLogo?: Prisma.SortOrder
   invoiceShowFooter?: Prisma.SortOrder
+  quotationTemplateId?: Prisma.SortOrder
+  quotationShowLogo?: Prisma.SortOrder
+  quotationShowFooter?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
+  letterheadLogoPosition?: Prisma.SortOrder
+  letterheadLogoSize?: Prisma.SortOrder
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
+  letterheadShowAgencyDetails?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AgencyDocumentSettingsSumOrderByAggregateInput = {
+  letterheadHeaderHeight?: Prisma.SortOrder
+  letterheadFooterHeight?: Prisma.SortOrder
+  letterheadMarginTop?: Prisma.SortOrder
+  letterheadMarginRight?: Prisma.SortOrder
+  letterheadMarginBottom?: Prisma.SortOrder
+  letterheadMarginLeft?: Prisma.SortOrder
 }
 
 export type AgencyDocumentSettingsCreateNestedOneWithoutAgencyInput = {
@@ -645,7 +983,19 @@ export type AgencyDocumentSettingsCreateWithoutAgencyInput = {
   invoiceTemplateId?: string | null
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: string | null
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: string | null
+  letterheadLogoPosition?: string
+  letterheadLogoSize?: string
+  letterheadHeaderHeight?: number
+  letterheadFooterHeight?: number
+  letterheadMarginTop?: number
+  letterheadMarginRight?: number
+  letterheadMarginBottom?: number
+  letterheadMarginLeft?: number
+  letterheadShowAgencyDetails?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -665,7 +1015,19 @@ export type AgencyDocumentSettingsUncheckedCreateWithoutAgencyInput = {
   invoiceTemplateId?: string | null
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: string | null
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: string | null
+  letterheadLogoPosition?: string
+  letterheadLogoSize?: string
+  letterheadHeaderHeight?: number
+  letterheadFooterHeight?: number
+  letterheadMarginTop?: number
+  letterheadMarginRight?: number
+  letterheadMarginBottom?: number
+  letterheadMarginLeft?: number
+  letterheadShowAgencyDetails?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -701,7 +1063,19 @@ export type AgencyDocumentSettingsUpdateWithoutAgencyInput = {
   invoiceTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   invoiceShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadLogoPosition?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadLogoSize?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadHeaderHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadFooterHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginTop?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginRight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginBottom?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadShowAgencyDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -721,7 +1095,19 @@ export type AgencyDocumentSettingsUncheckedUpdateWithoutAgencyInput = {
   invoiceTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   invoiceShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadLogoPosition?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadLogoSize?: Prisma.StringFieldUpdateOperationsInput | string
+  letterheadHeaderHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadFooterHeight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginTop?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginRight?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginBottom?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadMarginLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  letterheadShowAgencyDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -744,7 +1130,19 @@ export type AgencyDocumentSettingsSelect<ExtArgs extends runtime.Types.Extension
   invoiceTemplateId?: boolean
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: boolean
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: boolean
+  letterheadLogoPosition?: boolean
+  letterheadLogoSize?: boolean
+  letterheadHeaderHeight?: boolean
+  letterheadFooterHeight?: boolean
+  letterheadMarginTop?: boolean
+  letterheadMarginRight?: boolean
+  letterheadMarginBottom?: boolean
+  letterheadMarginLeft?: boolean
+  letterheadShowAgencyDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
@@ -766,7 +1164,19 @@ export type AgencyDocumentSettingsSelectCreateManyAndReturn<ExtArgs extends runt
   invoiceTemplateId?: boolean
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: boolean
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: boolean
+  letterheadLogoPosition?: boolean
+  letterheadLogoSize?: boolean
+  letterheadHeaderHeight?: boolean
+  letterheadFooterHeight?: boolean
+  letterheadMarginTop?: boolean
+  letterheadMarginRight?: boolean
+  letterheadMarginBottom?: boolean
+  letterheadMarginLeft?: boolean
+  letterheadShowAgencyDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
@@ -788,7 +1198,19 @@ export type AgencyDocumentSettingsSelectUpdateManyAndReturn<ExtArgs extends runt
   invoiceTemplateId?: boolean
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: boolean
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: boolean
+  letterheadLogoPosition?: boolean
+  letterheadLogoSize?: boolean
+  letterheadHeaderHeight?: boolean
+  letterheadFooterHeight?: boolean
+  letterheadMarginTop?: boolean
+  letterheadMarginRight?: boolean
+  letterheadMarginBottom?: boolean
+  letterheadMarginLeft?: boolean
+  letterheadShowAgencyDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
@@ -810,12 +1232,24 @@ export type AgencyDocumentSettingsSelectScalar = {
   invoiceTemplateId?: boolean
   invoiceShowLogo?: boolean
   invoiceShowFooter?: boolean
+  quotationTemplateId?: boolean
+  quotationShowLogo?: boolean
+  quotationShowFooter?: boolean
   footerText?: boolean
+  letterheadLogoPosition?: boolean
+  letterheadLogoSize?: boolean
+  letterheadHeaderHeight?: boolean
+  letterheadFooterHeight?: boolean
+  letterheadMarginTop?: boolean
+  letterheadMarginRight?: boolean
+  letterheadMarginBottom?: boolean
+  letterheadMarginLeft?: boolean
+  letterheadShowAgencyDetails?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AgencyDocumentSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "primaryColor" | "secondaryColor" | "accentColor" | "fontFamily" | "logoUrl" | "headerImageUrl" | "footerImageUrl" | "itineraryTemplateId" | "itineraryShowLogo" | "itineraryShowFooter" | "invoiceTemplateId" | "invoiceShowLogo" | "invoiceShowFooter" | "footerText" | "createdAt" | "updatedAt", ExtArgs["result"]["agencyDocumentSettings"]>
+export type AgencyDocumentSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "primaryColor" | "secondaryColor" | "accentColor" | "fontFamily" | "logoUrl" | "headerImageUrl" | "footerImageUrl" | "itineraryTemplateId" | "itineraryShowLogo" | "itineraryShowFooter" | "invoiceTemplateId" | "invoiceShowLogo" | "invoiceShowFooter" | "quotationTemplateId" | "quotationShowLogo" | "quotationShowFooter" | "footerText" | "letterheadLogoPosition" | "letterheadLogoSize" | "letterheadHeaderHeight" | "letterheadFooterHeight" | "letterheadMarginTop" | "letterheadMarginRight" | "letterheadMarginBottom" | "letterheadMarginLeft" | "letterheadShowAgencyDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["agencyDocumentSettings"]>
 export type AgencyDocumentSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
 }
@@ -847,7 +1281,19 @@ export type $AgencyDocumentSettingsPayload<ExtArgs extends runtime.Types.Extensi
     invoiceTemplateId: string | null
     invoiceShowLogo: boolean
     invoiceShowFooter: boolean
+    quotationTemplateId: string | null
+    quotationShowLogo: boolean
+    quotationShowFooter: boolean
     footerText: string | null
+    letterheadLogoPosition: string
+    letterheadLogoSize: string
+    letterheadHeaderHeight: number
+    letterheadFooterHeight: number
+    letterheadMarginTop: number
+    letterheadMarginRight: number
+    letterheadMarginBottom: number
+    letterheadMarginLeft: number
+    letterheadShowAgencyDetails: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["agencyDocumentSettings"]>
@@ -1289,7 +1735,19 @@ export interface AgencyDocumentSettingsFieldRefs {
   readonly invoiceTemplateId: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
   readonly invoiceShowLogo: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>
   readonly invoiceShowFooter: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>
+  readonly quotationTemplateId: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
+  readonly quotationShowLogo: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>
+  readonly quotationShowFooter: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>
   readonly footerText: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
+  readonly letterheadLogoPosition: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
+  readonly letterheadLogoSize: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
+  readonly letterheadHeaderHeight: Prisma.FieldRef<"AgencyDocumentSettings", 'Int'>
+  readonly letterheadFooterHeight: Prisma.FieldRef<"AgencyDocumentSettings", 'Int'>
+  readonly letterheadMarginTop: Prisma.FieldRef<"AgencyDocumentSettings", 'Int'>
+  readonly letterheadMarginRight: Prisma.FieldRef<"AgencyDocumentSettings", 'Int'>
+  readonly letterheadMarginBottom: Prisma.FieldRef<"AgencyDocumentSettings", 'Int'>
+  readonly letterheadMarginLeft: Prisma.FieldRef<"AgencyDocumentSettings", 'Int'>
+  readonly letterheadShowAgencyDetails: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"AgencyDocumentSettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AgencyDocumentSettings", 'DateTime'>
 }

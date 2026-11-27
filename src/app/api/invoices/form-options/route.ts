@@ -1,13 +1,20 @@
 
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+const noStoreHeaders = {
+  "Cache-Control": "no-store, no-cache, must-revalidate",
+};
+
 export async function GET() {
+  await connection();
+
   try {
-    // 1. Authenticate user.
+    // 1. Authenticate the user.
     const session = await auth.api.getSession({
       headers: await headers(),
     });
@@ -15,12 +22,12 @@ export async function GET() {
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { status: 401, headers: noStoreHeaders }
       );
     }
 
-    // 2. Find active agency membership.
-    const membership = await prisma.agencyMember.findFirst({
+    // 2. Find all active agency memberships.
+    const memberships = await prisma.agencyMember.findMany({
       where: {
         userId: session.user.id,
         agency: {
@@ -40,16 +47,28 @@ export async function GET() {
       },
     });
 
-    if (!membership) {
+    if (memberships.length === 0) {
       return NextResponse.json(
         { error: "No active agency membership found." },
-        { status: 403 }
+        { status: 403, headers: noStoreHeaders }
       );
     }
 
+    // Do not silently select an agency if the user belongs to multiple.
+    if (memberships.length > 1) {
+      return NextResponse.json(
+        {
+          error:
+            "Multiple active agency memberships found. Please select an agency before creating an invoice.",
+        },
+        { status: 409, headers: noStoreHeaders }
+      );
+    }
+
+    const membership = memberships[0];
     const agency = membership.agency;
 
-    // 3. Load active customers.
+    // 3. Load active customers belonging to this agency.
     const customers = await prisma.customer.findMany({
       where: {
         agencyId: agency.id,
@@ -68,7 +87,7 @@ export async function GET() {
       },
     });
 
-    // 4. Load existing itineraries.
+    // 4. Load itineraries belonging to this agency.
     const itineraries = await prisma.itinerary.findMany({
       where: {
         agencyId: agency.id,
@@ -94,7 +113,7 @@ export async function GET() {
       take: 200,
     });
 
-    // 5. Prepare agency information.
+    // 5. Prepare the agency address.
     const agencyAddress = [
       agency.addressLine1,
       agency.addressLine2,
@@ -157,14 +176,17 @@ export async function GET() {
               taxRegistrationNumber: null,
             },
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: noStoreHeaders,
+      }
     );
   } catch (error) {
     console.error("Invoice form options error:", error);
 
     return NextResponse.json(
       { error: "Failed to load invoice form information." },
-      { status: 500 }
+      { status: 500, headers: noStoreHeaders }
     );
   }
 }

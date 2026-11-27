@@ -1,16 +1,19 @@
 
 import { NextRequest, NextResponse } from "next/server";
-
+import { connection } from "next/server";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
+  // Prevent static prerendering before accessing request-specific data.
+  await connection();
+
   try {
     // 1. Authenticate the user
- const session = await auth.api.getSession({
-  headers: request.headers,
-});
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -98,7 +101,10 @@ export async function GET(request: NextRequest) {
     console.error("Quotation form options error:", error);
 
     return NextResponse.json(
-      { error: "Something went wrong while loading quotation form options." },
+      {
+        error:
+          "Something went wrong while loading quotation form options.",
+      },
       { status: 500 }
     );
   }

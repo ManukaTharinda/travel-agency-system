@@ -57,6 +57,11 @@ export type Agency = Prisma.AgencyModel
  */
 export type AgencyMember = Prisma.AgencyMemberModel
 /**
+ * Model AgencyInvitation
+ * 
+ */
+export type AgencyInvitation = Prisma.AgencyInvitationModel
+/**
  * Model Customer
  * 
  */

@@ -16,6 +16,8 @@ import {
   AlertCircle,
   Eye,
   Paintbrush,
+  Upload,
+  X,
 } from "lucide-react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -25,6 +27,28 @@ type BrandingSettings = {
   secondaryColor: string;
   accentColor: string;
   fontFamily: string;
+  logoUrl: string;
+  headerImageUrl: string;
+  footerImageUrl: string;
+  itineraryTemplateId: string;
+  itineraryShowLogo: boolean;
+  itineraryShowFooter: boolean;
+  invoiceTemplateId: string;
+  invoiceShowLogo: boolean;
+  invoiceShowFooter: boolean;
+  quotationTemplateId: string;
+  quotationShowLogo: boolean;
+  quotationShowFooter: boolean;
+  footerText: string;
+  letterheadLogoPosition: "left" | "center" | "right";
+  letterheadLogoSize: "small" | "medium" | "large";
+  letterheadHeaderHeight: number;
+  letterheadFooterHeight: number;
+  letterheadMarginTop: number;
+  letterheadMarginRight: number;
+  letterheadMarginBottom: number;
+  letterheadMarginLeft: number;
+  letterheadShowAgencyDetails: boolean;
 };
 
 const defaultSettings: BrandingSettings = {
@@ -32,6 +56,28 @@ const defaultSettings: BrandingSettings = {
   secondaryColor: "#0F172A",
   accentColor: "#F59E0B",
   fontFamily: "Poppins",
+  logoUrl: "",
+  headerImageUrl: "",
+  footerImageUrl: "",
+  itineraryTemplateId: "classic",
+  itineraryShowLogo: true,
+  itineraryShowFooter: true,
+  invoiceTemplateId: "classic",
+  invoiceShowLogo: true,
+  invoiceShowFooter: true,
+  quotationTemplateId: "classic",
+  quotationShowLogo: true,
+  quotationShowFooter: true,
+  footerText: "Thank you for choosing our travel agency!",
+  letterheadLogoPosition: "left",
+  letterheadLogoSize: "medium",
+  letterheadHeaderHeight: 120,
+  letterheadFooterHeight: 70,
+  letterheadMarginTop: 24,
+  letterheadMarginRight: 24,
+  letterheadMarginBottom: 24,
+  letterheadMarginLeft: 24,
+  letterheadShowAgencyDetails: true,
 };
 
 const palettes = [
@@ -179,6 +225,7 @@ export default function DocumentSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [uploadingAsset, setUploadingAsset] = useState<"logo" | "header" | "footer" | null>(null);
 
   // Load agency settings
   useEffect(() => {
@@ -196,6 +243,28 @@ export default function DocumentSettingsPage() {
           secondaryColor: data.settings.secondaryColor,
           accentColor: data.settings.accentColor,
           fontFamily: data.settings.fontFamily,
+          logoUrl: data.settings.logoUrl ?? "",
+          headerImageUrl: data.settings.headerImageUrl ?? "",
+          footerImageUrl: data.settings.footerImageUrl ?? "",
+          itineraryTemplateId: data.settings.itineraryTemplateId ?? "classic",
+          itineraryShowLogo: data.settings.itineraryShowLogo ?? true,
+          itineraryShowFooter: data.settings.itineraryShowFooter ?? true,
+          invoiceTemplateId: data.settings.invoiceTemplateId ?? "classic",
+          invoiceShowLogo: data.settings.invoiceShowLogo ?? true,
+          invoiceShowFooter: data.settings.invoiceShowFooter ?? true,
+          quotationTemplateId: data.settings.quotationTemplateId ?? "classic",
+          quotationShowLogo: data.settings.quotationShowLogo ?? true,
+          quotationShowFooter: data.settings.quotationShowFooter ?? true,
+          footerText: data.settings.footerText ?? "",
+          letterheadLogoPosition: data.settings.letterheadLogoPosition ?? "left",
+          letterheadLogoSize: data.settings.letterheadLogoSize ?? "medium",
+          letterheadHeaderHeight: data.settings.letterheadHeaderHeight ?? 120,
+          letterheadFooterHeight: data.settings.letterheadFooterHeight ?? 70,
+          letterheadMarginTop: data.settings.letterheadMarginTop ?? 24,
+          letterheadMarginRight: data.settings.letterheadMarginRight ?? 24,
+          letterheadMarginBottom: data.settings.letterheadMarginBottom ?? 24,
+          letterheadMarginLeft: data.settings.letterheadMarginLeft ?? 24,
+          letterheadShowAgencyDetails: data.settings.letterheadShowAgencyDetails ?? true,
         });
       } catch (err) {
         setError(
@@ -287,6 +356,73 @@ export default function DocumentSettingsPage() {
       fontFamily: fontName,
     }));
 
+    setMessage("");
+    setError("");
+  }
+
+  // Upload a document branding image to the agency's document asset storage.
+  async function uploadDocumentAsset(
+    assetType: "logo" | "header" | "footer",
+    file: File
+  ) {
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+    const maxSize = 5 * 1024 * 1024;
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please upload a PNG, JPG or WebP image.");
+      setMessage("");
+      return;
+    }
+
+    if (file.size > maxSize) {
+      setError("Image size must be 5 MB or less.");
+      setMessage("");
+      return;
+    }
+
+    setUploadingAsset(assetType);
+    setError("");
+    setMessage("");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("assetType", assetType);
+
+      const response = await fetch("/api/agency/document-assets", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to upload image.");
+      }
+
+      const settingKey =
+        assetType === "logo"
+          ? "logoUrl"
+          : assetType === "header"
+            ? "headerImageUrl"
+            : "footerImageUrl";
+
+      setSettings((previous) => ({
+        ...previous,
+        [settingKey]: data.imageUrl,
+      }));
+      setMessage("Image uploaded. Remember to save your document branding settings.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to upload image.");
+    } finally {
+      setUploadingAsset(null);
+    }
+  }
+
+  function removeDocumentAsset(
+    settingKey: "logoUrl" | "headerImageUrl" | "footerImageUrl"
+  ) {
+    setSettings((previous) => ({ ...previous, [settingKey]: "" }));
     setMessage("");
     setError("");
   }
@@ -557,6 +693,393 @@ export default function DocumentSettingsPage() {
               </div>
             </section>
 
+            {/* Document Layout and Assets */}
+            <section className={panelClass}>
+              <SectionHeader
+                icon={FileText}
+                title="Document Layout & Assets"
+                description="Upload your agency logo, letterhead header and footer artwork."
+              />
+
+              <div className="space-y-6 p-5 sm:p-6">
+                {([
+                  {
+                    key: "logo" as const,
+                    settingKey: "logoUrl" as const,
+                    label: "Agency Logo",
+                    description: "Best for a transparent PNG or a high-quality WebP logo.",
+                    previewClass: "max-h-24 max-w-52",
+                  },
+                  {
+                    key: "header" as const,
+                    settingKey: "headerImageUrl" as const,
+                    label: "Letterhead Header",
+                    description: "Upload a wide image for the top of your itinerary, invoice or quotation.",
+                    previewClass: "max-h-28 w-full object-contain",
+                  },
+                  {
+                    key: "footer" as const,
+                    settingKey: "footerImageUrl" as const,
+                    label: "Letterhead Footer",
+                    description: "Upload a wide footer strip with contact details or brand artwork.",
+                    previewClass: "max-h-28 w-full object-contain",
+                  },
+                ]).map((asset) => {
+                  const imageUrl = settings[asset.settingKey];
+                  const isUploading = uploadingAsset === asset.key;
+
+                  return (
+                    <div
+                      key={asset.key}
+                      className="rounded-2xl border border-slate-200 p-4 dark:border-white/10"
+                    >
+                      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                        <div>
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                            {asset.label}
+                          </p>
+                          <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                            {asset.description}
+                          </p>
+                        </div>
+
+                        <label className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20 ${isUploading ? "pointer-events-none opacity-60" : ""}`}>
+                          {isUploading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Upload className="h-4 w-4" />
+                          )}
+                          {isUploading ? "Uploading..." : imageUrl ? "Replace Image" : "Upload Image"}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="sr-only"
+                            disabled={uploadingAsset !== null}
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              if (file) {
+                                void uploadDocumentAsset(asset.key, file);
+                              }
+                              event.currentTarget.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+
+                      {imageUrl ? (
+                        <div className="mt-4">
+                          <div className="flex min-h-24 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/60">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={imageUrl}
+                              alt={`${asset.label} preview`}
+                              className={asset.previewClass}
+                            />
+                          </div>
+                          <div className="mt-3 flex items-center justify-between gap-3">
+                            <span className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400">
+                              Image uploaded
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeDocumentAsset(asset.settingKey)}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-4 flex min-h-24 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center dark:border-white/10 dark:bg-slate-950/40">
+                          <Upload className="h-5 w-5 text-slate-400" />
+                          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                            No image uploaded yet
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+                  Supported formats: PNG, JPG and WebP. Maximum file size: 5 MB per image.
+                  Uploaded images are stored for this agency. Click Save Changes after uploading.
+                </p>
+
+
+                {/* Shared Letterhead Customizer */}
+                <div className="space-y-5 rounded-2xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-400/20 dark:bg-blue-500/[0.04] sm:p-5">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                      Shared Letterhead Customizer
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                      These settings create one consistent letterhead for itineraries, invoices and quotations.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Logo Position
+                      </label>
+                      <select
+                        value={settings.letterheadLogoPosition}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            letterheadLogoPosition: event.target.value as BrandingSettings["letterheadLogoPosition"],
+                          }))
+                        }
+                        className={`${inputClass} mt-2`}
+                      >
+                        <option value="left">Left</option>
+                        <option value="center">Center</option>
+                        <option value="right">Right</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Logo Size
+                      </label>
+                      <select
+                        value={settings.letterheadLogoSize}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            letterheadLogoSize: event.target.value as BrandingSettings["letterheadLogoSize"],
+                          }))
+                        }
+                        className={`${inputClass} mt-2`}
+                      >
+                        <option value="small">Small</option>
+                        <option value="medium">Medium</option>
+                        <option value="large">Large</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Header Height (px)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={500}
+                        value={settings.letterheadHeaderHeight}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            letterheadHeaderHeight: Math.min(500, Math.max(0, Number(event.target.value) || 0)),
+                          }))
+                        }
+                        className={`${inputClass} mt-2`}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Footer Height (px)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={500}
+                        value={settings.letterheadFooterHeight}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            letterheadFooterHeight: Math.min(500, Math.max(0, Number(event.target.value) || 0)),
+                          }))
+                        }
+                        className={`${inputClass} mt-2`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      A4 Page Margins (px)
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {([
+                        ["letterheadMarginTop", "Top"],
+                        ["letterheadMarginRight", "Right"],
+                        ["letterheadMarginBottom", "Bottom"],
+                        ["letterheadMarginLeft", "Left"],
+                      ] as const).map(([key, label]) => (
+                        <div key={key}>
+                          <label className="text-xs text-slate-500 dark:text-slate-400">
+                            {label}
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={500}
+                            value={settings[key]}
+                            onChange={(event) =>
+                              setSettings((previous) => ({
+                                ...previous,
+                                [key]: Math.min(500, Math.max(0, Number(event.target.value) || 0)),
+                              }))
+                            }
+                            className={`${inputClass} mt-1`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-white/10 dark:bg-slate-950/40">
+                    <span>
+                      <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
+                        Show agency details
+                      </span>
+                      <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                        Display agency contact details in the document header.
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={settings.letterheadShowAgencyDetails}
+                      onChange={(event) =>
+                        setSettings((previous) => ({
+                          ...previous,
+                          letterheadShowAgencyDetails: event.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 accent-blue-600"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div>
+                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      Itinerary Template
+                    </label>
+                    <select
+                      value={settings.itineraryTemplateId}
+                      onChange={(event) =>
+                        setSettings((previous) => ({
+                          ...previous,
+                          itineraryTemplateId: event.target.value,
+                        }))
+                      }
+                      className={`${inputClass} mt-3`}
+                    >
+                      <option value="classic">Classic</option>
+                      <option value="modern">Modern</option>
+                      <option value="minimal">Minimal</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      Invoice Template
+                    </label>
+                    <select
+                      value={settings.invoiceTemplateId}
+                      onChange={(event) =>
+                        setSettings((previous) => ({
+                          ...previous,
+                          invoiceTemplateId: event.target.value,
+                        }))
+                      }
+                      className={`${inputClass} mt-3`}
+                    >
+                      <option value="classic">Classic</option>
+                      <option value="modern">Modern</option>
+                      <option value="minimal">Minimal</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      Quotation Template
+                    </label>
+                    <select
+                      value={settings.quotationTemplateId}
+                      onChange={(event) =>
+                        setSettings((previous) => ({
+                          ...previous,
+                          quotationTemplateId: event.target.value,
+                        }))
+                      }
+                      className={`${inputClass} mt-3`}
+                    >
+                      <option value="classic">Classic</option>
+                      <option value="modern">Modern</option>
+                      <option value="minimal">Minimal</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    Document Display Options
+                  </p>
+
+                  {[
+                    { key: "itineraryShowLogo" as const, label: "Show logo on itineraries" },
+                    { key: "itineraryShowFooter" as const, label: "Show footer on itineraries" },
+                    { key: "invoiceShowLogo" as const, label: "Show logo on invoices" },
+                    { key: "invoiceShowFooter" as const, label: "Show footer on invoices" },
+                    { key: "quotationShowLogo" as const, label: "Show logo on quotations" },
+                    { key: "quotationShowFooter" as const, label: "Show footer on quotations" },
+                  ].map((item) => (
+                    <label
+                      key={item.key}
+                      className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 p-4 dark:border-white/10"
+                    >
+                      <span className="text-sm text-slate-700 dark:text-slate-300">
+                        {item.label}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={settings[item.key]}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            [item.key]: event.target.checked,
+                          }))
+                        }
+                        className="h-4 w-4 accent-blue-600"
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    Custom Footer Text
+                  </label>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    This text can be used at the bottom of your documents.
+                  </p>
+                  <textarea
+                    value={settings.footerText}
+                    onChange={(event) =>
+                      setSettings((previous) => ({
+                        ...previous,
+                        footerText: event.target.value,
+                      }))
+                    }
+                    maxLength={2000}
+                    rows={3}
+                    placeholder="Thank you for choosing our travel agency!"
+                    className={`${inputClass} mt-3 h-auto py-3`}
+                  />
+                  <p className="mt-1 text-right text-xs text-slate-400">
+                    {settings.footerText.length}/2000
+                  </p>
+                </div>
+              </div>
+            </section>
+
             {/* Google Fonts */}
             <section className={panelClass}>
               <SectionHeader
@@ -721,6 +1244,143 @@ export default function DocumentSettingsPage() {
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Preview your branding before saving.
+                </p>
+              </div>
+            </div>
+
+
+            {/* Shared A4 Letterhead Preview */}
+            <div className={panelClass}>
+              <div className="border-b border-slate-100 px-5 py-4 dark:border-white/[0.07]">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Shared A4 Letterhead Preview
+                  </h3>
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Live preview of the common layout for all three document types.
+                </p>
+              </div>
+
+              <div className="overflow-x-auto bg-slate-100/70 p-3 dark:bg-slate-950/50 sm:p-5">
+                <div
+                  className="mx-auto flex min-h-[680px] w-full max-w-[520px] flex-col overflow-hidden bg-white shadow-md"
+                  style={{
+                    fontFamily: `"${settings.fontFamily}", sans-serif`,
+                    paddingTop: `${Math.min(settings.letterheadMarginTop, 100) * 0.55}px`,
+                    paddingRight: `${Math.min(settings.letterheadMarginRight, 100) * 0.55}px`,
+                    paddingBottom: `${Math.min(settings.letterheadMarginBottom, 100) * 0.55}px`,
+                    paddingLeft: `${Math.min(settings.letterheadMarginLeft, 100) * 0.55}px`,
+                  }}
+                >
+                  <div
+                    className="relative flex shrink-0 items-center justify-center overflow-hidden"
+                    style={{
+                      height: `${Math.min(settings.letterheadHeaderHeight, 220)}px`,
+                      backgroundColor: settings.secondaryColor,
+                    }}
+                  >
+                    {settings.headerImageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={settings.headerImageUrl}
+                        alt="Letterhead header"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    )}
+                    <div
+                      className="relative z-10 flex w-full items-center px-4"
+                      style={{
+                        justifyContent:
+                          settings.letterheadLogoPosition === "left"
+                            ? "flex-start"
+                            : settings.letterheadLogoPosition === "right"
+                              ? "flex-end"
+                              : "center",
+                      }}
+                    >
+                      {settings.logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={settings.logoUrl}
+                          alt="Agency logo"
+                          style={{
+                            width:
+                              settings.letterheadLogoSize === "small"
+                                ? "72px"
+                                : settings.letterheadLogoSize === "large"
+                                  ? "150px"
+                                  : "110px",
+                            maxHeight: `${Math.max(40, Math.min(settings.letterheadHeaderHeight, 180) - 16)}px`,
+                            objectFit: "contain",
+                          }}
+                        />
+                      ) : (
+                        <span className="text-sm font-bold tracking-wide text-white">
+                          YOUR AGENCY LOGO
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {settings.letterheadShowAgencyDetails && (
+                    <div className="border-b border-slate-200 px-4 py-3 text-center">
+                      <p className="text-xs font-bold" style={{ color: settings.primaryColor }}>
+                        YOUR AGENCY NAME
+                      </p>
+                      <p className="mt-1 text-[9px] text-slate-500">
+                        Address · Phone · Email · Website
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex-1 px-4 py-5">
+                    <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: settings.accentColor }}>
+                      <span className="text-[10px] font-semibold tracking-widest text-slate-500">
+                        TRAVEL DOCUMENT
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        DATE: 23 NOV 2026
+                      </span>
+                    </div>
+                    <div className="mt-5 space-y-3">
+                      <div className="h-3 w-2/5 rounded bg-slate-200" />
+                      <div className="h-2 w-full rounded bg-slate-100" />
+                      <div className="h-2 w-11/12 rounded bg-slate-100" />
+                      <div className="mt-6 rounded-lg p-4" style={{ backgroundColor: `${settings.primaryColor}12` }}>
+                        <div className="h-2 w-1/3 rounded" style={{ backgroundColor: settings.primaryColor }} />
+                        <div className="mt-3 h-2 w-full rounded bg-slate-200" />
+                        <div className="mt-2 h-2 w-4/5 rounded bg-slate-200" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="flex shrink-0 items-center justify-center overflow-hidden"
+                    style={{
+                      height: `${Math.min(settings.letterheadFooterHeight, 160)}px`,
+                      backgroundColor: settings.secondaryColor,
+                    }}
+                  >
+                    {settings.footerImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={settings.footerImageUrl}
+                        alt="Letterhead footer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <p className="px-3 text-center text-[9px] text-white/80">
+                        {settings.footerText || "Thank you for choosing our travel agency!"}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="border-t border-slate-100 px-5 py-3 dark:border-white/[0.07]">
+                <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
+                  Preview uses sample agency details. Your saved agency information will be used when the shared letterhead is connected to your actual documents.
                 </p>
               </div>
             </div>

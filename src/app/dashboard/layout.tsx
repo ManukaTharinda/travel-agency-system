@@ -27,7 +27,7 @@ export default function DashboardLayout({
               <p className="hidden text-xs text-slate-500 sm:block">
                 Travel Agency Management System
               </p>
-            </div>åç
+            </div>
 
             <div className="flex items-center gap-3">
               <span className="hidden rounded-full border border-[#1E293B] bg-[#10192D] px-3 py-1 text-xs font-medium text-slate-400 sm:inline-flex">

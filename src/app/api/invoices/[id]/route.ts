@@ -48,6 +48,7 @@ export async function GET(
       },
       select: {
         agencyId: true,
+        role: true,
       },
       orderBy: {
         createdAt: "asc",
@@ -119,10 +120,11 @@ export async function GET(
       );
     }
 
-    // 5. Return invoice details.
+    // 5. Return invoice details and current user's role.
     return NextResponse.json(
       {
         invoice,
+        currentUserRole: membership.role,
       },
       { status: 200 }
     );

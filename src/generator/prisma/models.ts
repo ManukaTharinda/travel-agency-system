@@ -11,6 +11,7 @@
 export type * from './models/User'
 export type * from './models/Agency'
 export type * from './models/AgencyMember'
+export type * from './models/AgencyInvitation'
 export type * from './models/Customer'
 export type * from './models/Itinerary'
 export type * from './models/ItineraryDay'

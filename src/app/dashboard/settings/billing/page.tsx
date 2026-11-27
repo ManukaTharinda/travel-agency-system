@@ -25,6 +25,16 @@ import { BankPaymentSection } from "./components/bank-payment-section";
 import { QuotationSection } from "./components/quotation-section";
 import { BillingPreviewSection } from "./components/billing-preview-section";
 
+type AgencyRole = "OWNER" | "ADMIN" | "STAFF";
+
+function isAgencyRole(role: unknown): role is AgencyRole {
+  return (
+    role === "OWNER" ||
+    role === "ADMIN" ||
+    role === "STAFF"
+  );
+}
+
 export default function BillingSettingsPage() {
   const [settings, setSettings] = useState<BillingSettings>(
     defaultBillingSettings
@@ -33,16 +43,28 @@ export default function BillingSettingsPage() {
   const [activeDocument, setActiveDocument] =
     useState<DocumentType>("invoice");
 
+  const [currentUserRole, setCurrentUserRole] =
+    useState<AgencyRole | null>(null);
+
+  const canEdit =
+    currentUserRole === "OWNER" ||
+    currentUserRole === "ADMIN";
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Load billing settings
+  // Load billing settings and validate current user role
   useEffect(() => {
+    let isMounted = true;
+
     async function loadSettings() {
       try {
-        const response = await fetch("/api/agency/billing-settings");
+        const response = await fetch(
+          "/api/agency/billing-settings"
+        );
+
         const data = await response.json();
 
         if (!response.ok) {
@@ -51,43 +73,63 @@ export default function BillingSettingsPage() {
           );
         }
 
+        // Validate the role returned by the API
+        if (!isAgencyRole(data.currentUserRole)) {
+          throw new Error(
+            "Unable to verify your agency permissions. Please refresh the page."
+          );
+        }
+
         const savedSettings = data.settings ?? data;
 
-        setSettings({
-          ...defaultBillingSettings,
-          bankName: savedSettings.bankName ?? "",
-          bankBranch: savedSettings.bankBranch ?? "",
-          accountName: savedSettings.accountName ?? "",
-          accountNumber: savedSettings.accountNumber ?? "",
-          swiftCode: savedSettings.swiftCode ?? "",
-          paymentInstructions:
-            savedSettings.paymentInstructions ?? "",
-          defaultPaymentTerms:
-            savedSettings.defaultPaymentTerms ??
-            defaultBillingSettings.defaultPaymentTerms,
-          defaultTaxRate: String(
-            savedSettings.defaultTaxRate ??
-              defaultBillingSettings.defaultTaxRate
-          ),
-          taxRegistrationNumber:
-            savedSettings.taxRegistrationNumber ?? "",
-          quotationValidityDays:
-            savedSettings.quotationValidityDays ??
-            defaultBillingSettings.quotationValidityDays,
-          quotationTerms: savedSettings.quotationTerms ?? "",
-        });
+        if (isMounted) {
+          setCurrentUserRole(data.currentUserRole);
+
+          setSettings({
+            ...defaultBillingSettings,
+            bankName: savedSettings.bankName ?? "",
+            bankBranch: savedSettings.bankBranch ?? "",
+            accountName: savedSettings.accountName ?? "",
+            accountNumber: savedSettings.accountNumber ?? "",
+            swiftCode: savedSettings.swiftCode ?? "",
+            paymentInstructions:
+              savedSettings.paymentInstructions ?? "",
+            defaultPaymentTerms:
+              savedSettings.defaultPaymentTerms ??
+              defaultBillingSettings.defaultPaymentTerms,
+            defaultTaxRate: String(
+              savedSettings.defaultTaxRate ??
+                defaultBillingSettings.defaultTaxRate
+            ),
+            taxRegistrationNumber:
+              savedSettings.taxRegistrationNumber ?? "",
+            quotationValidityDays:
+              savedSettings.quotationValidityDays ??
+              defaultBillingSettings.quotationValidityDays,
+            quotationTerms:
+              savedSettings.quotationTerms ?? "",
+          });
+        }
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load billing settings."
-        );
+        if (isMounted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load billing settings."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
 
     loadSettings();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Update individual settings
@@ -95,6 +137,8 @@ export default function BillingSettingsPage() {
     field: keyof BillingSettings,
     value: string | number
   ) {
+    if (!canEdit || saving) return;
+
     setSettings((previous) => ({
       ...previous,
       [field]: value,
@@ -106,6 +150,8 @@ export default function BillingSettingsPage() {
 
   // Save billing settings
   async function saveSettings() {
+    if (!canEdit || saving) return;
+
     setSaving(true);
     setMessage("");
     setError("");
@@ -154,6 +200,7 @@ export default function BillingSettingsPage() {
     }
   }
 
+  // Loading state
   if (loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-slate-50 dark:bg-[#080D19]">
@@ -209,7 +256,7 @@ export default function BillingSettingsPage() {
             <button
               type="button"
               onClick={saveSettings}
-              disabled={saving}
+              disabled={!canEdit || saving}
               className="
                 inline-flex items-center gap-2 rounded-xl
                 bg-blue-600 px-5 py-3 text-sm font-semibold text-white
@@ -229,6 +276,24 @@ export default function BillingSettingsPage() {
             </button>
           </div>
         </header>
+
+        {/* STAFF Read-Only Notice */}
+        {!canEdit && (
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+
+            <div>
+              <p className="font-semibold">
+                View-only access
+              </p>
+
+              <p className="mt-1">
+                You can view billing and quotation settings, but only
+                agency owners and administrators can make changes.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Success Message */}
         {message && (
@@ -335,8 +400,10 @@ export default function BillingSettingsPage() {
         <div className="grid items-start gap-7 lg:grid-cols-[1fr_0.95fr]">
 
           {/* Left: Settings */}
-          <div className="space-y-7">
-
+          <fieldset
+            disabled={!canEdit || saving}
+            className="min-w-0 space-y-7 disabled:cursor-not-allowed"
+          >
             {activeDocument === "invoice" ? (
               <>
                 <InvoiceConfigurationSection
@@ -355,7 +422,7 @@ export default function BillingSettingsPage() {
                 updateField={updateField}
               />
             )}
-          </div>
+          </fieldset>
 
           {/* Right: Live Preview */}
           <div className="space-y-5 lg:sticky lg:top-6">
@@ -394,7 +461,7 @@ export default function BillingSettingsPage() {
           <button
             type="button"
             onClick={saveSettings}
-            disabled={saving}
+            disabled={!canEdit || saving}
             className="
               inline-flex items-center justify-center gap-2
               rounded-xl bg-blue-600 px-6 py-3

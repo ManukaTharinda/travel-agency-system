@@ -41,6 +41,7 @@ export type AgencyMinAggregateOutputType = {
   name: string | null
   slug: string | null
   legalName: string | null
+  businessRegistrationNumber: string | null
   email: string | null
   phone: string | null
   website: string | null
@@ -71,6 +72,7 @@ export type AgencyMaxAggregateOutputType = {
   name: string | null
   slug: string | null
   legalName: string | null
+  businessRegistrationNumber: string | null
   email: string | null
   phone: string | null
   website: string | null
@@ -101,6 +103,7 @@ export type AgencyCountAggregateOutputType = {
   name: number
   slug: number
   legalName: number
+  businessRegistrationNumber: number
   email: number
   phone: number
   website: number
@@ -143,6 +146,7 @@ export type AgencyMinAggregateInputType = {
   name?: true
   slug?: true
   legalName?: true
+  businessRegistrationNumber?: true
   email?: true
   phone?: true
   website?: true
@@ -173,6 +177,7 @@ export type AgencyMaxAggregateInputType = {
   name?: true
   slug?: true
   legalName?: true
+  businessRegistrationNumber?: true
   email?: true
   phone?: true
   website?: true
@@ -203,6 +208,7 @@ export type AgencyCountAggregateInputType = {
   name?: true
   slug?: true
   legalName?: true
+  businessRegistrationNumber?: true
   email?: true
   phone?: true
   website?: true
@@ -320,6 +326,7 @@ export type AgencyGroupByOutputType = {
   name: string
   slug: string
   legalName: string | null
+  businessRegistrationNumber: string | null
   email: string | null
   phone: string | null
   website: string | null
@@ -373,6 +380,7 @@ export type AgencyWhereInput = {
   name?: Prisma.StringFilter<"Agency"> | string
   slug?: Prisma.StringFilter<"Agency"> | string
   legalName?: Prisma.StringNullableFilter<"Agency"> | string | null
+  businessRegistrationNumber?: Prisma.StringNullableFilter<"Agency"> | string | null
   email?: Prisma.StringNullableFilter<"Agency"> | string | null
   phone?: Prisma.StringNullableFilter<"Agency"> | string | null
   website?: Prisma.StringNullableFilter<"Agency"> | string | null
@@ -398,6 +406,7 @@ export type AgencyWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Agency"> | Date | string
   members?: Prisma.AgencyMemberListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
+  invitations?: Prisma.AgencyInvitationListRelationFilter
   itineraries?: Prisma.ItineraryListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   quotations?: Prisma.QuotationListRelationFilter
@@ -410,6 +419,7 @@ export type AgencyOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   website?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -435,6 +445,7 @@ export type AgencyOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   members?: Prisma.AgencyMemberOrderByRelationAggregateInput
   customers?: Prisma.CustomerOrderByRelationAggregateInput
+  invitations?: Prisma.AgencyInvitationOrderByRelationAggregateInput
   itineraries?: Prisma.ItineraryOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   quotations?: Prisma.QuotationOrderByRelationAggregateInput
@@ -450,6 +461,7 @@ export type AgencyWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AgencyWhereInput | Prisma.AgencyWhereInput[]
   name?: Prisma.StringFilter<"Agency"> | string
   legalName?: Prisma.StringNullableFilter<"Agency"> | string | null
+  businessRegistrationNumber?: Prisma.StringNullableFilter<"Agency"> | string | null
   email?: Prisma.StringNullableFilter<"Agency"> | string | null
   phone?: Prisma.StringNullableFilter<"Agency"> | string | null
   website?: Prisma.StringNullableFilter<"Agency"> | string | null
@@ -475,6 +487,7 @@ export type AgencyWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Agency"> | Date | string
   members?: Prisma.AgencyMemberListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
+  invitations?: Prisma.AgencyInvitationListRelationFilter
   itineraries?: Prisma.ItineraryListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   quotations?: Prisma.QuotationListRelationFilter
@@ -487,6 +500,7 @@ export type AgencyOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   website?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -525,6 +539,7 @@ export type AgencyScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Agency"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Agency"> | string
   legalName?: Prisma.StringNullableWithAggregatesFilter<"Agency"> | string | null
+  businessRegistrationNumber?: Prisma.StringNullableWithAggregatesFilter<"Agency"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"Agency"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Agency"> | string | null
   website?: Prisma.StringNullableWithAggregatesFilter<"Agency"> | string | null
@@ -555,6 +570,7 @@ export type AgencyCreateInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -580,6 +596,7 @@ export type AgencyCreateInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
@@ -592,6 +609,7 @@ export type AgencyUncheckedCreateInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -617,6 +635,7 @@ export type AgencyUncheckedCreateInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
@@ -629,6 +648,7 @@ export type AgencyUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -654,6 +674,7 @@ export type AgencyUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
@@ -666,6 +687,7 @@ export type AgencyUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -691,6 +713,7 @@ export type AgencyUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
@@ -703,6 +726,7 @@ export type AgencyCreateManyInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -733,6 +757,7 @@ export type AgencyUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -763,6 +788,7 @@ export type AgencyUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -793,6 +819,7 @@ export type AgencyCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
+  businessRegistrationNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   website?: Prisma.SortOrder
@@ -828,6 +855,7 @@ export type AgencyMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
+  businessRegistrationNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   website?: Prisma.SortOrder
@@ -858,6 +886,7 @@ export type AgencyMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
+  businessRegistrationNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   website?: Prisma.SortOrder
@@ -917,6 +946,20 @@ export type AgencyUpdateOneRequiredWithoutMembersNestedInput = {
   upsert?: Prisma.AgencyUpsertWithoutMembersInput
   connect?: Prisma.AgencyWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AgencyUpdateToOneWithWhereWithoutMembersInput, Prisma.AgencyUpdateWithoutMembersInput>, Prisma.AgencyUncheckedUpdateWithoutMembersInput>
+}
+
+export type AgencyCreateNestedOneWithoutInvitationsInput = {
+  create?: Prisma.XOR<Prisma.AgencyCreateWithoutInvitationsInput, Prisma.AgencyUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.AgencyCreateOrConnectWithoutInvitationsInput
+  connect?: Prisma.AgencyWhereUniqueInput
+}
+
+export type AgencyUpdateOneRequiredWithoutInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.AgencyCreateWithoutInvitationsInput, Prisma.AgencyUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.AgencyCreateOrConnectWithoutInvitationsInput
+  upsert?: Prisma.AgencyUpsertWithoutInvitationsInput
+  connect?: Prisma.AgencyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AgencyUpdateToOneWithWhereWithoutInvitationsInput, Prisma.AgencyUpdateWithoutInvitationsInput>, Prisma.AgencyUncheckedUpdateWithoutInvitationsInput>
 }
 
 export type AgencyCreateNestedOneWithoutCustomersInput = {
@@ -1008,6 +1051,7 @@ export type AgencyCreateWithoutMembersInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1032,6 +1076,7 @@ export type AgencyCreateWithoutMembersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
@@ -1044,6 +1089,7 @@ export type AgencyUncheckedCreateWithoutMembersInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1068,6 +1114,7 @@ export type AgencyUncheckedCreateWithoutMembersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
@@ -1096,6 +1143,7 @@ export type AgencyUpdateWithoutMembersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1120,6 +1168,7 @@ export type AgencyUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
@@ -1132,6 +1181,7 @@ export type AgencyUncheckedUpdateWithoutMembersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1156,6 +1206,7 @@ export type AgencyUncheckedUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
@@ -1163,11 +1214,12 @@ export type AgencyUncheckedUpdateWithoutMembersInput = {
   documentSettings?: Prisma.AgencyDocumentSettingsUncheckedUpdateOneWithoutAgencyNestedInput
 }
 
-export type AgencyCreateWithoutCustomersInput = {
+export type AgencyCreateWithoutInvitationsInput = {
   id?: string
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1192,6 +1244,7 @@ export type AgencyCreateWithoutCustomersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
@@ -1199,11 +1252,12 @@ export type AgencyCreateWithoutCustomersInput = {
   documentSettings?: Prisma.AgencyDocumentSettingsCreateNestedOneWithoutAgencyInput
 }
 
-export type AgencyUncheckedCreateWithoutCustomersInput = {
+export type AgencyUncheckedCreateWithoutInvitationsInput = {
   id?: string
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1228,6 +1282,175 @@ export type AgencyUncheckedCreateWithoutCustomersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
+  quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
+  billingSettings?: Prisma.AgencyBillingSettingsUncheckedCreateNestedOneWithoutAgencyInput
+  documentSettings?: Prisma.AgencyDocumentSettingsUncheckedCreateNestedOneWithoutAgencyInput
+}
+
+export type AgencyCreateOrConnectWithoutInvitationsInput = {
+  where: Prisma.AgencyWhereUniqueInput
+  create: Prisma.XOR<Prisma.AgencyCreateWithoutInvitationsInput, Prisma.AgencyUncheckedCreateWithoutInvitationsInput>
+}
+
+export type AgencyUpsertWithoutInvitationsInput = {
+  update: Prisma.XOR<Prisma.AgencyUpdateWithoutInvitationsInput, Prisma.AgencyUncheckedUpdateWithoutInvitationsInput>
+  create: Prisma.XOR<Prisma.AgencyCreateWithoutInvitationsInput, Prisma.AgencyUncheckedCreateWithoutInvitationsInput>
+  where?: Prisma.AgencyWhereInput
+}
+
+export type AgencyUpdateToOneWithWhereWithoutInvitationsInput = {
+  where?: Prisma.AgencyWhereInput
+  data: Prisma.XOR<Prisma.AgencyUpdateWithoutInvitationsInput, Prisma.AgencyUncheckedUpdateWithoutInvitationsInput>
+}
+
+export type AgencyUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  nextInvoiceNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  quotationPrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuotationNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAgencyStatusFieldUpdateOperationsInput | $Enums.AgencyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
+  quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
+  billingSettings?: Prisma.AgencyBillingSettingsUpdateOneWithoutAgencyNestedInput
+  documentSettings?: Prisma.AgencyDocumentSettingsUpdateOneWithoutAgencyNestedInput
+}
+
+export type AgencyUncheckedUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  nextInvoiceNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  quotationPrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuotationNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAgencyStatusFieldUpdateOperationsInput | $Enums.AgencyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
+  quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
+  billingSettings?: Prisma.AgencyBillingSettingsUncheckedUpdateOneWithoutAgencyNestedInput
+  documentSettings?: Prisma.AgencyDocumentSettingsUncheckedUpdateOneWithoutAgencyNestedInput
+}
+
+export type AgencyCreateWithoutCustomersInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessRegistrationNumber?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  logoUrl?: string | null
+  description?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  tiktokUrl?: string | null
+  linkedinUrl?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  postalCode?: string | null
+  country?: string | null
+  currencyCode?: string
+  timezone?: string
+  invoicePrefix?: string
+  nextInvoiceNumber?: number
+  quotationPrefix?: string
+  nextQuotationNumber?: number
+  status?: $Enums.AgencyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
+  itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
+  quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
+  billingSettings?: Prisma.AgencyBillingSettingsCreateNestedOneWithoutAgencyInput
+  documentSettings?: Prisma.AgencyDocumentSettingsCreateNestedOneWithoutAgencyInput
+}
+
+export type AgencyUncheckedCreateWithoutCustomersInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessRegistrationNumber?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  logoUrl?: string | null
+  description?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  tiktokUrl?: string | null
+  linkedinUrl?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  postalCode?: string | null
+  country?: string | null
+  currencyCode?: string
+  timezone?: string
+  invoicePrefix?: string
+  nextInvoiceNumber?: number
+  quotationPrefix?: string
+  nextQuotationNumber?: number
+  status?: $Enums.AgencyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
@@ -1256,6 +1479,7 @@ export type AgencyUpdateWithoutCustomersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1280,6 +1504,7 @@ export type AgencyUpdateWithoutCustomersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
@@ -1292,6 +1517,7 @@ export type AgencyUncheckedUpdateWithoutCustomersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1316,6 +1542,7 @@ export type AgencyUncheckedUpdateWithoutCustomersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
@@ -1328,6 +1555,7 @@ export type AgencyCreateWithoutItinerariesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1353,6 +1581,7 @@ export type AgencyCreateWithoutItinerariesInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
   billingSettings?: Prisma.AgencyBillingSettingsCreateNestedOneWithoutAgencyInput
@@ -1364,6 +1593,7 @@ export type AgencyUncheckedCreateWithoutItinerariesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1389,6 +1619,7 @@ export type AgencyUncheckedCreateWithoutItinerariesInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
   billingSettings?: Prisma.AgencyBillingSettingsUncheckedCreateNestedOneWithoutAgencyInput
@@ -1416,6 +1647,7 @@ export type AgencyUpdateWithoutItinerariesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1441,6 +1673,7 @@ export type AgencyUpdateWithoutItinerariesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
   billingSettings?: Prisma.AgencyBillingSettingsUpdateOneWithoutAgencyNestedInput
@@ -1452,6 +1685,7 @@ export type AgencyUncheckedUpdateWithoutItinerariesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1477,6 +1711,7 @@ export type AgencyUncheckedUpdateWithoutItinerariesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
   billingSettings?: Prisma.AgencyBillingSettingsUncheckedUpdateOneWithoutAgencyNestedInput
@@ -1488,6 +1723,7 @@ export type AgencyCreateWithoutInvoicesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1513,6 +1749,7 @@ export type AgencyCreateWithoutInvoicesInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
   billingSettings?: Prisma.AgencyBillingSettingsCreateNestedOneWithoutAgencyInput
@@ -1524,6 +1761,7 @@ export type AgencyUncheckedCreateWithoutInvoicesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1549,6 +1787,7 @@ export type AgencyUncheckedCreateWithoutInvoicesInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
   billingSettings?: Prisma.AgencyBillingSettingsUncheckedCreateNestedOneWithoutAgencyInput
@@ -1576,6 +1815,7 @@ export type AgencyUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1601,6 +1841,7 @@ export type AgencyUpdateWithoutInvoicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
   billingSettings?: Prisma.AgencyBillingSettingsUpdateOneWithoutAgencyNestedInput
@@ -1612,6 +1853,7 @@ export type AgencyUncheckedUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1637,6 +1879,7 @@ export type AgencyUncheckedUpdateWithoutInvoicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
   billingSettings?: Prisma.AgencyBillingSettingsUncheckedUpdateOneWithoutAgencyNestedInput
@@ -1648,6 +1891,7 @@ export type AgencyCreateWithoutQuotationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1673,6 +1917,7 @@ export type AgencyCreateWithoutQuotationsInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   billingSettings?: Prisma.AgencyBillingSettingsCreateNestedOneWithoutAgencyInput
@@ -1684,6 +1929,7 @@ export type AgencyUncheckedCreateWithoutQuotationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1709,6 +1955,7 @@ export type AgencyUncheckedCreateWithoutQuotationsInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   billingSettings?: Prisma.AgencyBillingSettingsUncheckedCreateNestedOneWithoutAgencyInput
@@ -1736,6 +1983,7 @@ export type AgencyUpdateWithoutQuotationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1761,6 +2009,7 @@ export type AgencyUpdateWithoutQuotationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   billingSettings?: Prisma.AgencyBillingSettingsUpdateOneWithoutAgencyNestedInput
@@ -1772,6 +2021,7 @@ export type AgencyUncheckedUpdateWithoutQuotationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1797,6 +2047,7 @@ export type AgencyUncheckedUpdateWithoutQuotationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   billingSettings?: Prisma.AgencyBillingSettingsUncheckedUpdateOneWithoutAgencyNestedInput
@@ -1808,6 +2059,7 @@ export type AgencyCreateWithoutBillingSettingsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1833,6 +2085,7 @@ export type AgencyCreateWithoutBillingSettingsInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
@@ -1844,6 +2097,7 @@ export type AgencyUncheckedCreateWithoutBillingSettingsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1869,6 +2123,7 @@ export type AgencyUncheckedCreateWithoutBillingSettingsInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
@@ -1896,6 +2151,7 @@ export type AgencyUpdateWithoutBillingSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1921,6 +2177,7 @@ export type AgencyUpdateWithoutBillingSettingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
@@ -1932,6 +2189,7 @@ export type AgencyUncheckedUpdateWithoutBillingSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1957,6 +2215,7 @@ export type AgencyUncheckedUpdateWithoutBillingSettingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
@@ -1968,6 +2227,7 @@ export type AgencyCreateWithoutDocumentSettingsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -1993,6 +2253,7 @@ export type AgencyCreateWithoutDocumentSettingsInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationCreateNestedManyWithoutAgencyInput
@@ -2004,6 +2265,7 @@ export type AgencyUncheckedCreateWithoutDocumentSettingsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessRegistrationNumber?: string | null
   email?: string | null
   phone?: string | null
   website?: string | null
@@ -2029,6 +2291,7 @@ export type AgencyUncheckedCreateWithoutDocumentSettingsInput = {
   updatedAt?: Date | string
   members?: Prisma.AgencyMemberUncheckedCreateNestedManyWithoutAgencyInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutAgencyInput
+  invitations?: Prisma.AgencyInvitationUncheckedCreateNestedManyWithoutAgencyInput
   itineraries?: Prisma.ItineraryUncheckedCreateNestedManyWithoutAgencyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutAgencyInput
   quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutAgencyInput
@@ -2056,6 +2319,7 @@ export type AgencyUpdateWithoutDocumentSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2081,6 +2345,7 @@ export type AgencyUpdateWithoutDocumentSettingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUpdateManyWithoutAgencyNestedInput
@@ -2092,6 +2357,7 @@ export type AgencyUncheckedUpdateWithoutDocumentSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2117,6 +2383,7 @@ export type AgencyUncheckedUpdateWithoutDocumentSettingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AgencyMemberUncheckedUpdateManyWithoutAgencyNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutAgencyNestedInput
+  invitations?: Prisma.AgencyInvitationUncheckedUpdateManyWithoutAgencyNestedInput
   itineraries?: Prisma.ItineraryUncheckedUpdateManyWithoutAgencyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutAgencyNestedInput
   quotations?: Prisma.QuotationUncheckedUpdateManyWithoutAgencyNestedInput
@@ -2131,6 +2398,7 @@ export type AgencyUncheckedUpdateWithoutDocumentSettingsInput = {
 export type AgencyCountOutputType = {
   members: number
   customers: number
+  invitations: number
   itineraries: number
   invoices: number
   quotations: number
@@ -2139,6 +2407,7 @@ export type AgencyCountOutputType = {
 export type AgencyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | AgencyCountOutputTypeCountMembersArgs
   customers?: boolean | AgencyCountOutputTypeCountCustomersArgs
+  invitations?: boolean | AgencyCountOutputTypeCountInvitationsArgs
   itineraries?: boolean | AgencyCountOutputTypeCountItinerariesArgs
   invoices?: boolean | AgencyCountOutputTypeCountInvoicesArgs
   quotations?: boolean | AgencyCountOutputTypeCountQuotationsArgs
@@ -2171,6 +2440,13 @@ export type AgencyCountOutputTypeCountCustomersArgs<ExtArgs extends runtime.Type
 /**
  * AgencyCountOutputType without action
  */
+export type AgencyCountOutputTypeCountInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgencyInvitationWhereInput
+}
+
+/**
+ * AgencyCountOutputType without action
+ */
 export type AgencyCountOutputTypeCountItinerariesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ItineraryWhereInput
 }
@@ -2195,6 +2471,7 @@ export type AgencySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessRegistrationNumber?: boolean
   email?: boolean
   phone?: boolean
   website?: boolean
@@ -2220,6 +2497,7 @@ export type AgencySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   members?: boolean | Prisma.Agency$membersArgs<ExtArgs>
   customers?: boolean | Prisma.Agency$customersArgs<ExtArgs>
+  invitations?: boolean | Prisma.Agency$invitationsArgs<ExtArgs>
   itineraries?: boolean | Prisma.Agency$itinerariesArgs<ExtArgs>
   invoices?: boolean | Prisma.Agency$invoicesArgs<ExtArgs>
   quotations?: boolean | Prisma.Agency$quotationsArgs<ExtArgs>
@@ -2233,6 +2511,7 @@ export type AgencySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessRegistrationNumber?: boolean
   email?: boolean
   phone?: boolean
   website?: boolean
@@ -2263,6 +2542,7 @@ export type AgencySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessRegistrationNumber?: boolean
   email?: boolean
   phone?: boolean
   website?: boolean
@@ -2293,6 +2573,7 @@ export type AgencySelectScalar = {
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessRegistrationNumber?: boolean
   email?: boolean
   phone?: boolean
   website?: boolean
@@ -2318,10 +2599,11 @@ export type AgencySelectScalar = {
   updatedAt?: boolean
 }
 
-export type AgencyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "email" | "phone" | "website" | "logoUrl" | "description" | "facebookUrl" | "instagramUrl" | "tiktokUrl" | "linkedinUrl" | "addressLine1" | "addressLine2" | "city" | "postalCode" | "country" | "currencyCode" | "timezone" | "invoicePrefix" | "nextInvoiceNumber" | "quotationPrefix" | "nextQuotationNumber" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["agency"]>
+export type AgencyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "businessRegistrationNumber" | "email" | "phone" | "website" | "logoUrl" | "description" | "facebookUrl" | "instagramUrl" | "tiktokUrl" | "linkedinUrl" | "addressLine1" | "addressLine2" | "city" | "postalCode" | "country" | "currencyCode" | "timezone" | "invoicePrefix" | "nextInvoiceNumber" | "quotationPrefix" | "nextQuotationNumber" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["agency"]>
 export type AgencyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | Prisma.Agency$membersArgs<ExtArgs>
   customers?: boolean | Prisma.Agency$customersArgs<ExtArgs>
+  invitations?: boolean | Prisma.Agency$invitationsArgs<ExtArgs>
   itineraries?: boolean | Prisma.Agency$itinerariesArgs<ExtArgs>
   invoices?: boolean | Prisma.Agency$invoicesArgs<ExtArgs>
   quotations?: boolean | Prisma.Agency$quotationsArgs<ExtArgs>
@@ -2337,6 +2619,7 @@ export type $AgencyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     members: Prisma.$AgencyMemberPayload<ExtArgs>[]
     customers: Prisma.$CustomerPayload<ExtArgs>[]
+    invitations: Prisma.$AgencyInvitationPayload<ExtArgs>[]
     itineraries: Prisma.$ItineraryPayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     quotations: Prisma.$QuotationPayload<ExtArgs>[]
@@ -2348,6 +2631,7 @@ export type $AgencyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     name: string
     slug: string
     legalName: string | null
+    businessRegistrationNumber: string | null
     email: string | null
     phone: string | null
     website: string | null
@@ -2767,6 +3051,7 @@ export interface Prisma__AgencyClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   members<T extends Prisma.Agency$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Agency$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgencyMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customers<T extends Prisma.Agency$customersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Agency$customersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invitations<T extends Prisma.Agency$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Agency$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgencyInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   itineraries<T extends Prisma.Agency$itinerariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Agency$itinerariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItineraryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.Agency$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Agency$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quotations<T extends Prisma.Agency$quotationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Agency$quotationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2805,6 +3090,7 @@ export interface AgencyFieldRefs {
   readonly name: Prisma.FieldRef<"Agency", 'String'>
   readonly slug: Prisma.FieldRef<"Agency", 'String'>
   readonly legalName: Prisma.FieldRef<"Agency", 'String'>
+  readonly businessRegistrationNumber: Prisma.FieldRef<"Agency", 'String'>
   readonly email: Prisma.FieldRef<"Agency", 'String'>
   readonly phone: Prisma.FieldRef<"Agency", 'String'>
   readonly website: Prisma.FieldRef<"Agency", 'String'>
@@ -3266,6 +3552,30 @@ export type Agency$customersArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.CustomerScalarFieldEnum | Prisma.CustomerScalarFieldEnum[]
+}
+
+/**
+ * Agency.invitations
+ */
+export type Agency$invitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgencyInvitation
+   */
+  select?: Prisma.AgencyInvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgencyInvitation
+   */
+  omit?: Prisma.AgencyInvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgencyInvitationInclude<ExtArgs> | null
+  where?: Prisma.AgencyInvitationWhereInput
+  orderBy?: Prisma.AgencyInvitationOrderByWithRelationInput | Prisma.AgencyInvitationOrderByWithRelationInput[]
+  cursor?: Prisma.AgencyInvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgencyInvitationScalarFieldEnum | Prisma.AgencyInvitationScalarFieldEnum[]
 }
 
 /**

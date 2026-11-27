@@ -14,6 +14,7 @@ import {
   Loader2,
   AlertCircle,
   UsersRound,
+  Eye,
 } from "lucide-react";
 
 interface Customer {
@@ -27,14 +28,24 @@ interface Customer {
   createdAt: string;
 }
 
+type AgencyRole = "OWNER" | "ADMIN" | "STAFF";
+
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [currentUserRole, setCurrentUserRole] =
+    useState<AgencyRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "ALL" | "ACTIVE" | "ARCHIVED"
   >("ALL");
+
+  const canManageCustomers =
+    currentUserRole === "OWNER" || currentUserRole === "ADMIN";
+
+  // All agency members can create customers.
+  const canCreateCustomers = currentUserRole !== null;
 
   const fetchCustomers = useCallback(async () => {
     try {
@@ -55,6 +66,16 @@ export default function CustomersPage() {
       setCustomers(
         Array.isArray(data.customers) ? data.customers : []
       );
+
+      if (
+        data.currentUserRole === "OWNER" ||
+        data.currentUserRole === "ADMIN" ||
+        data.currentUserRole === "STAFF"
+      ) {
+        setCurrentUserRole(data.currentUserRole);
+      } else {
+        throw new Error("Unable to determine your agency permissions.");
+      }
     } catch (err) {
       console.error("Fetch customers error:", err);
 
@@ -69,14 +90,15 @@ export default function CustomersPage() {
   }, []);
 
   useEffect(() => {
-    fetchCustomers();
+    void fetchCustomers();
   }, [fetchCustomers]);
 
   const statistics = useMemo(() => {
     return {
       total: customers.length,
-      active: customers.filter((customer) => customer.status === "ACTIVE")
-        .length,
+      active: customers.filter(
+        (customer) => customer.status === "ACTIVE"
+      ).length,
       archived: customers.filter(
         (customer) => customer.status === "ARCHIVED"
       ).length,
@@ -111,7 +133,6 @@ export default function CustomersPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
-
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -128,14 +149,27 @@ export default function CustomersPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/customers/new"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1760F5] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
-        >
-          <UserPlus className="h-4 w-4" />
-          Add Customer
-        </Link>
+        {canCreateCustomers && (
+          <Link
+            href="/dashboard/customers/new"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1760F5] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+          >
+            <UserPlus className="h-4 w-4" />
+            Add Customer
+          </Link>
+        )}
       </div>
+
+      {/* Staff Permission Notice */}
+      {currentUserRole === "STAFF" && (
+        <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
+          <p className="text-sm text-blue-300">
+            You can view customer records and create new customers.
+            Editing and archiving existing customer records are restricted
+            to agency owners and administrators.
+          </p>
+        </div>
+      )}
 
       {/* Statistics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -202,7 +236,8 @@ export default function CustomersPage() {
               >
                 {status === "ALL"
                   ? "All"
-                  : status.charAt(0) + status.slice(1).toLowerCase()}
+                  : status.charAt(0) +
+                    status.slice(1).toLowerCase()}
               </button>
             ))}
           </div>
@@ -222,7 +257,10 @@ export default function CustomersPage() {
               <p className="text-sm font-semibold text-rose-400">
                 Unable to load customers
               </p>
-              <p className="mt-1 text-xs text-[#94A3B8]">{error}</p>
+
+              <p className="mt-1 text-xs text-[#94A3B8]">
+                {error}
+              </p>
             </div>
           </div>
 
@@ -240,7 +278,6 @@ export default function CustomersPage() {
       {/* Customer Table */}
       {!error && (
         <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
-
           <div className="flex items-center justify-between border-b border-[#1E293B] px-4 py-4">
             <div>
               <h2 className="text-sm font-semibold text-[#F8FAFC]">
@@ -260,7 +297,9 @@ export default function CustomersPage() {
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E293B] bg-[#10192D] text-[#94A3B8] transition-colors hover:text-white disabled:opacity-50"
             >
               <RefreshCw
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                className={`h-4 w-4 ${
+                  loading ? "animate-spin" : ""
+                }`}
               />
             </button>
           </div>
@@ -290,19 +329,21 @@ export default function CustomersPage() {
                   : "Add your first customer to start creating personalized travel itineraries."}
               </p>
 
-              {!search && statusFilter === "ALL" && (
-                <Link
-                  href="/dashboard/customers/new"
-                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#1760F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
-                >
-                  <UserPlus className="h-4 w-4" />
-                  Add Your First Customer
-                </Link>
-              )}
+              {!search &&
+                statusFilter === "ALL" &&
+                canCreateCustomers && (
+                  <Link
+                    href="/dashboard/customers/new"
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#1760F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    Add Your First Customer
+                  </Link>
+                )}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] text-left">
+              <table className="w-full min-w-[800px] text-left">
                 <thead>
                   <tr className="border-b border-[#1E293B] bg-[#080F1E] text-xs text-[#64748B]">
                     <th className="px-4 py-3 font-medium">Customer</th>
@@ -310,6 +351,9 @@ export default function CustomersPage() {
                     <th className="px-4 py-3 font-medium">Phone</th>
                     <th className="px-4 py-3 font-medium">Nationality</th>
                     <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      Action
+                    </th>
                   </tr>
                 </thead>
 
@@ -320,15 +364,19 @@ export default function CustomersPage() {
                       className="border-b border-[#1E293B]/70 transition-colors last:border-0 hover:bg-[#10192D]/60"
                     >
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
+                        <Link
+                          href={`/dashboard/customers/${customer.id}`}
+                          className="group flex items-center gap-3"
+                        >
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-semibold text-blue-400">
                             {customer.firstName.charAt(0).toUpperCase()}
                           </div>
 
-                          <p className="text-sm font-medium text-[#E2E8F0]">
-                            {customer.firstName} {customer.lastName || ""}
+                          <p className="text-sm font-medium text-[#E2E8F0] group-hover:text-blue-400">
+                            {customer.firstName}{" "}
+                            {customer.lastName || ""}
                           </p>
-                        </div>
+                        </Link>
                       </td>
 
                       <td className="px-4 py-3">
@@ -362,6 +410,17 @@ export default function CustomersPage() {
                         >
                           {customer.status}
                         </span>
+                      </td>
+
+                      <td className="px-4 py-3 text-right">
+                        <Link
+                          href={`/dashboard/customers/${customer.id}`}
+                          aria-label={`View ${customer.firstName}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#10192D] px-3 py-2 text-xs font-medium text-[#CBD5E1] transition hover:border-blue-500/40 hover:text-blue-400"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          View
+                        </Link>
                       </td>
                     </tr>
                   ))}

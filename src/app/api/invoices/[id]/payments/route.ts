@@ -62,7 +62,44 @@ export async function POST(
       );
     }
 
-    // 3. Read payment information.
+    // 3. Find the user's active agency.
+    const membership = await prisma.agencyMember.findFirst({
+      where: {
+        userId: session.user.id,
+        agency: {
+          status: "ACTIVE",
+        },
+      },
+      select: {
+        agencyId: true,
+        role: true,
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+    });
+
+    if (!membership) {
+      return NextResponse.json(
+        { error: "No active agency membership found." },
+        { status: 403 }
+      );
+    }
+
+    // 4. Enforce payment permissions.
+    if (
+      membership.role !== "OWNER" &&
+      membership.role !== "ADMIN"
+    ) {
+      return NextResponse.json(
+        {
+          error: "Only an OWNER or ADMIN can record invoice payments.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // 5. Read payment information.
     const body = await request.json();
 
     const {
@@ -130,30 +167,7 @@ export async function POST(
 
     const finalAmount = roundMoney(paymentAmount);
 
-    // 4. Find the user's active agency.
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
-
-    // 5. Record payment and update invoice in one transaction.
+    // 6. Record payment and update invoice in one transaction.
     const result = await prisma.$transaction(async (tx) => {
       const invoice = await tx.invoice.findFirst({
         where: {
@@ -203,9 +217,18 @@ export async function POST(
           invoiceId: invoice.id,
           amount: finalAmount,
           paymentDate: parsedPaymentDate,
-          paymentMethod: paymentMethod?.trim() || null,
-          reference: reference?.trim() || null,
-          notes: notes?.trim() || null,
+          paymentMethod:
+            typeof paymentMethod === "string"
+              ? paymentMethod.trim() || null
+              : null,
+          reference:
+            typeof reference === "string"
+              ? reference.trim() || null
+              : null,
+          notes:
+            typeof notes === "string"
+              ? notes.trim() || null
+              : null,
         },
       });
 
