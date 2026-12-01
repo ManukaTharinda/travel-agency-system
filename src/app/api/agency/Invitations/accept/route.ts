@@ -10,6 +10,9 @@ import { createHash } from "node:crypto";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+const ACTIVE_AGENCY_COOKIE = "active-agency-id";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -183,13 +186,15 @@ export async function POST(request: NextRequest) {
         throw new Error("ALREADY_MEMBER");
       }
 
+      const acceptedAt = new Date();
+
       const claimedInvitation = await tx.agencyInvitation.updateMany({
         where: {
           id: invitation.id,
           tokenHash,
           status: "PENDING",
           expiresAt: {
-            gt: new Date(),
+            gt: acceptedAt,
           },
           agency: {
             status: "ACTIVE",
@@ -197,7 +202,7 @@ export async function POST(request: NextRequest) {
         },
         data: {
           status: "ACCEPTED",
-          acceptedAt: new Date(),
+          acceptedAt,
         },
       });
 
@@ -222,14 +227,30 @@ export async function POST(request: NextRequest) {
       return membership;
     });
 
-    return NextResponse.json(
+    // 7. Return success and select the newly joined agency.
+    const response = NextResponse.json(
       {
         message: `You have successfully joined ${invitation.agency.name}.`,
         membership: result,
         agency: invitation.agency,
+        activeAgencyId: invitation.agencyId,
       },
       { status: 200 }
     );
+
+    response.cookies.set(
+      ACTIVE_AGENCY_COOKIE,
+      invitation.agencyId,
+      {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: COOKIE_MAX_AGE,
+      }
+    );
+
+    return response;
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "ALREADY_MEMBER") {

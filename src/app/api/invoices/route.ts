@@ -1,9 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 interface ValidatedInvoiceItem {
   category: string | null;
@@ -53,40 +51,17 @@ const allowedStatuses = [
 
 export async function GET(request: NextRequest) {
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+    // 1. Authenticate user and verify the selected agency.
+    const access = await getAgencyAccess({ headers: request.headers });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status, headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    // 2. Find the user's active agency
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      include: {
-        agency: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     // 3. Read search and filter parameters
     const { searchParams } = new URL(request.url);
@@ -109,7 +84,7 @@ export async function GET(request: NextRequest) {
     // 4. Retrieve invoices belonging only to this agency
     const invoices = await prisma.invoice.findMany({
       where: {
-        agencyId: membership.agency.id,
+        agencyId: membership.agencyId,
 
         ...(status
           ? {
@@ -172,34 +147,41 @@ export async function GET(request: NextRequest) {
         total: invoices.length,
         currentUserRole: membership.role,
       },
-      { status: 200 }
+      { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
     console.error("Invoice retrieval error:", error);
 
     return NextResponse.json(
       { error: "Something went wrong while retrieving invoices." },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+    // 1. Authenticate user and verify the selected agency.
+    const access = await getAgencyAccess({ headers: request.headers });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status, headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    // 2. Read request body
-    const body = await request.json();
+    const { membership } = access;
+
+    // 2. Read and validate request body.
+    const body = await request.json().catch(() => null);
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Invalid request data." },
+        { status: 400 }
+      );
+    }
 
     const {
       customerId,
@@ -266,30 +248,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 4. Find the user's active agency
-    const membership = await prisma.agencyMember.findFirst({
+    // 4. Retrieve complete details for the selected active agency.
+    const agency = await prisma.agency.findFirst({
       where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
+        id: membership.agencyId,
+        status: "ACTIVE",
       },
       include: {
-        agency: {
-          include: {
-            billingSettings: true,
-          },
-        },
-      },
-      orderBy: {
-        createdAt: "asc",
+        billingSettings: true,
       },
     });
 
-    if (!membership) {
+    if (!agency) {
       return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
+        { error: "Selected agency not found or inactive." },
+        { status: 404 }
       );
     }
 
@@ -313,7 +286,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const agency = membership.agency;
     const billingSettings = agency.billingSettings;
 
     // 5. Check whether this invoice comes from a confirmed quotation
@@ -594,7 +566,39 @@ export async function POST(request: NextRequest) {
 
     // 12. Create invoice in a transaction
     const invoice = await prisma.$transaction(async (tx) => {
-      // Atomically increment invoice numbering
+      // Recheck quotation status and conversion inside the transaction.
+      // The unique sourceQuotationId constraint (if present in the schema)
+      // is also enforced by the database; transaction conflicts are handled below.
+      if (sourceQuotation) {
+        const currentQuotation = await tx.quotation.findFirst({
+          where: {
+            id: sourceQuotation.id,
+            agencyId: agency.id,
+          },
+          include: {
+            invoice: {
+              select: {
+                id: true,
+                invoiceNumber: true,
+              },
+            },
+          },
+        });
+
+        if (!currentQuotation) {
+          throw new Error("SOURCE_QUOTATION_NOT_FOUND");
+        }
+
+        if (currentQuotation.status !== "CONFIRMED") {
+          throw new Error("SOURCE_QUOTATION_NOT_CONFIRMED");
+        }
+
+        if (currentQuotation.invoice) {
+          throw new Error("SOURCE_QUOTATION_ALREADY_CONVERTED");
+        }
+      }
+
+      // Atomically increment invoice numbering.
       const updatedAgency = await tx.agency.update({
         where: {
           id: agency.id,
@@ -677,6 +681,22 @@ export async function POST(request: NextRequest) {
               sortOrder: index,
             })),
           },
+
+          // Keep the invoice balance and payment history in sync.
+          // An initial payment is recorded using the invoice issue date
+          // and OTHER as its default payment method.
+          ...(paid > 0
+            ? {
+                payments: {
+                  create: {
+                    amount: paid,
+                    paymentDate: parsedIssueDate,
+                    paymentMethod: "OTHER",
+                    notes: "Initial payment recorded during invoice creation.",
+                  },
+                },
+              }
+            : {}),
         },
         include: {
           items: {
@@ -688,6 +708,8 @@ export async function POST(request: NextRequest) {
       });
 
       return createdInvoice;
+    }, {
+      isolationLevel: "Serializable",
     });
 
     return NextResponse.json(
@@ -695,14 +717,48 @@ export async function POST(request: NextRequest) {
         message: "Invoice created successfully.",
         invoice,
       },
-      { status: 201 }
+      { status: 201, headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "SOURCE_QUOTATION_NOT_FOUND") {
+        return NextResponse.json(
+          { error: "Quotation not found in your agency." },
+          { status: 404 }
+        );
+      }
+
+      if (error.message === "SOURCE_QUOTATION_NOT_CONFIRMED") {
+        return NextResponse.json(
+          { error: "Only confirmed quotations can be converted into invoices." },
+          { status: 409 }
+        );
+      }
+
+      if (error.message === "SOURCE_QUOTATION_ALREADY_CONVERTED") {
+        return NextResponse.json(
+          { error: "An invoice has already been created from this quotation." },
+          { status: 409 }
+        );
+      }
+    }
+
+    // Prisma P2002 = unique constraint; P2034 = serializable transaction conflict.
+    const prismaError = error as { code?: string };
+    if (prismaError?.code === "P2002" || prismaError?.code === "P2034") {
+      return NextResponse.json(
+        {
+          error: "This invoice conflicts with another request. Refresh and try again; a quotation may already have been converted.",
+        },
+        { status: 409 }
+      );
+    }
+
     console.error("Invoice creation error:", error);
 
     return NextResponse.json(
       { error: "Something went wrong while creating the invoice." },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

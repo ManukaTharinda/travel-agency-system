@@ -211,12 +211,31 @@ function InvoiceDetailsContent() {
     }
   }, [params.id]);
 
-  useEffect(() => {
-    if (params.id) {
-      void loadInvoice();
-    }
-  }, [params.id, loadInvoice]);
+ useEffect(() => {
+  if (!params.id) return;
 
+  void loadInvoice();
+
+  const handleAgencyChange = () => {
+    // Clear previously displayed agency data.
+    setInvoice(null);
+    setCurrentUserRole(null);
+    setLoading(true);
+    setError("");
+
+    // Load invoice again using the newly selected agency.
+    void loadInvoice();
+  };
+
+  window.addEventListener("agency-changed", handleAgencyChange);
+
+  return () => {
+    window.removeEventListener(
+      "agency-changed",
+      handleAgencyChange
+    );
+  };
+}, [params.id, loadInvoice]);
   // Load shared agency letterhead settings.
   useEffect(() => {
     let cancelled = false;
@@ -246,11 +265,23 @@ function InvoiceDetailsContent() {
       }
     }
 
-    void fetchLetterheadSettings();
+   void fetchLetterheadSettings();
 
-    return () => {
-      cancelled = true;
-    };
+const handleAgencyChange = () => {
+  setLetterhead(defaultLetterheadSettings);
+  void fetchLetterheadSettings();
+};
+
+window.addEventListener("agency-changed", handleAgencyChange);
+
+return () => {
+  cancelled = true;
+
+  window.removeEventListener(
+    "agency-changed",
+    handleAgencyChange
+  );
+};
   }, []);
 
   if (loading) {

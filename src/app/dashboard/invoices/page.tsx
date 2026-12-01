@@ -28,7 +28,13 @@ function money(value: number | string, currency: string) {
 }
 
 function date(value: string) {
-  return new Date(value).toLocaleDateString("en-GB", {
+  const parsedDate = new Date(value);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Invalid date";
+  }
+
+  return parsedDate.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -62,6 +68,7 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Load invoices belonging to the currently selected agency.
   const loadInvoices = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -69,11 +76,19 @@ export default function InvoicesPage() {
     try {
       const params = new URLSearchParams();
 
-      if (search.trim()) params.set("search", search.trim());
-      if (status) params.set("status", status);
+      if (search.trim()) {
+        params.set("search", search.trim());
+      }
+
+      if (status) {
+        params.set("status", status);
+      }
 
       const response = await fetch(
-        `/api/invoices?${params.toString()}`
+        `/api/invoices?${params.toString()}`,
+        {
+          cache: "no-store",
+        }
       );
 
       const data = await response.json();
@@ -94,15 +109,61 @@ export default function InvoicesPage() {
     }
   }, [search, status]);
 
+  // Load invoices when search or status filters change.
   useEffect(() => {
     const timeout = setTimeout(() => {
-      loadInvoices();
+      void loadInvoices();
     }, 300);
 
     return () => clearTimeout(timeout);
   }, [loadInvoices]);
 
+  // Reload invoice directory when the active agency changes.
+  useEffect(() => {
+    const handleAgencyChange = () => {
+      // Clear previous agency data immediately.
+      setInvoices([]);
+      setSearch("");
+      setStatus("");
+      setError("");
+      setLoading(true);
+    };
+
+    window.addEventListener(
+      "agency-changed",
+      handleAgencyChange
+    );
+
+    return () => {
+      window.removeEventListener(
+        "agency-changed",
+        handleAgencyChange
+      );
+    };
+  }, []);
+
+  // Calculate invoice statistics and group balances by currency.
   const statistics = useMemo(() => {
+    const outstandingByCurrency: Record<string, number> = {};
+
+    invoices.forEach((invoice) => {
+      if (
+        invoice.status === "CANCELLED" ||
+        invoice.status === "DRAFT"
+      ) {
+        return;
+      }
+
+      const currency = /^[A-Z]{3}$/.test(invoice.currencyCode)
+        ? invoice.currencyCode
+        : "USD";
+
+      const balance = Number(invoice.balanceDue) || 0;
+
+      outstandingByCurrency[currency] =
+        (outstandingByCurrency[currency] || 0) + balance;
+    });
+
     return {
       total: invoices.length,
 
@@ -114,16 +175,7 @@ export default function InvoicesPage() {
         (invoice) => invoice.status === "PAID"
       ).length,
 
-      outstanding: invoices
-        .filter(
-          (invoice) =>
-            invoice.status !== "CANCELLED" &&
-            invoice.status !== "DRAFT"
-        )
-        .reduce(
-          (sum, invoice) => sum + Number(invoice.balanceDue),
-          0
-        ),
+      outstandingByCurrency,
     };
   }, [invoices]);
 
@@ -135,6 +187,7 @@ export default function InvoicesPage() {
           <h1 className="text-2xl font-semibold text-white">
             Invoices
           </h1>
+
           <p className="mt-1 text-sm text-slate-400">
             Manage customer invoices and track payments.
           </p>
@@ -151,36 +204,65 @@ export default function InvoicesPage() {
       {/* Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Total Invoices</p>
+          <p className="text-sm text-slate-400">
+            Total Invoices
+          </p>
+
           <p className="mt-3 text-2xl font-semibold text-white">
             {statistics.total}
           </p>
         </div>
 
         <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Draft Invoices</p>
+          <p className="text-sm text-slate-400">
+            Draft Invoices
+          </p>
+
           <p className="mt-3 text-2xl font-semibold text-amber-400">
             {statistics.drafts}
           </p>
         </div>
 
         <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Paid Invoices</p>
+          <p className="text-sm text-slate-400">
+            Paid Invoices
+          </p>
+
           <p className="mt-3 text-2xl font-semibold text-emerald-400">
             {statistics.paid}
           </p>
         </div>
 
+        {/* Outstanding balances separated by currency */}
         <div className="app-card rounded-xl border border-[#1E293B] p-5">
           <p className="text-sm text-slate-400">
             Outstanding Balance
           </p>
-          <p className="mt-3 text-xl font-semibold text-blue-400">
-            {money(statistics.outstanding, "LKR")}
-          </p>
+
+          <div className="mt-3 space-y-1">
+            {Object.entries(
+              statistics.outstandingByCurrency
+            ).length > 0 ? (
+              Object.entries(
+                statistics.outstandingByCurrency
+              ).map(([currency, amount]) => (
+                <p
+                  key={currency}
+                  className="text-lg font-semibold text-blue-400"
+                >
+                  {money(amount, currency)}
+                </p>
+              ))
+            ) : (
+              <p className="text-xl font-semibold text-blue-400">
+                {money(0, "LKR")}
+              </p>
+            )}
+          </div>
+
           <p className="mt-1 text-xs text-slate-500">
-            Displayed in LKR equivalent only when invoices use LKR.
-            Mixed currencies are not converted.
+            Outstanding balances are grouped by currency.
+            No currency conversion is applied.
           </p>
         </div>
       </div>
@@ -206,7 +288,9 @@ export default function InvoicesPage() {
             <option value="">All Statuses</option>
             <option value="DRAFT">Draft</option>
             <option value="SENT">Sent</option>
-            <option value="PARTIALLY_PAID">Partially Paid</option>
+            <option value="PARTIALLY_PAID">
+              Partially Paid
+            </option>
             <option value="PAID">Paid</option>
             <option value="OVERDUE">Overdue</option>
             <option value="CANCELLED">Cancelled</option>
@@ -214,8 +298,9 @@ export default function InvoicesPage() {
         </div>
 
         <button
-          onClick={loadInvoices}
-          className="app-button-secondary rounded-lg px-4 py-2.5 text-sm"
+          onClick={() => void loadInvoices()}
+          disabled={loading}
+          className="app-button-secondary rounded-lg px-4 py-2.5 text-sm disabled:opacity-50"
         >
           Refresh
         </button>
@@ -228,8 +313,10 @@ export default function InvoicesPage() {
             <h2 className="font-semibold text-white">
               Invoice Directory
             </h2>
+
             <p className="mt-1 text-xs text-slate-400">
-              {invoices.length} invoice{invoices.length === 1 ? "" : "s"} found
+              {invoices.length} invoice
+              {invoices.length === 1 ? "" : "s"} found
             </p>
           </div>
         </div>
@@ -240,9 +327,12 @@ export default function InvoicesPage() {
           </div>
         ) : error ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm text-red-400">{error}</p>
+            <p className="text-sm text-red-400">
+              {error}
+            </p>
+
             <button
-              onClick={loadInvoices}
+              onClick={() => void loadInvoices()}
               className="app-button-secondary mt-4 rounded-lg px-4 py-2 text-sm"
             >
               Try Again
@@ -251,7 +341,9 @@ export default function InvoicesPage() {
         ) : invoices.length === 0 ? (
           <div className="px-5 py-16 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#10192D]">
-              <span className="text-xl text-blue-400">▤</span>
+              <span className="text-xl text-blue-400">
+                ▤
+              </span>
             </div>
 
             <h3 className="mt-4 font-medium text-white">
@@ -266,7 +358,9 @@ export default function InvoicesPage() {
 
             {!search && !status && (
               <button
-                onClick={() => router.push("/dashboard/invoices/new")}
+                onClick={() =>
+                  router.push("/dashboard/invoices/new")
+                }
                 className="app-button-primary mt-5 rounded-lg px-4 py-2.5 text-sm"
               >
                 Create Invoice
@@ -281,21 +375,27 @@ export default function InvoicesPage() {
                   <th className="px-5 py-4 font-medium">
                     Invoice
                   </th>
+
                   <th className="px-5 py-4 font-medium">
                     Customer
                   </th>
+
                   <th className="px-5 py-4 font-medium">
                     Issue Date
                   </th>
+
                   <th className="px-5 py-4 font-medium">
                     Total
                   </th>
+
                   <th className="px-5 py-4 font-medium">
                     Balance Due
                   </th>
+
                   <th className="px-5 py-4 font-medium">
                     Status
                   </th>
+
                   <th className="px-5 py-4 text-right font-medium">
                     Action
                   </th>
@@ -324,6 +424,7 @@ export default function InvoicesPage() {
                       <p className="font-medium text-slate-200">
                         {invoice.customerName}
                       </p>
+
                       {invoice.customerEmail && (
                         <p className="mt-1 text-xs text-slate-500">
                           {invoice.customerEmail}
@@ -336,11 +437,17 @@ export default function InvoicesPage() {
                     </td>
 
                     <td className="px-5 py-4 font-medium text-white">
-                      {money(invoice.totalAmount, invoice.currencyCode)}
+                      {money(
+                        invoice.totalAmount,
+                        invoice.currencyCode
+                      )}
                     </td>
 
                     <td className="px-5 py-4 font-medium text-slate-300">
-                      {money(invoice.balanceDue, invoice.currencyCode)}
+                      {money(
+                        invoice.balanceDue,
+                        invoice.currencyCode
+                      )}
                     </td>
 
                     <td className="px-5 py-4">
@@ -356,7 +463,9 @@ export default function InvoicesPage() {
                     <td className="px-5 py-4 text-right">
                       <button
                         onClick={() =>
-                          router.push(`/dashboard/invoices/${invoice.id}`)
+                          router.push(
+                            `/dashboard/invoices/${invoice.id}`
+                          )
                         }
                         className="rounded-lg border border-[#334155] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-blue-500 hover:text-white"
                       >

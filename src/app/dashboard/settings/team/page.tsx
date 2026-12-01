@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type TeamRole = "OWNER" | "ADMIN" | "STAFF";
+type InvitationRole = "ADMIN" | "STAFF";
+type InvitationStatus = "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED";
 
 interface TeamMember {
   id: string;
@@ -28,10 +30,38 @@ interface TeamResponse {
   total: number;
 }
 
+interface TeamInvitation {
+  id: string;
+  email: string;
+  role: InvitationRole;
+  status: InvitationStatus;
+  expiresAt: string;
+  acceptedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  invitedBy: {
+    id: string;
+    name: string;
+    email: string;
+  };
+}
+
+interface InvitationResponse {
+  invitations: TeamInvitation[];
+  total: number;
+}
+
 const roleStyles: Record<TeamRole, string> = {
   OWNER: "bg-purple-500/10 text-purple-400 border-purple-500/20",
   ADMIN: "bg-blue-500/10 text-blue-400 border-blue-500/20",
   STAFF: "bg-slate-500/10 text-slate-300 border-slate-500/20",
+};
+
+const invitationStatusStyles: Record<InvitationStatus, string> = {
+  PENDING: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  ACCEPTED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  REVOKED: "bg-red-500/10 text-red-400 border-red-500/20",
+  EXPIRED: "bg-amber-500/10 text-amber-400 border-amber-500/20",
 };
 
 function getInitials(name: string) {
@@ -52,9 +82,23 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
+function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
 export default function TeamManagementPage() {
   const [data, setData] = useState<TeamResponse | null>(null);
+  const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
+
   const [loading, setLoading] = useState(true);
+  const [invitationLoading, setInvitationLoading] = useState(true);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -62,10 +106,19 @@ export default function TeamManagementPage() {
   const [roleFilter, setRoleFilter] = useState("ALL");
 
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showInviteForm, setShowInviteForm] = useState(false);
+
   const [email, setEmail] = useState("");
-  const [newRole, setNewRole] = useState<"ADMIN" | "STAFF">("STAFF");
+  const [newRole, setNewRole] = useState<InvitationRole>("STAFF");
+
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<InvitationRole>("STAFF");
+
   const [adding, setAdding] = useState(false);
+  const [sendingInvitation, setSendingInvitation] = useState(false);
+
   const [updatingMemberId, setUpdatingMemberId] = useState<string | null>(null);
+  const [revokingInvitationId, setRevokingInvitationId] = useState<string | null>(null);
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -97,9 +150,45 @@ export default function TeamManagementPage() {
     }
   }, []);
 
+  const loadInvitations = useCallback(async () => {
+    setInvitationLoading(true);
+
+    try {
+      const response = await fetch("/api/agency/invitations", {
+        method: "GET",
+        cache: "no-store",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to load invitations."
+        );
+      }
+
+      setInvitations(result.invitations || []);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load invitations."
+      );
+    } finally {
+      setInvitationLoading(false);
+    }
+  }, []);
+
+  const refreshAll = useCallback(async () => {
+    await Promise.all([
+      loadMembers(),
+      loadInvitations(),
+    ]);
+  }, [loadMembers, loadInvitations]);
+
   useEffect(() => {
-    void loadMembers();
-  }, [loadMembers]);
+    void refreshAll();
+  }, [refreshAll]);
 
   const filteredMembers = useMemo(() => {
     if (!data) return [];
@@ -119,6 +208,14 @@ export default function TeamManagementPage() {
   const canManage =
     data?.currentUserRole === "OWNER" ||
     data?.currentUserRole === "ADMIN";
+
+  const pendingInvitations = invitations.filter(
+    (invitation) => invitation.status === "PENDING"
+  );
+
+  const acceptedInvitations = invitations.filter(
+    (invitation) => invitation.status === "ACCEPTED"
+  );
 
   async function handleAddMember(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -170,6 +267,61 @@ export default function TeamManagementPage() {
     }
   }
 
+  async function handleSendInvitation(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+
+    if (!inviteEmail.trim()) {
+      setError("Please enter an email address.");
+      return;
+    }
+
+    setSendingInvitation(true);
+
+    try {
+      const response = await fetch("/api/agency/invitations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: inviteEmail.trim(),
+          role: inviteRole,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to send invitation."
+        );
+      }
+
+      setSuccess(
+        result.message || "Invitation email sent successfully."
+      );
+
+      setInviteEmail("");
+      setInviteRole("STAFF");
+      setShowInviteForm(false);
+
+      await loadInvitations();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while sending the invitation."
+      );
+    } finally {
+      setSendingInvitation(false);
+    }
+  }
+
   async function handleRoleChange(
     memberId: string,
     role: "ADMIN" | "STAFF"
@@ -184,6 +336,7 @@ export default function TeamManagementPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ memberId, role }),
       });
+
       const result = await response.json();
 
       if (!response.ok) {
@@ -193,7 +346,11 @@ export default function TeamManagementPage() {
       setSuccess("Member role updated successfully.");
       await loadMembers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update role.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to update role."
+      );
     } finally {
       setUpdatingMemberId(null);
     }
@@ -203,6 +360,7 @@ export default function TeamManagementPage() {
     const confirmed = window.confirm(
       `Are you sure you want to remove ${member.user.name} from your agency?`
     );
+
     if (!confirmed) return;
 
     setError("");
@@ -215,6 +373,7 @@ export default function TeamManagementPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ memberId: member.id }),
       });
+
       const result = await response.json();
 
       if (!response.ok) {
@@ -224,9 +383,53 @@ export default function TeamManagementPage() {
       setSuccess("Team member removed successfully.");
       await loadMembers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to remove member.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to remove member."
+      );
     } finally {
       setUpdatingMemberId(null);
+    }
+  }
+
+  async function handleRevokeInvitation(invitation: TeamInvitation) {
+    const confirmed = window.confirm(
+      `Are you sure you want to revoke the invitation sent to ${invitation.email}?`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+    setRevokingInvitationId(invitation.id);
+
+    try {
+      const response = await fetch(
+        `/api/agency/invitations/${encodeURIComponent(invitation.id)}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to revoke invitation."
+        );
+      }
+
+      setSuccess("Invitation revoked successfully.");
+      await loadInvitations();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to revoke invitation."
+      );
+    } finally {
+      setRevokingInvitationId(null);
     }
   }
 
@@ -246,7 +449,7 @@ export default function TeamManagementPage() {
             </h1>
 
             <p className="mt-2 text-sm text-slate-400">
-              Manage your agency team members and their roles.
+              Manage your agency team members, invitations and roles.
             </p>
 
             {data && (
@@ -257,17 +460,33 @@ export default function TeamManagementPage() {
           </div>
 
           {canManage && (
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setSuccess("");
-                setShowAddForm(!showAddForm);
-              }}
-              className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
-            >
-              + Add Team Member
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setSuccess("");
+                  setShowInviteForm(!showInviteForm);
+                  setShowAddForm(false);
+                }}
+                className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-5 py-3 text-sm font-semibold text-blue-400 transition hover:bg-blue-500/20"
+              >
+                + Invite by Email
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setSuccess("");
+                  setShowAddForm(!showAddForm);
+                  setShowInviteForm(false);
+                }}
+                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+              >
+                + Add Existing User
+              </button>
+            </div>
           )}
         </div>
 
@@ -298,15 +517,120 @@ export default function TeamManagementPage() {
           </div>
         )}
 
-        {/* Add Member Form */}
+        {/* Email Invitation Form */}
+        {showInviteForm && canManage && (
+          <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-5 md:p-6">
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold text-white">
+                Invite Team Member
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Send an invitation email to someone who does not have to
+                create an account beforehand.
+              </p>
+            </div>
+
+            <form onSubmit={handleSendInvitation}>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="inviteEmail"
+                    className="mb-2 block text-sm font-medium text-slate-300"
+                  >
+                    Email Address
+                  </label>
+
+                  <input
+                    id="inviteEmail"
+                    type="email"
+                    required
+                    maxLength={254}
+                    value={inviteEmail}
+                    onChange={(event) => setInviteEmail(event.target.value)}
+                    placeholder="employee@example.com"
+                    className="app-input w-full"
+                  />
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    The invitation link will be sent to this email address.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="inviteRole"
+                    className="mb-2 block text-sm font-medium text-slate-300"
+                  >
+                    Assign Role
+                  </label>
+
+                  <select
+                    id="inviteRole"
+                    value={inviteRole}
+                    onChange={(event) =>
+                      setInviteRole(event.target.value as InvitationRole)
+                    }
+                    className="app-input w-full"
+                  >
+                    <option value="STAFF">Staff</option>
+
+                    {data?.currentUserRole === "OWNER" && (
+                      <option value="ADMIN">Administrator</option>
+                    )}
+                  </select>
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    {data?.currentUserRole === "OWNER"
+                      ? "You can invite administrators or staff."
+                      : "Administrators can invite staff members only."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={sendingInvitation}
+                  className="app-button-primary disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {sendingInvitation
+                    ? "Sending Invitation..."
+                    : "Send Invitation"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowInviteForm(false);
+                    setInviteEmail("");
+                    setInviteRole("STAFF");
+                  }}
+                  className="app-button-secondary"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-5 rounded-lg border border-blue-500/10 bg-blue-500/5 p-4">
+              <p className="text-xs leading-6 text-slate-400">
+                Invitations are valid for 7 days. The invited person must
+                register or sign in using the invited email address and
+                verify that email before joining your agency.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Add Existing Member Form */}
         {showAddForm && canManage && (
           <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-5 md:p-6">
             <div className="mb-5">
               <h2 className="text-lg font-semibold text-white">
-                Add Team Member
+                Add Existing Team Member
               </h2>
               <p className="mt-1 text-sm text-slate-400">
-                Add an existing registered user to your agency.
+                Add an existing registered user directly to your agency.
               </p>
             </div>
 
@@ -347,11 +671,12 @@ export default function TeamManagementPage() {
                     id="memberRole"
                     value={newRole}
                     onChange={(event) =>
-                      setNewRole(event.target.value as "ADMIN" | "STAFF")
+                      setNewRole(event.target.value as InvitationRole)
                     }
                     className="app-input w-full"
                   >
                     <option value="STAFF">Staff</option>
+
                     {data?.currentUserRole === "OWNER" && (
                       <option value="ADMIN">Administrator</option>
                     )}
@@ -384,7 +709,7 @@ export default function TeamManagementPage() {
         )}
 
         {/* Statistics */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
               label: "Total Members",
@@ -393,17 +718,24 @@ export default function TeamManagementPage() {
             },
             {
               label: "Administrators",
-              value: data?.members.filter(
-                (member) => member.role === "ADMIN"
-              ).length ?? 0,
+              value:
+                data?.members.filter(
+                  (member) => member.role === "ADMIN"
+                ).length ?? 0,
               color: "text-blue-400",
             },
             {
               label: "Staff Members",
-              value: data?.members.filter(
-                (member) => member.role === "STAFF"
-              ).length ?? 0,
+              value:
+                data?.members.filter(
+                  (member) => member.role === "STAFF"
+                ).length ?? 0,
               color: "text-emerald-400",
+            },
+            {
+              label: "Pending Invitations",
+              value: pendingInvitations.length,
+              color: "text-amber-400",
             },
           ].map((stat) => (
             <div
@@ -415,7 +747,7 @@ export default function TeamManagementPage() {
               </p>
 
               <p className={`mt-3 text-3xl font-bold ${stat.color}`}>
-                {loading ? "—" : stat.value}
+                {loading || invitationLoading ? "—" : stat.value}
               </p>
             </div>
           ))}
@@ -570,6 +902,7 @@ export default function TeamManagementPage() {
                       <td className="px-5 py-4 text-xs text-slate-400">
                         {formatDate(member.createdAt)}
                       </td>
+
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           {data?.currentUserRole === "OWNER" &&
@@ -622,6 +955,162 @@ export default function TeamManagementPage() {
           </div>
         </section>
 
+        {/* Invitations */}
+        <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#1E293B] p-5 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-lg font-semibold text-white">
+                Team Invitations
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Track invitations sent to people joining your agency.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void loadInvitations()}
+              disabled={invitationLoading}
+              className="rounded-lg border border-[#1E293B] px-4 py-2 text-sm text-slate-300 transition hover:bg-[#10192D] disabled:opacity-50"
+            >
+              {invitationLoading ? "Refreshing..." : "↻ Refresh"}
+            </button>
+          </div>
+
+          {invitationLoading ? (
+            <div className="p-12 text-center text-sm text-slate-400">
+              Loading invitations...
+            </div>
+          ) : invitations.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-xl text-blue-400">
+                ✉
+              </div>
+
+              <p className="mt-4 text-sm font-medium text-slate-300">
+                No invitations yet
+              </p>
+
+              <p className="mt-2 text-xs text-slate-500">
+                Invitations you send will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[850px] text-left">
+                <thead className="border-b border-[#1E293B] bg-[#080D19]">
+                  <tr>
+                    <th className="px-5 py-4 text-xs font-medium uppercase tracking-wider text-slate-500">
+                      Email Address
+                    </th>
+                    <th className="px-5 py-4 text-xs font-medium uppercase tracking-wider text-slate-500">
+                      Role
+                    </th>
+                    <th className="px-5 py-4 text-xs font-medium uppercase tracking-wider text-slate-500">
+                      Status
+                    </th>
+                    <th className="px-5 py-4 text-xs font-medium uppercase tracking-wider text-slate-500">
+                      Invited By
+                    </th>
+                    <th className="px-5 py-4 text-xs font-medium uppercase tracking-wider text-slate-500">
+                      Expiry Date
+                    </th>
+                    <th className="px-5 py-4 text-xs font-medium uppercase tracking-wider text-slate-500">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-[#1E293B]">
+                  {invitations.map((invitation) => (
+                    <tr
+                      key={invitation.id}
+                      className="transition hover:bg-[#10192D]"
+                    >
+                      <td className="px-5 py-4">
+                        <p className="text-sm font-medium text-white">
+                          {invitation.email}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Sent {formatDate(invitation.createdAt)}
+                        </p>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${roleStyles[invitation.role]}`}
+                        >
+                          {invitation.role}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${invitationStatusStyles[invitation.status]}`}
+                        >
+                          {invitation.status}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <p className="text-xs text-slate-300">
+                          {invitation.invitedBy.name}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {invitation.invitedBy.email}
+                        </p>
+                      </td>
+
+                      <td className="px-5 py-4 text-xs text-slate-400">
+                        {formatDate(invitation.expiresAt)}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        {canManage && invitation.status === "PENDING" ? (
+                          <button
+                            type="button"
+                            disabled={revokingInvitationId === invitation.id}
+                            onClick={() =>
+                              handleRevokeInvitation(invitation)
+                            }
+                            className="rounded-lg border border-red-500/20 px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                          >
+                            {revokingInvitationId === invitation.id
+                              ? "Revoking..."
+                              : "Revoke"}
+                          </button>
+                        ) : invitation.status === "ACCEPTED" ? (
+                          <span className="text-xs text-emerald-400">
+                            Accepted
+                          </span>
+                        ) : (
+                          <span className="text-xs text-slate-500">
+                            —
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="border-t border-[#1E293B] px-5 py-4">
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
+              <span>
+                Total: {invitations.length}
+              </span>
+              <span>
+                Pending: {pendingInvitations.length}
+              </span>
+              <span>
+                Accepted: {acceptedInvitations.length}
+              </span>
+            </div>
+          </div>
+        </section>
+
         {/* Role Information */}
         <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-5">
           <h2 className="font-semibold text-white">
@@ -638,7 +1127,7 @@ export default function TeamManagementPage() {
               {
                 role: "ADMIN",
                 description:
-                  "Manage agency operations and add staff members.",
+                  "Manage agency operations and add staff members. Can invite STAFF members.",
               },
               {
                 role: "STAFF",

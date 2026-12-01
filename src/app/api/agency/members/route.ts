@@ -1,4 +1,3 @@
-
 import {
   connection,
   NextRequest,
@@ -456,11 +455,31 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    await prisma.agencyMember.delete({
+    const deletionResult = await prisma.agencyMember.deleteMany({
       where: {
         id: targetMember.id,
+        agencyId: membership.agencyId,
+        userId: {
+          not: session.user.id,
+        },
+        role:
+          membership.role === "ADMIN"
+            ? "STAFF"
+            : {
+                in: ["ADMIN", "STAFF"],
+              },
       },
     });
+
+    if (deletionResult.count !== 1) {
+      return NextResponse.json(
+        {
+          error:
+            "This member could not be removed. Their role or membership may have changed. Please refresh and try again.",
+        },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       message: "Team member removed successfully.",

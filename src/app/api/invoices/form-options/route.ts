@@ -1,77 +1,56 @@
 
-import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 import { connection } from "next/server";
 
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 const noStoreHeaders = {
   "Cache-Control": "no-store, no-cache, must-revalidate",
 };
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   await connection();
 
   try {
-    // 1. Authenticate the user.
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Get the currently selected and verified agency.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401, headers: noStoreHeaders }
+        { error: access.error },
+        { status: access.status, headers: noStoreHeaders }
       );
     }
 
-    // 2. Find all active agency memberships.
-    const memberships = await prisma.agencyMember.findMany({
+    const { membership } = access;
+    const agencyId = membership.agencyId;
+
+    // 2. Load the selected agency and its billing/document settings.
+    const agency = await prisma.agency.findFirst({
       where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
+        id: agencyId,
+        status: "ACTIVE",
       },
       include: {
-        agency: {
-          include: {
-            billingSettings: true,
-            documentSettings: true,
-          },
-        },
-      },
-      orderBy: {
-        createdAt: "asc",
+        billingSettings: true,
+        documentSettings: true,
       },
     });
 
-    if (memberships.length === 0) {
+    if (!agency) {
       return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403, headers: noStoreHeaders }
+        { error: "Selected agency could not be found." },
+        { status: 404, headers: noStoreHeaders }
       );
     }
-
-    // Do not silently select an agency if the user belongs to multiple.
-    if (memberships.length > 1) {
-      return NextResponse.json(
-        {
-          error:
-            "Multiple active agency memberships found. Please select an agency before creating an invoice.",
-        },
-        { status: 409, headers: noStoreHeaders }
-      );
-    }
-
-    const membership = memberships[0];
-    const agency = membership.agency;
 
     // 3. Load active customers belonging to this agency.
     const customers = await prisma.customer.findMany({
       where: {
-        agencyId: agency.id,
+        agencyId,
         status: "ACTIVE",
       },
       select: {
@@ -90,7 +69,7 @@ export async function GET() {
     // 4. Load itineraries belonging to this agency.
     const itineraries = await prisma.itinerary.findMany({
       where: {
-        agencyId: agency.id,
+        agencyId,
       },
       select: {
         id: true,

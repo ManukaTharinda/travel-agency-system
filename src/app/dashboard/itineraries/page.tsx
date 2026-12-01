@@ -65,9 +65,26 @@ export default function ItinerariesPage() {
     }
   }, []);
 
-  useEffect(() => {
+useEffect(() => {
+  // Load itineraries when the page first opens.
+  fetchItineraries();
+
+  // Reload data when the active agency changes.
+  const handleAgencyChange = () => {
+    setFilters({
+      search: "",
+      status: "ALL",
+    });
+
     fetchItineraries();
-  }, [fetchItineraries]);
+  };
+
+  window.addEventListener("agency-changed", handleAgencyChange);
+
+  return () => {
+    window.removeEventListener("agency-changed", handleAgencyChange);
+  };
+}, [fetchItineraries]);
 
   // Calculate statistics from all itineraries.
   const statistics: ItineraryStatistics = useMemo(() => {

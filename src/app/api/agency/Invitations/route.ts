@@ -5,7 +5,7 @@ import {
   NextResponse,
 } from "next/server";
 
-import { randomBytes, createHash } from "crypto";
+import { randomBytes, createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { getAgencyAccess } from "@/lib/agency-access";
@@ -100,8 +100,10 @@ export async function POST(request: NextRequest) {
   await connection();
 
   try {
+    // 1. Authenticate and authorize the requester
     const access = await getAgencyAccess({
       headers: request.headers,
+      allowedRoles: ["OWNER", "ADMIN"],
     });
 
     if (!access.ok) {
@@ -113,19 +115,56 @@ export async function POST(request: NextRequest) {
 
     const { membership, session } = access;
 
-    if (!["OWNER", "ADMIN"].includes(membership.role)) {
+    // 2. Validate the trusted application URL
+    const appBaseUrl = process.env.BETTER_AUTH_URL;
+
+    if (!appBaseUrl) {
+      console.error("BETTER_AUTH_URL is not configured.");
+
       return NextResponse.json(
-        {
-          error: "You do not have permission to invite team members.",
-        },
-        { status: 403 }
+        { error: "Invitation service is not configured." },
+        { status: 500 }
       );
     }
 
+    let invitationUrl: URL;
+
+    try {
+      invitationUrl = new URL("/invite/accept", appBaseUrl);
+
+      if (
+        invitationUrl.protocol !== "https:" &&
+        invitationUrl.hostname !== "localhost"
+      ) {
+        throw new Error("BETTER_AUTH_URL must use HTTPS.");
+      }
+    } catch (error) {
+      console.error("Invalid BETTER_AUTH_URL:", error);
+
+      return NextResponse.json(
+        { error: "Invitation service URL is invalid." },
+        { status: 500 }
+      );
+    }
+
+    // 3. Parse request body
     let body: Record<string, unknown>;
 
     try {
-      body = await request.json();
+      const parsedBody: unknown = await request.json();
+
+      if (
+        !parsedBody ||
+        typeof parsedBody !== "object" ||
+        Array.isArray(parsedBody)
+      ) {
+        return NextResponse.json(
+          { error: "Invalid invitation data." },
+          { status: 400 }
+        );
+      }
+
+      body = parsedBody as Record<string, unknown>;
     } catch {
       return NextResponse.json(
         { error: "Invalid JSON request body." },
@@ -133,13 +172,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json(
-        { error: "Invalid invitation data." },
-        { status: 400 }
-      );
-    }
-
+    // 4. Validate email and requested role
     const email =
       typeof body.email === "string"
         ? body.email.trim().toLowerCase()
@@ -160,7 +193,8 @@ export async function POST(request: NextRequest) {
     if (!["ADMIN", "STAFF"].includes(requestedRole)) {
       return NextResponse.json(
         {
-          error: "Only ADMIN and STAFF roles can be assigned through invitations.",
+          error:
+            "Only ADMIN and STAFF roles can be assigned through invitations.",
         },
         { status: 400 }
       );
@@ -187,7 +221,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Prevent inviting an existing agency member.
+    // 5. Prevent inviting an existing agency member
     const existingUser = await prisma.user.findUnique({
       where: { email },
       select: {
@@ -224,67 +258,67 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const now = new Date();
-
-    // Prevent duplicate active invitations.
-    const existingInvitation =
-      await prisma.agencyInvitation.findFirst({
-        where: {
-          agencyId: membership.agencyId,
-          email,
-          status: "PENDING",
-          expiresAt: {
-            gt: now,
-          },
-        },
-        select: {
-          id: true,
-        },
-      });
-
-    if (existingInvitation) {
-      return NextResponse.json(
-        {
-          error: "An active invitation already exists for this email address.",
-        },
-        { status: 409 }
-      );
-    }
-
-    // Generate a secure, unpredictable invitation token.
+    // 6. Generate secure invitation token
     const token = randomBytes(32).toString("hex");
     const tokenHash = hashToken(token);
+
+    const now = new Date();
 
     const expiresAt = new Date(
       now.getTime() +
         INVITATION_EXPIRY_DAYS * 24 * 60 * 60 * 1000
     );
 
-    const invitation = await prisma.agencyInvitation.create({
-      data: {
-        agencyId: membership.agencyId,
-        email,
-        role: requestedRole as "ADMIN" | "STAFF",
-        tokenHash,
-        invitedById: session.user.id,
-        expiresAt,
-      },
-      select: {
-        id: true,
-        email: true,
-        role: true,
-        expiresAt: true,
-        createdAt: true,
-      },
-    });
+    // 7. Create invitation using a Serializable transaction
+    // This protects against simultaneous duplicate requests.
+    const invitation = await prisma.$transaction(
+      async (tx) => {
+        const existingInvitation =
+          await tx.agencyInvitation.findFirst({
+            where: {
+              agencyId: membership.agencyId,
+              email,
+              status: "PENDING",
+              expiresAt: {
+                gt: now,
+              },
+            },
+            select: {
+              id: true,
+            },
+          });
 
-    const invitationUrl = new URL(
-      "/invite/accept",
-      request.nextUrl.origin
+        if (existingInvitation) {
+          throw new Error("DUPLICATE_INVITATION");
+        }
+
+        return tx.agencyInvitation.create({
+          data: {
+            agencyId: membership.agencyId,
+            email,
+            role: requestedRole as "ADMIN" | "STAFF",
+            tokenHash,
+            invitedById: session.user.id,
+            expiresAt,
+          },
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            expiresAt: true,
+            createdAt: true,
+          },
+        });
+      },
+      {
+        isolationLevel: "Serializable",
+      }
     );
 
+    // 8. Add token to the trusted invitation URL
     invitationUrl.searchParams.set("token", token);
 
+    // 9. Send invitation email
     try {
       await sendAgencyInvitationEmail({
         to: email,
@@ -294,27 +328,40 @@ export async function POST(request: NextRequest) {
         role: requestedRole as "ADMIN" | "STAFF",
       });
     } catch (emailError) {
-      console.error("Send agency invitation email error:", emailError);
+      console.error(
+        "Send agency invitation email error:",
+        emailError
+      );
 
-      // Revoke the invitation if the email could not be sent.
-      await prisma.agencyInvitation.update({
-        where: {
-          id: invitation.id,
-        },
-        data: {
-          status: "REVOKED",
-          revokedAt: new Date(),
-        },
-      });
+      // Revoke the invitation if email delivery fails.
+      try {
+        await prisma.agencyInvitation.updateMany({
+          where: {
+            id: invitation.id,
+            status: "PENDING",
+          },
+          data: {
+            status: "REVOKED",
+            revokedAt: new Date(),
+          },
+        });
+      } catch (revokeError) {
+        console.error(
+          "Failed to revoke invitation after email failure:",
+          revokeError
+        );
+      }
 
       return NextResponse.json(
         {
-          error: "The invitation was created but the email could not be sent. Please try again.",
+          error:
+            "The invitation could not be sent. Please check your email service and try again.",
         },
         { status: 502 }
       );
     }
 
+    // 10. Return successful response
     return NextResponse.json(
       {
         message: "Agency invitation sent successfully.",
@@ -323,6 +370,36 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    // Duplicate invitation
+    if (
+      error instanceof Error &&
+      error.message === "DUPLICATE_INVITATION"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "An active invitation already exists for this email address.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // Prisma transaction conflict
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2034"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Another invitation request is being processed. Please try again.",
+        },
+        { status: 409 }
+      );
+    }
+
     console.error("Create agency invitation error:", error);
 
     return NextResponse.json(

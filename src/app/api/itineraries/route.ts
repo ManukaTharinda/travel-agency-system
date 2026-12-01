@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 const ITEM_TYPES = [
   "ACCOMMODATION",
@@ -26,79 +26,73 @@ function optionalString(value: unknown): string | null {
   return value.trim() || null;
 }
 
-// GET: List itineraries belonging to the active agency.
+// GET: List itineraries belonging to the selected agency.
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({
+    const access = await getAgencyAccess({
       headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-        role: true,
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get("search")?.trim();
     const status = searchParams.get("status");
 
+    const validStatuses = [
+      "DRAFT",
+      "READY",
+      "SENT",
+      "CONFIRMED",
+      "CANCELLED",
+    ] as const;
+
     const itineraries = await prisma.itinerary.findMany({
       where: {
         agencyId: membership.agencyId,
+
         ...(status &&
-        ["DRAFT", "READY", "SENT", "CONFIRMED", "CANCELLED"].includes(status)
+        validStatuses.includes(
+          status as (typeof validStatuses)[number]
+        )
           ? {
-              status: status as
-                | "DRAFT"
-                | "READY"
-                | "SENT"
-                | "CONFIRMED"
-                | "CANCELLED",
+              status: status as (typeof validStatuses)[number],
             }
           : {}),
+
         ...(search
           ? {
               OR: [
-                { title: { contains: search, mode: "insensitive" } },
+                {
+                  title: {
+                    contains: search,
+                    mode: "insensitive" as const,
+                  },
+                },
                 {
                   destination: {
                     contains: search,
-                    mode: "insensitive",
+                    mode: "insensitive" as const,
                   },
                 },
                 {
                   referenceCode: {
                     contains: search,
-                    mode: "insensitive",
+                    mode: "insensitive" as const,
                   },
                 },
                 {
                   customer: {
                     firstName: {
                       contains: search,
-                      mode: "insensitive",
+                      mode: "insensitive" as const,
                     },
                   },
                 },
@@ -106,7 +100,7 @@ export async function GET(request: NextRequest) {
                   customer: {
                     lastName: {
                       contains: search,
-                      mode: "insensitive",
+                      mode: "insensitive" as const,
                     },
                   },
                 },
@@ -114,6 +108,7 @@ export async function GET(request: NextRequest) {
             }
           : {}),
       },
+
       include: {
         customer: {
           select: {
@@ -125,6 +120,7 @@ export async function GET(request: NextRequest) {
             nationality: true,
           },
         },
+
         days: {
           orderBy: {
             dayNumber: "asc",
@@ -137,23 +133,34 @@ export async function GET(request: NextRequest) {
             },
           },
         },
+
         priceItems: true,
+
         _count: {
           select: {
             days: true,
           },
         },
       },
+
       orderBy: {
         updatedAt: "desc",
       },
+
       take: 100,
     });
 
-    return NextResponse.json({
-      itineraries,
-      currentUserRole: membership.role,
-    });
+    return NextResponse.json(
+      {
+        itineraries,
+        currentUserRole: membership.role,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("Get itineraries error:", error);
 
@@ -167,46 +174,46 @@ export async function GET(request: NextRequest) {
 // POST: Create a new itinerary with its daily activities.
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({
+    const access = await getAgencyAccess({
       headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-        role: true,
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     // OWNER, ADMIN and STAFF can create itineraries.
     if (!["OWNER", "ADMIN", "STAFF"].includes(membership.role)) {
       return NextResponse.json(
-        { error: "You do not have permission to create itineraries." },
+        {
+          error: "You do not have permission to create itineraries.",
+        },
         { status: 403 }
       );
     }
 
-    const body = await request.json();
+    let body: any;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
 
     const {
       customerId,
@@ -234,6 +241,13 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Customer and itinerary title are required." },
+        { status: 400 }
+      );
+    }
+
+    if (title.trim().length > 200) {
+      return NextResponse.json(
+        { error: "Itinerary title is too long." },
         { status: 400 }
       );
     }
@@ -275,10 +289,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Verify that the customer belongs to this agency.
+    // Verify that the customer belongs to the selected agency.
     const customer = await prisma.customer.findFirst({
       where: {
-        id: customerId,
+        id: customerId.trim(),
         agencyId: membership.agencyId,
         status: "ACTIVE",
       },
@@ -304,9 +318,23 @@ export async function POST(request: NextRequest) {
 
     const itineraryDays = days ?? [];
 
+    if (itineraryDays.length > 100) {
+      return NextResponse.json(
+        { error: "An itinerary cannot contain more than 100 days." },
+        { status: 400 }
+      );
+    }
+
     const usedDayNumbers = new Set<number>();
 
     for (const day of itineraryDays) {
+      if (!day || typeof day !== "object" || Array.isArray(day)) {
+        return NextResponse.json(
+          { error: "Invalid itinerary day information." },
+          { status: 400 }
+        );
+      }
+
       if (
         !Number.isInteger(day.dayNumber) ||
         day.dayNumber < 1 ||
@@ -330,8 +358,20 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      if ((day.items ?? []).length > 100) {
+        return NextResponse.json(
+          {
+            error: `Too many activities for day ${day.dayNumber}.`,
+          },
+          { status: 400 }
+        );
+      }
+
       for (const item of day.items ?? []) {
         if (
+          !item ||
+          typeof item !== "object" ||
+          Array.isArray(item) ||
           typeof item.title !== "string" ||
           !item.title.trim() ||
           !ITEM_TYPES.includes(item.type)
@@ -422,6 +462,7 @@ export async function POST(request: NextRequest) {
           }),
         },
       },
+
       include: {
         customer: true,
         days: {

@@ -145,7 +145,10 @@ export default function QuotationsPage() {
         }
 
         const response = await fetch(
-          `/api/quotations?${params.toString()}`
+          `/api/quotations?${params.toString()}`,
+          {
+            cache: "no-store",
+          }
         );
 
         const data = await response.json();
@@ -177,6 +180,21 @@ export default function QuotationsPage() {
     }, 300);
 
     return () => clearTimeout(timeout);
+  }, [loadQuotations]);
+
+  // Reload quotations when the selected agency changes.
+  useEffect(() => {
+    const handleAgencyChange = () => {
+      setSearch("");
+      setStatus("");
+      loadQuotations();
+    };
+
+    window.addEventListener("agency-changed", handleAgencyChange);
+
+    return () => {
+      window.removeEventListener("agency-changed", handleAgencyChange);
+    };
   }, [loadQuotations]);
 
   // Change quotation status

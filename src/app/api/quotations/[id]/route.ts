@@ -1,8 +1,7 @@
 
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 
-import { auth } from "@/lib/auth";
+import { getAgencyAccess } from "@/lib/agency-access";
 import { prisma } from "@/lib/prisma";
 
 interface RouteContext {
@@ -63,41 +62,23 @@ function isManager(role: string): boolean {
 
 // GET QUOTATION DETAILS
 export async function GET(
-  _request: Request,
+  request: Request,
   context: RouteContext
 ) {
   try {
-    // 1. Authenticate user
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Authenticate user and verify the selected agency membership.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Get active agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     // 3. Get quotation ID
     const { id } = await context.params;
@@ -164,37 +145,19 @@ export async function PATCH(
   context: RouteContext
 ) {
   try {
-    // 1. Authenticate user
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Authenticate user and verify the selected agency membership.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Get active agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     // 3. Enforce role permissions
     if (!isManager(membership.role)) {
@@ -494,40 +457,19 @@ export async function PUT(
   context: RouteContext
 ) {
   try {
-    // 1. Authenticate user
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Authenticate user and verify the selected agency membership.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Find active agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      include: {
-        agency: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     // 3. Enforce role permissions
     if (!isManager(membership.role)) {
@@ -790,8 +732,33 @@ export async function PUT(
       taxableAmount + taxAmount
     );
 
-    // 15. Prepare agency snapshot
-    const agency = membership.agency;
+    // 15. Prepare the complete agency snapshot for the quotation.
+    // The selected agency ID comes from the verified membership, not the request body.
+    const agency = await prisma.agency.findFirst({
+      where: {
+        id: membership.agencyId,
+        status: "ACTIVE",
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        logoUrl: true,
+        addressLine1: true,
+        addressLine2: true,
+        city: true,
+        postalCode: true,
+        country: true,
+      },
+    });
+
+    if (!agency) {
+      return NextResponse.json(
+        { error: "Selected agency not found or inactive." },
+        { status: 404 }
+      );
+    }
 
     const agencyAddress = [
       agency.addressLine1,
@@ -811,7 +778,7 @@ export async function PUT(
       .join(" ");
 
     // 16. Update quotation and replace items atomically
-    const updatedQuotation = await prisma.$transaction(
+    await prisma.$transaction(
       async (tx) => {
         // Recheck status inside the transaction
         const currentQuotation = await tx.quotation.findFirst({
@@ -836,10 +803,13 @@ export async function PUT(
           throw new Error("QUOTATION_NOT_EDITABLE");
         }
 
-        // Update quotation details
-        const updated = await tx.quotation.update({
+        // Update only while this quotation still belongs to the selected agency
+        // and remains a draft. This guards against concurrent status changes.
+        const updateResult = await tx.quotation.updateMany({
           where: {
             id,
+            agencyId: membership.agencyId,
+            status: "DRAFT",
           },
           data: {
             customerId: customer.id,
@@ -873,6 +843,10 @@ export async function PUT(
           },
         });
 
+        if (updateResult.count !== 1) {
+          throw new Error("QUOTATION_NOT_EDITABLE");
+        }
+
         // Delete previous quotation items
         await tx.quotationItem.deleteMany({
           where: {
@@ -894,14 +868,14 @@ export async function PUT(
           })),
         });
 
-        return updated;
+        return true;
       }
     );
 
     // 17. Return updated quotation
     const result = await prisma.quotation.findFirst({
       where: {
-        id: updatedQuotation.id,
+        id,
         agencyId: membership.agencyId,
       },
       include: {

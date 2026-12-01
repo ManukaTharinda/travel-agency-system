@@ -4,10 +4,51 @@ import { prisma } from "@/lib/prisma";
 
 export type AgencyRole = "OWNER" | "ADMIN" | "STAFF";
 
+const ACTIVE_AGENCY_COOKIE = "active-agency-id";
+
 interface AgencyAccessOptions {
   headers: Headers;
   agencyId?: string;
   allowedRoles?: AgencyRole[];
+}
+
+function getCookieValue(
+  headers: Headers,
+  cookieName: string
+): string | null {
+  const cookieHeader = headers.get("cookie");
+
+  if (!cookieHeader) {
+    return null;
+  }
+
+  const cookies = cookieHeader.split(";");
+
+  for (const cookie of cookies) {
+    const separatorIndex = cookie.indexOf("=");
+
+    if (separatorIndex === -1) {
+      continue;
+    }
+
+    const name = cookie.slice(0, separatorIndex).trim();
+
+    if (name !== cookieName) {
+      continue;
+    }
+
+    const value = cookie
+      .slice(separatorIndex + 1)
+      .trim();
+
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
 }
 
 export async function getAgencyAccess({
@@ -15,7 +56,7 @@ export async function getAgencyAccess({
   agencyId,
   allowedRoles,
 }: AgencyAccessOptions) {
-  // 1. Verify authenticated user
+  // 1. Authenticate the current user.
   const session = await auth.api.getSession({
     headers,
   });
@@ -24,11 +65,11 @@ export async function getAgencyAccess({
     return {
       ok: false as const,
       error: "Unauthorized. Please log in.",
-      status: 401 as const,
+      status: 401,
     };
   }
 
-  // 2. Retrieve all active agency memberships
+  // 2. Retrieve all active agency memberships.
   const memberships = await prisma.agencyMember.findMany({
     where: {
       userId: session.user.id,
@@ -57,62 +98,67 @@ export async function getAgencyAccess({
     },
   });
 
-  // 3. Check whether the user belongs to an active agency
   if (memberships.length === 0) {
     return {
       ok: false as const,
       error: "No active agency membership found.",
-      status: 403 as const,
+      status: 403,
     };
   }
 
-  // 4. Resolve the requested agency
+  // 3. Resolve the requested or cookie-selected agency.
+  const cookieAgencyId = getCookieValue(
+    headers,
+    ACTIVE_AGENCY_COOKIE
+  );
+
+  const selectedAgencyId = agencyId || cookieAgencyId;
+
   let membership;
 
-  if (agencyId) {
+  if (selectedAgencyId) {
     membership = memberships.find(
-      (item) => item.agencyId === agencyId
+      (item) => item.agencyId === selectedAgencyId
     );
 
-    // Never allow access to an agency without membership
     if (!membership) {
       return {
         ok: false as const,
         error: "You do not have access to the selected agency.",
-        status: 403 as const,
+        status: 403,
       };
     }
+  } else if (memberships.length === 1) {
+    // Automatically use the only available agency.
+    membership = memberships[0];
   } else {
-    // Automatically select when the user has only one agency
-    if (memberships.length === 1) {
-      membership = memberships[0];
-    } else {
-      // Require explicit selection for multiple agencies
-      return {
-        ok: false as const,
-        error:
-          "Multiple active agency memberships found. Please select an agency.",
-        status: 409 as const,
-      };
-    }
+    // Multiple agencies require an explicit selection.
+    return {
+      ok: false as const,
+      error:
+        "Multiple active agency memberships found. Please select an agency.",
+      status: 409,
+    };
   }
 
-  // 5. Validate the membership role
+  // 4. Validate the membership role.
   const validRoles: AgencyRole[] = [
     "OWNER",
     "ADMIN",
     "STAFF",
   ];
 
-  if (!validRoles.includes(membership.role as AgencyRole)) {
+  if (
+    !validRoles.includes(membership.role as AgencyRole)
+  ) {
     return {
       ok: false as const,
-      error: "Your agency role is not recognized.",
-      status: 403 as const,
+      error: "Invalid agency membership role.",
+      status: 403,
     };
   }
 
-  // 6. Enforce optional role permissions
+  // 5. Enforce the requested role permissions.
   if (
     allowedRoles &&
     !allowedRoles.includes(membership.role as AgencyRole)
@@ -120,11 +166,10 @@ export async function getAgencyAccess({
     return {
       ok: false as const,
       error: "You do not have permission to perform this action.",
-      status: 403 as const,
+      status: 403,
     };
   }
 
-  // 7. Return verified agency access
   return {
     ok: true as const,
     session,

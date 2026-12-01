@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 import LogoutButton from "@/components/logout-button";
 
 function formatMoney(amount: number, currency: string) {
@@ -56,39 +56,34 @@ function statusStyle(status: string) {
 }
 
 async function DashboardContent() {
-  const session = await auth.api.getSession({
+  const agencyAccess = await getAgencyAccess({
     headers: await headers(),
   });
 
-  if (!session?.user?.id) {
+  if (!agencyAccess.ok && agencyAccess.status === 401) {
     redirect("/login");
   }
 
-  // Find the logged-in user's active agency.
-  const membership = await prisma.agencyMember.findFirst({
-    where: {
-      userId: session.user.id,
-      agency: {
-        status: "ACTIVE",
-      },
-    },
-    include: {
-      agency: {
-        select: {
-          id: true,
-          name: true,
-          currencyCode: true,
-        },
-      },
-    },
-    orderBy: {
-      createdAt: "asc",
-    },
-  });
-
-  if (!membership) {
+  if (!agencyAccess.ok && agencyAccess.status === 409) {
     return (
-      <main className="min-h-screen bg-[#08090D] p-6 text-white md:p-10">
+      <main className="min-h-full bg-[#08090D] p-6 text-white md:p-10">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-[#1E293B] bg-[#050914] p-8">
+          <h1 className="text-2xl font-semibold">
+            Select an active agency
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            Your account belongs to more than one active agency. Use the
+            Active Agency selector in the dashboard sidebar to choose which
+            agency workspace you want to open.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!agencyAccess.ok) {
+    return (
+      <main className="min-h-full bg-[#08090D] p-6 text-white md:p-10">
         <div className="mx-auto max-w-4xl rounded-2xl border border-[#1E293B] bg-[#050914] p-8">
           <h1 className="text-2xl font-semibold">
             No active agency found
@@ -105,6 +100,7 @@ async function DashboardContent() {
     );
   }
 
+  const { session, membership } = agencyAccess;
   const agencyId = membership.agencyId;
   const agencyName = membership.agency.name;
   const currency = membership.agency.currencyCode || "LKR";

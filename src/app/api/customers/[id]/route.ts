@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -17,46 +17,24 @@ type CustomerUpdateData = {
   status?: "ACTIVE" | "ARCHIVED";
 };
 
-// Get the authenticated user's active agency membership.
+// Get the authenticated user's selected agency membership.
 async function getMembership(request: NextRequest) {
-  const session = await auth.api.getSession({
+  const access = await getAgencyAccess({
     headers: request.headers,
   });
 
-  if (!session?.user?.id) {
+  if (!access.ok) {
     return {
       error: NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
-      ),
-    };
-  }
-
-  const membership = await prisma.agencyMember.findFirst({
-    where: {
-      userId: session.user.id,
-      agency: {
-        status: "ACTIVE",
-      },
-    },
-    select: {
-      agencyId: true,
-      role: true,
-    },
-  });
-
-  if (!membership) {
-    return {
-      error: NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
+        { error: access.error },
+        { status: access.status }
       ),
     };
   }
 
   return {
-    session,
-    membership,
+    session: access.session,
+    membership: access.membership,
   };
 }
 
@@ -162,10 +140,17 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({
-      customer,
-      currentUserRole: membership.role,
-    });
+    return NextResponse.json(
+      {
+        customer,
+        currentUserRole: membership.role,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("Get customer details error:", error);
 
@@ -196,14 +181,16 @@ export async function PATCH(
       membership.role !== "ADMIN"
     ) {
       return NextResponse.json(
-        { error: "You do not have permission to update customers." },
+        {
+          error: "You do not have permission to update customers.",
+        },
         { status: 403 }
       );
     }
 
     const { id } = await context.params;
 
-    // Verify the customer belongs to this agency.
+    // Verify the customer belongs to the selected agency.
     const existingCustomer = await prisma.customer.findFirst({
       where: {
         id,
@@ -447,15 +434,22 @@ export async function PATCH(
       },
     });
 
-    return NextResponse.json({
-      message:
-        data.status === "ACTIVE"
-          ? "Customer restored successfully."
-          : data.status === "ARCHIVED"
-            ? "Customer archived successfully."
-            : "Customer updated successfully.",
-      customer,
-    });
+    return NextResponse.json(
+      {
+        message:
+          data.status === "ACTIVE"
+            ? "Customer restored successfully."
+            : data.status === "ARCHIVED"
+              ? "Customer archived successfully."
+              : "Customer updated successfully.",
+        customer,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("Update customer error:", error);
 
@@ -486,7 +480,9 @@ export async function DELETE(
       membership.role !== "ADMIN"
     ) {
       return NextResponse.json(
-        { error: "You do not have permission to archive customers." },
+        {
+          error: "You do not have permission to archive customers.",
+        },
         { status: 403 }
       );
     }
@@ -511,9 +507,16 @@ export async function DELETE(
       );
     }
 
-    return NextResponse.json({
-      message: "Customer archived successfully.",
-    });
+    return NextResponse.json(
+      {
+        message: "Customer archived successfully.",
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("Archive customer error:", error);
 

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 interface Customer {
@@ -105,6 +105,7 @@ export default function CreateInvoicePage() {
   const router = useRouter();
 
   const [options, setOptions] = useState<FormOptions | null>(null);
+  const optionsRequestId = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -125,44 +126,81 @@ export default function CreateInvoicePage() {
   const [notes, setNotes] = useState("");
   const [paymentTerms, setPaymentTerms] = useState("");
 
-  // Initialize browser-only values after the component mounts.
-  useEffect(() => {
-    setIssueDate(todayDate());
-    setItems([createItem()]);
-  }, []);
+  // Load invoice form information for the currently selected agency.
+  const loadOptions = useCallback(async () => {
+    const requestId = ++optionsRequestId.current;
 
-  // Load invoice form information.
-  useEffect(() => {
-    async function loadOptions() {
-      try {
-        const response = await fetch("/api/invoices/form-options");
-        const data = await response.json();
+    setLoading(true);
+    setError("");
 
-        if (!response.ok) {
-          throw new Error(data.error || "Failed to load invoice information.");
-        }
+    try {
+      const response = await fetch("/api/invoices/form-options", {
+        method: "GET",
+        cache: "no-store",
+      });
+      const data = await response.json();
 
-        setOptions(data);
-        setCurrencyCode(data.agency.currencyCode || "LKR");
-        setTaxRate(
-          String(data.billingSettings.defaultTaxRate ?? 0)
-        );
-        setPaymentTerms(
-          data.billingSettings.defaultPaymentTerms || ""
-        );
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load invoice information."
-        );
-      } finally {
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to load invoice information.");
+      }
+
+      // Ignore an older response if the agency has changed in the meantime.
+      if (requestId !== optionsRequestId.current) return;
+
+      setOptions(data);
+      setCurrencyCode(data.agency.currencyCode || "LKR");
+      setTaxRate(String(data.billingSettings.defaultTaxRate ?? 0));
+      setPaymentTerms(data.billingSettings.defaultPaymentTerms || "");
+    } catch (err) {
+      if (requestId !== optionsRequestId.current) return;
+
+      setOptions(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load invoice information."
+      );
+    } finally {
+      if (requestId === optionsRequestId.current) {
         setLoading(false);
       }
     }
-
-    loadOptions();
   }, []);
+
+  // Initialize browser-only values and reload agency-specific data when the
+  // active agency changes in the dashboard navigation.
+  useEffect(() => {
+    setIssueDate(todayDate());
+    setItems([createItem()]);
+    void loadOptions();
+
+    const handleAgencyChange = () => {
+      // Clear data and form selections belonging to the previous agency.
+      setOptions(null);
+      setCustomerId("");
+      setItineraryId("");
+      setIssueDate(todayDate());
+      setDueDate("");
+      setCurrencyCode("LKR");
+      setItems([createItem()]);
+      setDiscount("0");
+      setTaxRate("0");
+      setAmountPaid("0");
+      setNotes("");
+      setPaymentTerms("");
+      setError("");
+
+      void loadOptions();
+    };
+
+    window.addEventListener("agency-changed", handleAgencyChange);
+
+    return () => {
+      window.removeEventListener("agency-changed", handleAgencyChange);
+      // Invalidate any outstanding request when the page unmounts.
+      optionsRequestId.current += 1;
+    };
+  }, [loadOptions]);
 
   const selectedCustomer = useMemo(
     () => options?.customers.find((customer) => customer.id === customerId),

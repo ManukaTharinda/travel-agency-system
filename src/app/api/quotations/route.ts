@@ -1,9 +1,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
 
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 interface ValidatedQuotationItem {
   category: string | null;
@@ -15,7 +14,10 @@ interface ValidatedQuotationItem {
 }
 
 function parseDate(value: unknown): Date | null {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
     return null;
   }
 
@@ -42,48 +44,48 @@ function optionalText(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
+function parseRequestBody(body: unknown): Record<string, unknown> | null {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
+    return null;
+  }
+
+  return body as Record<string, unknown>;
+}
+
+// GET: Retrieve quotations belonging to the selected agency.
 export async function GET(request: NextRequest) {
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Verify access to the currently selected agency.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Find the user's active agency
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      include: {
-        agency: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
+    const { membership } = access;
+    const agencyId = membership.agencyId;
 
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
-
-    // 3. Read search and filter parameters
+    // 2. Read search and filter parameters.
     const { searchParams } = new URL(request.url);
 
     const search = searchParams.get("search")?.trim() ?? "";
     const status = searchParams.get("status")?.trim() ?? "";
+
+    if (search.length > 100) {
+      return NextResponse.json(
+        { error: "Search query is too long." },
+        { status: 400 }
+      );
+    }
 
     const allowedStatuses = [
       "DRAFT",
@@ -106,10 +108,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 4. Retrieve quotations belonging only to this agency
+    // 3. Retrieve quotations for the selected agency only.
     const quotations = await prisma.quotation.findMany({
       where: {
-        agencyId: membership.agency.id,
+        agencyId,
 
         ...(status
           ? {
@@ -168,14 +170,18 @@ export async function GET(request: NextRequest) {
       take: 100,
     });
 
-    // 5. Return quotation records and current user's role
     return NextResponse.json(
       {
         quotations,
         total: quotations.length,
         currentUserRole: membership.role,
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   } catch (error) {
     console.error("Quotation retrieval error:", error);
@@ -187,22 +193,53 @@ export async function GET(request: NextRequest) {
   }
 }
 
+// POST: Create a quotation for the selected agency.
 export async function POST(request: NextRequest) {
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Verify access to the currently selected agency.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Read and validate the request body
-    const body = await request.json();
+    const { membership } = access;
+
+    // OWNER, ADMIN and STAFF can create draft quotations.
+    if (!["OWNER", "ADMIN", "STAFF"].includes(membership.role)) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to create quotations.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // 2. Read and validate the request body.
+    let rawBody: unknown;
+
+    try {
+      rawBody = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    const body = parseRequestBody(rawBody);
+
+    if (!body) {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
 
     const {
       customerId,
@@ -220,6 +257,7 @@ export async function POST(request: NextRequest) {
     if (
       typeof customerId !== "string" ||
       !customerId.trim() ||
+      customerId.length > 191 ||
       !Array.isArray(items) ||
       items.length === 0 ||
       items.length > 100
@@ -272,13 +310,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Validate all quotation items
+    if (
+      optionalText(notes) &&
+      (notes as string).trim().length > 5000
+    ) {
+      return NextResponse.json(
+        { error: "Notes cannot exceed 5000 characters." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      optionalText(terms) &&
+      (terms as string).trim().length > 10000
+    ) {
+      return NextResponse.json(
+        { error: "Terms and conditions cannot exceed 10000 characters." },
+        { status: 400 }
+      );
+    }
+
+    // 3. Validate all quotation items.
     const validatedItems: ValidatedQuotationItem[] = [];
 
-    for (const item of items) {
-      const name = optionalText(item?.name);
-      const quantity = Number(item?.quantity);
-      const unitPrice = Number(item?.unitPrice);
+    for (const rawItem of items as unknown[]) {
+      if (
+        !rawItem ||
+        typeof rawItem !== "object" ||
+        Array.isArray(rawItem)
+      ) {
+        return NextResponse.json(
+          { error: "One or more quotation items are invalid." },
+          { status: 400 }
+        );
+      }
+
+      const item = rawItem as Record<string, unknown>;
+
+      const name = optionalText(item.name);
+      const quantity = Number(item.quantity);
+      const unitPrice = Number(item.unitPrice);
+      const description = optionalText(item.description);
+      const category = optionalText(item.category);
 
       if (
         !name ||
@@ -288,7 +361,9 @@ export async function POST(request: NextRequest) {
         quantity <= 0 ||
         quantity > 1000000 ||
         unitPrice < 0 ||
-        unitPrice > 1000000000
+        unitPrice > 1000000000 ||
+        (description && description.length > 2000) ||
+        (category && category.length > 100)
       ) {
         return NextResponse.json(
           { error: "One or more quotation items contain invalid values." },
@@ -296,56 +371,58 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const lineTotal = roundMoney(quantity * unitPrice);
+
+      if (!Number.isFinite(lineTotal)) {
+        return NextResponse.json(
+          { error: "Quotation item total is invalid." },
+          { status: 400 }
+        );
+      }
+
       validatedItems.push({
-        category: optionalText(item?.category),
+        category,
         name,
-        description: optionalText(item?.description),
+        description,
         quantity,
         unitPrice,
-        lineTotal: roundMoney(quantity * unitPrice),
+        lineTotal,
       });
     }
 
-    // 4. Find the user's active agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      include: {
-        agency: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
+    // 4. Use the selected agency.
+     // 4. Retrieve the complete agency details for the quotation snapshot.
+const agency = await prisma.agency.findFirst({
+  where: {
+    id: membership.agencyId,
+    status: "ACTIVE",
+  },
+  select: {
+    id: true,
+    name: true,
+    email: true,
+    phone: true,
+    logoUrl: true,
+    addressLine1: true,
+    addressLine2: true,
+    city: true,
+    postalCode: true,
+    country: true,
+    quotationPrefix: true,
+  },
+});
 
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+if (!agency) {
+  return NextResponse.json(
+    { error: "Selected agency not found or inactive." },
+    { status: 404 }
+  );
+}
 
-    // 5. Enforce role-based access control
-    // OWNER, ADMIN and STAFF can create draft quotations.
-    if (!["OWNER", "ADMIN", "STAFF"].includes(membership.role)) {
-      return NextResponse.json(
-        {
-          error: "You do not have permission to create quotations.",
-        },
-        { status: 403 }
-      );
-    }
-
-    const agency = membership.agency;
-
-    // 6. Verify that the customer belongs to this agency
+    // 5. Verify that the customer belongs to this agency.
     const customer = await prisma.customer.findFirst({
       where: {
-        id: customerId,
+        id: customerId.trim(),
         agencyId: agency.id,
         status: "ACTIVE",
       },
@@ -358,11 +435,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 7. Verify the optional itinerary
+    // 6. Verify the optional itinerary.
     let itinerary = null;
 
-    if (itineraryId) {
-      if (typeof itineraryId !== "string") {
+    if (itineraryId !== undefined && itineraryId !== null && itineraryId !== "") {
+      if (
+        typeof itineraryId !== "string" ||
+        itineraryId.length > 191
+      ) {
         return NextResponse.json(
           { error: "Invalid itinerary selection." },
           { status: 400 }
@@ -387,10 +467,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 8. Calculate all financial values on the server
+    // 7. Calculate all financial values on the server.
     const subtotal = roundMoney(
-      validatedItems.reduce((sum, item) => sum + item.lineTotal, 0)
+      validatedItems.reduce(
+        (sum, item) => sum + item.lineTotal,
+        0
+      )
     );
+
+    if (!Number.isFinite(subtotal)) {
+      return NextResponse.json(
+        { error: "Quotation subtotal is invalid." },
+        { status: 400 }
+      );
+    }
 
     if (requestedDiscount > subtotal) {
       return NextResponse.json(
@@ -408,12 +498,23 @@ export async function POST(request: NextRequest) {
 
     const totalAmount = roundMoney(taxableAmount + taxAmount);
 
-    // 9. Create the quotation in a transaction
+    if (
+      !Number.isFinite(taxAmount) ||
+      !Number.isFinite(totalAmount)
+    ) {
+      return NextResponse.json(
+        { error: "Quotation total is invalid." },
+        { status: 400 }
+      );
+    }
+
+    // 8. Create the quotation in a transaction.
     const quotation = await prisma.$transaction(async (tx) => {
-      // Increment numbering atomically to avoid duplicate numbers
+      // Increment numbering atomically to avoid duplicate numbers.
       const updatedAgency = await tx.agency.update({
         where: {
           id: agency.id,
+          status: "ACTIVE",
         },
         data: {
           nextQuotationNumber: {
@@ -452,14 +553,14 @@ export async function POST(request: NextRequest) {
           issueDate: parsedIssueDate,
           validUntil: parsedValidUntil,
 
-          // Agency information snapshot
+          // Agency information snapshot.
           agencyName: agency.name,
           agencyEmail: agency.email,
           agencyPhone: agency.phone,
           agencyAddress: agencyAddress || null,
           agencyLogoUrl: agency.logoUrl,
 
-          // Customer information snapshot
+          // Customer information snapshot.
           customerName: [
             customer.firstName,
             customer.lastName,
@@ -470,7 +571,7 @@ export async function POST(request: NextRequest) {
           customerPhone: customer.phone,
           customerAddress: null,
 
-          // Financial information
+          // Financial information.
           currencyCode: currency,
           subtotal,
           discount: finalDiscount,
@@ -509,7 +610,12 @@ export async function POST(request: NextRequest) {
         message: "Quotation created successfully.",
         quotation,
       },
-      { status: 201 }
+      {
+        status: 201,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   } catch (error) {
     console.error("Quotation creation error:", error);

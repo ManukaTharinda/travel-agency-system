@@ -1,51 +1,33 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { connection } from "next/server";
-import { auth } from "@/lib/auth";
+import { getAgencyAccess } from "@/lib/agency-access";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
-  // Wait for an incoming request before accessing request-specific data.
   await connection();
 
   try {
-    // Authenticate the user.
-    const session = await auth.api.getSession({
+    // Authenticate the user and resolve the selected agency.
+    const access = await getAgencyAccess({
       headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // Find the user's active agency.
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-      },
-    });
+    const { membership } = access;
+    const agencyId = membership.agencyId;
 
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
-
-    // Load active customers and agency settings.
+    // Load active customers and selected agency settings.
     const [customers, agency] = await Promise.all([
       prisma.customer.findMany({
         where: {
-          agencyId: membership.agencyId,
+          agencyId,
           status: "ACTIVE",
         },
         select: {
@@ -63,7 +45,7 @@ export async function GET(request: NextRequest) {
 
       prisma.agency.findUnique({
         where: {
-          id: membership.agencyId,
+          id: agencyId,
         },
         select: {
           id: true,
@@ -105,10 +87,18 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({
-      customers,
-      agency,
-    });
+    return NextResponse.json(
+      {
+        customers,
+        agency,
+        currentUserRole: membership.role,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("Itinerary form options error:", error);
 

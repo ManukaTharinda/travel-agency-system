@@ -2,52 +2,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connection } from "next/server";
 
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 export async function GET(request: NextRequest) {
   // Prevent static prerendering before accessing request-specific data.
   await connection();
 
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
+    // 1. Authenticate user and verify selected agency membership.
+    const access = await getAgencyAccess({
       headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        {
+          status: access.status,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
       );
     }
 
-    // 2. Find the user's active agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
-
+    const { membership } = access;
     const agencyId = membership.agencyId;
 
-    // 3. Retrieve active customers
+    // 2. Retrieve active customers belonging to the selected agency.
     const customers = await prisma.customer.findMany({
       where: {
         agencyId,
@@ -66,7 +49,7 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // 4. Retrieve itineraries belonging to this agency
+    // 3. Retrieve itineraries belonging to the selected agency.
     const itineraries = await prisma.itinerary.findMany({
       where: {
         agencyId,
@@ -89,13 +72,18 @@ export async function GET(request: NextRequest) {
       take: 200,
     });
 
-    // 5. Return form options
+    // 4. Return form options without caching agency-specific data.
     return NextResponse.json(
       {
         customers,
         itineraries,
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   } catch (error) {
     console.error("Quotation form options error:", error);
@@ -105,7 +93,12 @@ export async function GET(request: NextRequest) {
         error:
           "Something went wrong while loading quotation form options.",
       },
-      { status: 500 }
+      {
+        status: 500,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   }
 }

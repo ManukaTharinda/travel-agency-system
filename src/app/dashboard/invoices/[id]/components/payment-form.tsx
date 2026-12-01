@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface PaymentFormProps {
   invoiceId: string;
@@ -39,6 +39,8 @@ export default function PaymentForm({
   currencyCode,
   onPaymentRecorded,
 }: PaymentFormProps) {
+  const submissionInProgress = useRef(false);
+
   const [amount, setAmount] = useState("");
   const [paymentDate, setPaymentDate] = useState(getTodayDate());
   const [paymentMethod, setPaymentMethod] = useState("BANK_TRANSFER");
@@ -52,17 +54,33 @@ export default function PaymentForm({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    // Prevent duplicate submissions before React updates the UI.
+    if (submissionInProgress.current) return;
+
     setError("");
     setSuccess("");
 
     const paymentAmount = Number(amount);
 
-    if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+    if (
+      !Number.isFinite(paymentAmount) ||
+      paymentAmount <= 0
+    ) {
       setError("Please enter a valid payment amount.");
       return;
     }
 
-    if (paymentAmount > balanceDue) {
+    if (
+      !Number.isSafeInteger(Math.round(paymentAmount * 100)) ||
+      Math.abs(paymentAmount * 100 - Math.round(paymentAmount * 100)) > 0.000001
+    ) {
+      setError("Payment amount cannot have more than two decimal places.");
+      return;
+    }
+
+    const roundedAmount = Math.round(paymentAmount * 100) / 100;
+
+    if (roundedAmount > balanceDue) {
       setError("Payment cannot exceed the outstanding balance.");
       return;
     }
@@ -72,18 +90,19 @@ export default function PaymentForm({
       return;
     }
 
+    submissionInProgress.current = true;
     setSaving(true);
 
     try {
       const response = await fetch(
-        `/api/invoices/${invoiceId}/payments`,
+        `/api/invoices/${encodeURIComponent(invoiceId)}/payments`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            amount: paymentAmount,
+            amount: roundedAmount,
             paymentDate,
             paymentMethod,
             reference: reference.trim() || null,
@@ -113,6 +132,7 @@ export default function PaymentForm({
           : "Something went wrong while recording payment."
       );
     } finally {
+      submissionInProgress.current = false;
       setSaving(false);
     }
   }
@@ -189,6 +209,7 @@ export default function PaymentForm({
         <div>
           <label className={labelClass}>Payment Method *</label>
           <select
+            required
             value={paymentMethod}
             onChange={(event) => setPaymentMethod(event.target.value)}
             className={inputClass}

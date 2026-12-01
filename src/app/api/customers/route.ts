@@ -1,45 +1,37 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
-// GET: Retrieve customers belonging to the active agency.
+// GET: Retrieve customers belonging to the selected agency.
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({
+    const access = await getAgencyAccess({
       headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        {
+          status: access.status,
+          headers: { "Cache-Control": "no-store" },
+        }
       );
     }
 
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-        role: true,
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
+    const { membership } = access;
 
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get("search")?.trim() || "";
     const status = searchParams.get("status");
+
+    if (search.length > 100) {
+      return NextResponse.json(
+        { error: "Search cannot exceed 100 characters." },
+        { status: 400 }
+      );
+    }
 
     const customers = await prisma.customer.findMany({
       where: {
@@ -92,56 +84,45 @@ export async function GET(request: NextRequest) {
       take: 100,
     });
 
-    return NextResponse.json({
-      customers,
-      currentUserRole: membership.role,
-    });
+    return NextResponse.json(
+      {
+        customers,
+        currentUserRole: membership.role,
+      },
+      {
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
   } catch (error) {
     console.error("Get customers error:", error);
 
     return NextResponse.json(
       { error: "Failed to load customers." },
-      { status: 500 }
+      {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   }
 }
 
-// POST: Create a new customer.
+// POST: Create a customer under the selected agency.
 // OWNER, ADMIN and STAFF can create customers.
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({
+    const access = await getAgencyAccess({
       headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-        role: true,
-      },
-    });
+    const { membership, session } = access;
 
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
-
-    // All three agency roles can create customers.
     if (
       membership.role !== "OWNER" &&
       membership.role !== "ADMIN" &&
@@ -225,7 +206,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Correct email validation.
+    // Email validation.
     if (
       email &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -267,7 +248,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create customer within the authenticated agency.
+    // Create customer within the selected agency.
     const customer = await prisma.customer.create({
       data: {
         agencyId: membership.agencyId,
@@ -287,7 +268,10 @@ export async function POST(request: NextRequest) {
         message: "Customer created successfully.",
         customer,
       },
-      { status: 201 }
+      {
+        status: 201,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   } catch (error) {
     console.error("Create customer error:", error);

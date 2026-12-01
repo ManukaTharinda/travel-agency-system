@@ -89,10 +89,28 @@ export default function CustomersPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void fetchCustomers();
-  }, [fetchCustomers]);
+useEffect(() => {
+  // Load customers when the page first opens.
+  void fetchCustomers();
 
+  // Reload customers when the active agency changes.
+  const handleAgencyChange = () => {
+    // Clear data and filters belonging to the previous agency.
+    setCustomers([]);
+    setCurrentUserRole(null);
+    setSearch("");
+    setStatusFilter("ALL");
+
+    // Fetch customers for the newly selected agency.
+    void fetchCustomers();
+  };
+
+  window.addEventListener("agency-changed", handleAgencyChange);
+
+  return () => {
+    window.removeEventListener("agency-changed", handleAgencyChange);
+  };
+}, [fetchCustomers]);
   const statistics = useMemo(() => {
     return {
       total: customers.length,

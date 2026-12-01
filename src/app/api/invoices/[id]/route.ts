@@ -1,9 +1,8 @@
 
-import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 
 interface RouteContext {
   params: Promise<{
@@ -12,57 +11,41 @@ interface RouteContext {
 }
 
 export async function GET(
-  _request: Request,
+  request: NextRequest,
   { params }: RouteContext
 ) {
   try {
-    // 1. Authenticate user.
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    // 1. Verify authentication and selected agency membership.
+    const access = await getAgencyAccess({
+      headers: request.headers,
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        {
+          status: access.status,
+          headers: { "Cache-Control": "no-store" },
+        }
       );
     }
 
-    // 2. Get invoice ID.
+    const { membership } = access;
+
+    // 2. Get and validate invoice ID.
     const { id } = await params;
 
-    if (!id) {
+    if (!id || !id.trim()) {
       return NextResponse.json(
         { error: "Invoice ID is required." },
-        { status: 400 }
+        {
+          status: 400,
+          headers: { "Cache-Control": "no-store" },
+        }
       );
     }
 
-    // 3. Find the user's active agency membership.
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      select: {
-        agencyId: true,
-        role: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    if (!membership) {
-      return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
-      );
-    }
-
-    // 4. Retrieve invoice with agency isolation.
+    // 3. Retrieve invoice belonging only to the selected agency.
     const invoice = await prisma.invoice.findFirst({
       where: {
         id,
@@ -116,24 +99,35 @@ export async function GET(
     if (!invoice) {
       return NextResponse.json(
         { error: "Invoice not found." },
-        { status: 404 }
+        {
+          status: 404,
+          headers: { "Cache-Control": "no-store" },
+        }
       );
     }
 
-    // 5. Return invoice details and current user's role.
+    // 4. Return invoice details and current user's role.
     return NextResponse.json(
       {
         invoice,
         currentUserRole: membership.role,
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   } catch (error) {
     console.error("Invoice details retrieval error:", error);
 
     return NextResponse.json(
-      { error: "Something went wrong while retrieving invoice details." },
-      { status: 500 }
+      {
+        error: "Something went wrong while retrieving invoice details.",
+      },
+      {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   }
 }

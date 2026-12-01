@@ -284,6 +284,55 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
     void loadFormOptions();
   }, [loadFormOptions]);
 
+  // Reload agency-specific data and clear form selections when the
+  // dashboard agency switcher changes the active agency.
+  useEffect(() => {
+    const handleAgencyChange = () => {
+      const today = inputDate(new Date());
+
+      setCustomers([]);
+      setItineraries([]);
+      setQuotations([]);
+      setAgencyProfile(null);
+      setBillingSettings(null);
+
+      setCustomerId("");
+      setItineraryId("");
+      setIssueDate(today);
+      setValidUntil(getDefaultValidUntil(today));
+      setCurrencyCode("LKR");
+      setItems([defaultDocumentLineItem()]);
+      setDiscount(0);
+      setTaxRate(0);
+      setNotes("");
+      setTerms("");
+
+      setInvoiceCustomerId("");
+      setInvoiceQuotationId(null);
+      setInvoiceItineraryId(null);
+      setInvoiceIssueDate(today);
+      setInvoiceDueDate("");
+      setInvoiceCurrencyCode("LKR");
+      setInvoiceItems([defaultDocumentLineItem()]);
+      setInvoiceDiscount(0);
+      setInvoiceTaxRate(0);
+      setAmountPaid(0);
+      setInvoiceNotes("");
+      setPaymentTerms("");
+
+      setError("");
+      setSuccess("");
+
+      void loadFormOptions();
+    };
+
+    window.addEventListener("agency-changed", handleAgencyChange);
+
+    return () => {
+      window.removeEventListener("agency-changed", handleAgencyChange);
+    };
+  }, [loadFormOptions]);
+
   // Initialize document dates after the page mounts in the browser.
   useEffect(() => {
     const today = inputDate(new Date());
