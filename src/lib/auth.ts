@@ -42,6 +42,18 @@ export const auth = betterAuth({
         console.error("Password reset email failed:", error);
       });
     },
+
+    // Clear the temporary-password requirement after a successful reset.
+    onPasswordReset: async ({ user }) => {
+      await prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          mustChangePassword: false,
+        },
+      });
+    },
   },
 
   // User account settings

@@ -1,5 +1,11 @@
 
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
 import DashboardNavigation from "./components/dashboard-navigation";
 import LogoutButton from "@/components/logout-button";
 
@@ -7,9 +13,37 @@ interface DashboardLayoutProps {
   children: ReactNode;
 }
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
+  // 1. Check the authenticated session.
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
+  // 2. Check whether the user must change their temporary password.
+  const user = await prisma.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+    select: {
+      mustChangePassword: true,
+    },
+  });
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (user.mustChangePassword) {
+    redirect("/change-password");
+  }
+
+  // 3. Render the existing dashboard layout.
   return (
     <div className="min-h-screen bg-[#08090D] text-slate-100">
       <div className="flex min-h-screen">

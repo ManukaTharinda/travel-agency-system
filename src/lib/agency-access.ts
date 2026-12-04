@@ -69,7 +69,35 @@ export async function getAgencyAccess({
     };
   }
 
-  // 2. Retrieve all active agency memberships.
+  // 2. Check whether the user must change their temporary password.
+  const user = await prisma.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+    select: {
+      mustChangePassword: true,
+    },
+  });
+
+  if (!user) {
+    return {
+      ok: false as const,
+      error: "User account not found.",
+      status: 401,
+    };
+  }
+
+  if (user.mustChangePassword) {
+    return {
+      ok: false as const,
+      error:
+        "You must change your temporary password before accessing agency features.",
+      status: 403,
+      code: "PASSWORD_CHANGE_REQUIRED" as const,
+    };
+  }
+
+  // 3. Retrieve all active agency memberships.
   const memberships = await prisma.agencyMember.findMany({
     where: {
       userId: session.user.id,
@@ -106,7 +134,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 3. Resolve the requested or cookie-selected agency.
+  // 4. Resolve the requested or cookie-selected agency.
   const cookieAgencyId = getCookieValue(
     headers,
     ACTIVE_AGENCY_COOKIE
@@ -141,7 +169,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 4. Validate the membership role.
+  // 5. Validate the membership role.
   const validRoles: AgencyRole[] = [
     "OWNER",
     "ADMIN",
@@ -158,7 +186,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 5. Enforce the requested role permissions.
+  // 6. Enforce the requested role permissions.
   if (
     allowedRoles &&
     !allowedRoles.includes(membership.role as AgencyRole)

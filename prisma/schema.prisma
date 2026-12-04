@@ -94,6 +94,7 @@ model User {
 
   platformRole PlatformRole @default(USER)
   isActive     Boolean      @default(true)
+  mustChangePassword Boolean @default(false)
 
   memberships      AgencyMember[]
   createdCustomers Customer[]     @relation("CustomerCreatedBy")

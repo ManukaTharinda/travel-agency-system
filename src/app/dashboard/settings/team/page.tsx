@@ -107,6 +107,18 @@ export default function TeamManagementPage() {
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [showInviteForm, setShowInviteForm] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+
+  const [createName, setCreateName] = useState("");
+  const [createEmail, setCreateEmail] = useState("");
+  const [createRole, setCreateRole] = useState<InvitationRole>("STAFF");
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [createdAccount, setCreatedAccount] = useState<{
+    name: string;
+    email: string;
+    role: InvitationRole;
+    temporaryPassword: string;
+  } | null>(null);
 
   const [email, setEmail] = useState("");
   const [newRole, setNewRole] = useState<InvitationRole>("STAFF");
@@ -264,6 +276,68 @@ export default function TeamManagementPage() {
       );
     } finally {
       setAdding(false);
+    }
+  }
+
+  async function handleCreateAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+    setCreatedAccount(null);
+
+    if (!createName.trim() || !createEmail.trim()) {
+      setError("Please enter the team member's name and email address.");
+      return;
+    }
+
+    setCreatingAccount(true);
+
+    try {
+      const response = await fetch("/api/agency/members/create-account", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: createName.trim(),
+          email: createEmail.trim(),
+          role: createRole,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to create account.");
+      }
+
+      if (typeof result.temporaryPassword !== "string") {
+        throw new Error("The account was created, but the temporary password was not returned. Contact support before sharing login details.");
+      }
+
+      setCreatedAccount({
+        name: result.user.name,
+        email: result.user.email,
+        role: result.user.role,
+        temporaryPassword: result.temporaryPassword,
+      });
+
+      setSuccess("Account created successfully. Copy the temporary password and share it securely with the team member.");
+      setCreateName("");
+      setCreateEmail("");
+      setCreateRole("STAFF");
+      setShowCreateForm(false);
+
+      await loadMembers();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while creating the account."
+      );
+    } finally {
+      setCreatingAccount(false);
     }
   }
 
@@ -466,8 +540,24 @@ export default function TeamManagementPage() {
                 onClick={() => {
                   setError("");
                   setSuccess("");
+                  setCreatedAccount(null);
+                  setShowCreateForm(!showCreateForm);
+                  setShowInviteForm(false);
+                  setShowAddForm(false);
+                }}
+                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
+              >
+                + Create Account
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setSuccess("");
                   setShowInviteForm(!showInviteForm);
                   setShowAddForm(false);
+                  setShowCreateForm(false);
                 }}
                 className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-5 py-3 text-sm font-semibold text-blue-400 transition hover:bg-blue-500/20"
               >
@@ -481,6 +571,7 @@ export default function TeamManagementPage() {
                   setSuccess("");
                   setShowAddForm(!showAddForm);
                   setShowInviteForm(false);
+                  setShowCreateForm(false);
                 }}
                 className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
               >
@@ -515,6 +606,182 @@ export default function TeamManagementPage() {
               ×
             </button>
           </div>
+        )}
+
+        {/* Direct Account Creation Form */}
+        {showCreateForm && canManage && (
+          <section className="rounded-xl border border-emerald-500/20 bg-[#050914] p-5 md:p-6">
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold text-white">
+                Create Team Member Account
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Create a login account without sending an invitation email. A temporary password will be generated and displayed once after creation.
+              </p>
+            </div>
+
+            <form onSubmit={handleCreateAccount}>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="createMemberName"
+                    className="mb-2 block text-sm font-medium text-slate-300"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="createMemberName"
+                    type="text"
+                    required
+                    maxLength={100}
+                    value={createName}
+                    onChange={(event) => setCreateName(event.target.value)}
+                    placeholder="Employee full name"
+                    className="app-input w-full"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="createMemberEmail"
+                    className="mb-2 block text-sm font-medium text-slate-300"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="createMemberEmail"
+                    type="email"
+                    required
+                    maxLength={254}
+                    value={createEmail}
+                    onChange={(event) => setCreateEmail(event.target.value)}
+                    placeholder="employee@example.com"
+                    className="app-input w-full"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="createMemberRole"
+                    className="mb-2 block text-sm font-medium text-slate-300"
+                  >
+                    Assign Role
+                  </label>
+                  <select
+                    id="createMemberRole"
+                    value={createRole}
+                    onChange={(event) =>
+                      setCreateRole(event.target.value as InvitationRole)
+                    }
+                    className="app-input w-full"
+                  >
+                    <option value="STAFF">Staff</option>
+                    {data?.currentUserRole === "OWNER" && (
+                      <option value="ADMIN">Administrator</option>
+                    )}
+                  </select>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {data?.currentUserRole === "OWNER"
+                      ? "Owners can create administrators or staff."
+                      : "Administrators can create staff accounts only."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={creatingAccount}
+                  className="rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {creatingAccount ? "Creating Account..." : "Create Account"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCreateForm(false);
+                    setCreateName("");
+                    setCreateEmail("");
+                    setCreateRole("STAFF");
+                  }}
+                  className="app-button-secondary"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-5 rounded-lg border border-amber-500/10 bg-amber-500/5 p-4">
+              <p className="text-xs leading-6 text-slate-400">
+                The new team member must sign in using the temporary password and change it before accessing the agency dashboard. Share the password securely; it will only be displayed here once.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* One-time Temporary Password Display */}
+        {createdAccount && (
+          <section className="rounded-xl border border-emerald-500/20 bg-[#050914] p-5 md:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-white">
+                  Account Created Successfully
+                </h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  {createdAccount.name} ({createdAccount.email}) · {createdAccount.role}
+                </p>
+              </div>
+              <span className="w-fit rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+                No invitation email sent
+              </span>
+            </div>
+
+            <div className="mt-5">
+              <label
+                htmlFor="generatedTemporaryPassword"
+                className="mb-2 block text-sm font-medium text-slate-300"
+              >
+                Temporary Password
+              </label>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="generatedTemporaryPassword"
+                  type="text"
+                  readOnly
+                  value={createdAccount.temporaryPassword}
+                  className="app-input w-full font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        createdAccount.temporaryPassword
+                      );
+                      setSuccess("Temporary password copied to clipboard. Share it securely.");
+                    } catch {
+                      setError("Unable to copy automatically. Select and copy the temporary password manually.");
+                    }
+                  }}
+                  className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+                >
+                  Copy Password
+                </button>
+              </div>
+              <p className="mt-3 text-xs leading-6 text-amber-400">
+                This password is shown only once. Make sure you copy it before leaving or refreshing this page. The user will be required to change it at first login.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCreatedAccount(null)}
+              className="app-button-secondary mt-5"
+            >
+              Dismiss
+            </button>
+          </section>
         )}
 
         {/* Email Invitation Form */}

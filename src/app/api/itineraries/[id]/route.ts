@@ -204,6 +204,58 @@ export async function PATCH(
       );
     }
 
+        // Handle itinerary status updates separately from itinerary editing.
+    if (body.action === "SET_STATUS") {
+      const allowedStatuses = [
+        "DRAFT",
+        "READY",
+        "SENT",
+        "CONFIRMED",
+        "CANCELLED",
+      ] as const;
+
+      if (
+        typeof body.status !== "string" ||
+        !allowedStatuses.includes(
+          body.status as (typeof allowedStatuses)[number]
+        )
+      ) {
+        return NextResponse.json(
+          { error: "Please provide a valid itinerary status." },
+          { status: 400 }
+        );
+      }
+
+      const updatedItinerary = await prisma.itinerary.updateMany({
+        where: {
+          id,
+          agencyId: membership.agencyId,
+        },
+        data: {
+          status: body.status as (typeof allowedStatuses)[number],
+        },
+      });
+
+      if (updatedItinerary.count === 0) {
+        return NextResponse.json(
+          { error: "Itinerary not found." },
+          { status: 404 }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          message: "Itinerary status updated successfully.",
+          status: body.status,
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
     // Validate title.
     if (
       body.title !== undefined &&

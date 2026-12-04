@@ -96,6 +96,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   platformRole: 'platformRole',
   isActive: 'isActive',
+  mustChangePassword: 'mustChangePassword',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

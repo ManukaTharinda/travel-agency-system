@@ -7,6 +7,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getAgencyAccess } from "@/lib/agency-access";
 import LogoutButton from "@/components/logout-button";
+import DocumentsManagementTable from "./components/documents-management-table";
 
 function formatMoney(amount: number, currency: string) {
   try {
@@ -26,16 +27,6 @@ function formatDate(date: Date) {
     month: "short",
     year: "numeric",
   }).format(date);
-}
-
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
 }
 
 function statusStyle(status: string) {
@@ -71,6 +62,7 @@ async function DashboardContent() {
           <h1 className="text-2xl font-semibold">
             Select an active agency
           </h1>
+
           <p className="mt-3 text-sm leading-6 text-slate-400">
             Your account belongs to more than one active agency. Use the
             Active Agency selector in the dashboard sidebar to choose which
@@ -88,10 +80,12 @@ async function DashboardContent() {
           <h1 className="text-2xl font-semibold">
             No active agency found
           </h1>
+
           <p className="mt-3 text-sm text-slate-400">
             Your account is not currently connected to an active travel
             agency. Please contact your agency administrator.
           </p>
+
           <div className="mt-6">
             <LogoutButton />
           </div>
@@ -101,14 +95,12 @@ async function DashboardContent() {
   }
 
   const { session, membership } = agencyAccess;
+
   const agencyId = membership.agencyId;
   const agencyName = membership.agency.name;
   const currency = membership.agency.currencyCode || "LKR";
 
   const now = new Date();
-
-  const startOfToday = new Date(now);
-  startOfToday.setHours(0, 0, 0, 0);
 
   const startOfMonth = new Date(
     now.getFullYear(),
@@ -132,8 +124,6 @@ async function DashboardContent() {
     confirmedQuotations,
     invoiceFinancials,
     monthlyPayments,
-    upcomingTrips,
-    recentQuotations,
     recentInvoices,
     monthlyItineraryCount,
   ] = await Promise.all([
@@ -210,49 +200,6 @@ async function DashboardContent() {
       },
     }),
 
-    prisma.itinerary.findMany({
-      where: {
-        agencyId,
-        startDate: {
-          gte: startOfToday,
-        },
-        status: {
-          not: "CANCELLED",
-        },
-      },
-      include: {
-        customer: {
-          select: {
-            firstName: true,
-            lastName: true,
-          },
-        },
-      },
-      orderBy: {
-        startDate: "asc",
-      },
-      take: 5,
-    }),
-
-    prisma.quotation.findMany({
-      where: {
-        agencyId,
-      },
-      select: {
-        id: true,
-        quotationNumber: true,
-        customerName: true,
-        totalAmount: true,
-        currencyCode: true,
-        status: true,
-        issueDate: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: 5,
-    }),
-
     prisma.invoice.findMany({
       where: {
         agencyId,
@@ -315,6 +262,7 @@ async function DashboardContent() {
       label: new Intl.DateTimeFormat("en-US", {
         month: "short",
       }).format(date),
+
       amount: monthPayments.reduce(
         (total, payment) => total + Number(payment.amount),
         0
@@ -429,6 +377,7 @@ async function DashboardContent() {
             <h2 className="text-lg font-semibold text-white">
               Business Overview
             </h2>
+
             <span className="text-xs text-slate-500">
               All time
             </span>
@@ -445,9 +394,11 @@ async function DashboardContent() {
                     <p className="text-sm text-slate-400">
                       {stat.title}
                     </p>
+
                     <p className="mt-3 text-3xl font-bold tracking-tight text-white">
                       {stat.value}
                     </p>
+
                     <p className="mt-2 text-xs text-slate-500">
                       {stat.description}
                     </p>
@@ -457,29 +408,72 @@ async function DashboardContent() {
                     className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.iconBg} ${stat.color}`}
                   >
                     {stat.icon === "users" && (
-                      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" strokeLinejoin="round"/>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="h-5 w-5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                      >
+                        <path
+                          d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     )}
 
                     {stat.icon === "map" && (
-                      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8">
-                        <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" strokeLinejoin="round"/>
-                        <path d="M9 3v15M15 6v15" strokeLinecap="round"/>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="h-5 w-5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                      >
+                        <path
+                          d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M9 3v15M15 6v15"
+                          strokeLinecap="round"
+                        />
                       </svg>
                     )}
 
                     {stat.icon === "file-text" && (
-                      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <path d="M14 2v6h6M8 13h8M8 17h8" strokeLinecap="round"/>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="h-5 w-5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                      >
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path
+                          d="M14 2v6h6M8 13h8M8 17h8"
+                          strokeLinecap="round"
+                        />
                       </svg>
                     )}
 
                     {stat.icon === "receipt" && (
-                      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8">
-                        <path d="M4 2v20l4-2 4 2 4-2 4 2V2l-4 2-4-2-4 2-4-2Z" strokeLinejoin="round"/>
-                        <path d="M8 9h8M8 13h8M8 17h4" strokeLinecap="round"/>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="h-5 w-5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                      >
+                        <path
+                          d="M4 2v20l4-2 4 2 4-2 4 2V2l-4 2-4-2-4 2-4-2Z"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M8 9h8M8 13h8M8 17h4"
+                          strokeLinecap="round"
+                        />
                       </svg>
                     )}
                   </div>
@@ -500,9 +494,11 @@ async function DashboardContent() {
               <p className="text-sm text-slate-400">
                 Total Invoice Value
               </p>
+
               <p className="mt-3 text-2xl font-bold text-white">
                 {formatMoney(totalInvoiceValue, currency)}
               </p>
+
               <p className="mt-2 text-xs text-slate-500">
                 Excludes cancelled invoices
               </p>
@@ -512,9 +508,11 @@ async function DashboardContent() {
               <p className="text-sm text-slate-400">
                 Payments Received
               </p>
+
               <p className="mt-3 text-2xl font-bold text-emerald-400">
                 {formatMoney(totalAmountPaid, currency)}
               </p>
+
               <p className="mt-2 text-xs text-slate-500">
                 Total recorded invoice payments
               </p>
@@ -524,9 +522,11 @@ async function DashboardContent() {
               <p className="text-sm text-slate-400">
                 Outstanding Balance
               </p>
+
               <p className="mt-3 text-2xl font-bold text-amber-400">
                 {formatMoney(outstandingBalance, currency)}
               </p>
+
               <p className="mt-2 text-xs text-slate-500">
                 Remaining invoice balances
               </p>
@@ -541,6 +541,7 @@ async function DashboardContent() {
               <h2 className="text-lg font-semibold text-white">
                 Revenue Overview
               </h2>
+
               <p className="mt-1 text-sm text-slate-400">
                 Recorded payments over the last six months
               </p>
@@ -550,6 +551,7 @@ async function DashboardContent() {
               <p className="text-xs text-slate-500">
                 This month
               </p>
+
               <p className="text-xl font-bold text-emerald-400">
                 {formatMoney(revenueThisMonth, currency)}
               </p>
@@ -630,226 +632,75 @@ async function DashboardContent() {
           </div>
         </section>
 
-        {/* Upcoming Trips */}
-        <section className="rounded-xl border border-[#1E293B] bg-[#050914]">
+        {/* Unified Itineraries & Quotations Management */}
+        <DocumentsManagementTable />
+
+        {/* Recent Invoices */}
+        <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
           <div className="flex items-center justify-between border-b border-[#1E293B] px-5 py-4">
             <div>
               <h2 className="font-semibold text-white">
-                Upcoming Trips
+                Recent Invoices
               </h2>
+
               <p className="mt-1 text-xs text-slate-500">
-                Your next scheduled customer trips
+                Latest customer invoices
               </p>
             </div>
 
             <Link
-              href="/dashboard/itineraries"
+              href="/dashboard/invoices"
               className="text-xs font-medium text-blue-400 hover:text-blue-300"
             >
               View all →
             </Link>
           </div>
 
-          {upcomingTrips.length === 0 ? (
-            <div className="px-5 py-10 text-center">
-              <p className="text-sm text-slate-400">
-                No upcoming trips found.
-              </p>
-              <Link
-                href="/dashboard/itineraries/new"
-                className="mt-3 inline-block text-sm text-blue-400 hover:text-blue-300"
-              >
-                Create an itinerary
-              </Link>
-            </div>
+          {recentInvoices.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-slate-400">
+              No invoices created yet.
+            </p>
           ) : (
             <div className="divide-y divide-[#1E293B]">
-              {upcomingTrips.map((trip) => {
-                const customerName = [
-                  trip.customer.firstName,
-                  trip.customer.lastName,
-                ]
-                  .filter(Boolean)
-                  .join(" ");
+              {recentInvoices.map((invoice) => (
+                <Link
+                  key={invoice.id}
+                  href={`/dashboard/invoices/${invoice.id}`}
+                  className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-[#10192D]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-white">
+                      {invoice.invoiceNumber}
+                    </p>
 
-                return (
-                  <Link
-                    key={trip.id}
-                    href={`/dashboard/itineraries/${trip.id}`}
-                    className="flex flex-col justify-between gap-3 px-5 py-4 transition hover:bg-[#10192D] sm:flex-row sm:items-center"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-xs font-semibold text-blue-400">
-                        {getInitials(customerName || "Customer")}
-                      </div>
+                    <p className="mt-1 truncate text-xs text-slate-400">
+                      {invoice.customerName}
+                    </p>
 
-                      <div>
-                        <p className="text-sm font-medium text-white">
-                          {trip.title}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-400">
-                          {customerName}
-                          {trip.destination
-                            ? ` · ${trip.destination}`
-                            : ""}
-                        </p>
-                      </div>
-                    </div>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {formatDate(invoice.issueDate)}
+                    </p>
+                  </div>
 
-                    <div className="flex items-center gap-4 sm:text-right">
-                      <div>
-                        <p className="text-xs text-slate-300">
-                          {formatDate(trip.startDate)}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Until {formatDate(trip.endDate)}
-                        </p>
-                      </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-medium text-white">
+                      {formatMoney(
+                        Number(invoice.totalAmount),
+                        invoice.currencyCode
+                      )}
+                    </p>
 
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${statusStyle(trip.status)}`}
-                      >
-                        {trip.status.replaceAll("_", " ")}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
+                    <span
+                      className={`mt-2 inline-block rounded-full px-2 py-1 text-[10px] font-medium ${statusStyle(invoice.status)}`}
+                    >
+                      {invoice.status.replaceAll("_", " ")}
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
         </section>
-
-        {/* Recent Quotations and Invoices */}
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-
-          {/* Quotations */}
-          <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
-            <div className="flex items-center justify-between border-b border-[#1E293B] px-5 py-4">
-              <div>
-                <h2 className="font-semibold text-white">
-                  Recent Quotations
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Latest customer quotations
-                </p>
-              </div>
-
-              <Link
-                href="/dashboard/quotations"
-                className="text-xs font-medium text-blue-400 hover:text-blue-300"
-              >
-                View all →
-              </Link>
-            </div>
-
-            {recentQuotations.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-400">
-                No quotations created yet.
-              </p>
-            ) : (
-              <div className="divide-y divide-[#1E293B]">
-                {recentQuotations.map((quotation) => (
-                  <Link
-                    key={quotation.id}
-                    href={`/dashboard/quotations/${quotation.id}`}
-                    className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-[#10192D]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-white">
-                        {quotation.quotationNumber}
-                      </p>
-                      <p className="mt-1 truncate text-xs text-slate-400">
-                        {quotation.customerName}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {formatDate(quotation.issueDate)}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-sm font-medium text-white">
-                        {formatMoney(
-                          Number(quotation.totalAmount),
-                          quotation.currencyCode
-                        )}
-                      </p>
-
-                      <span
-                        className={`mt-2 inline-block rounded-full px-2 py-1 text-[10px] font-medium ${statusStyle(quotation.status)}`}
-                      >
-                        {quotation.status.replaceAll("_", " ")}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Invoices */}
-          <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
-            <div className="flex items-center justify-between border-b border-[#1E293B] px-5 py-4">
-              <div>
-                <h2 className="font-semibold text-white">
-                  Recent Invoices
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Latest customer invoices
-                </p>
-              </div>
-
-              <Link
-                href="/dashboard/invoices"
-                className="text-xs font-medium text-blue-400 hover:text-blue-300"
-              >
-                View all →
-              </Link>
-            </div>
-
-            {recentInvoices.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-400">
-                No invoices created yet.
-              </p>
-            ) : (
-              <div className="divide-y divide-[#1E293B]">
-                {recentInvoices.map((invoice) => (
-                  <Link
-                    key={invoice.id}
-                    href={`/dashboard/invoices/${invoice.id}`}
-                    className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-[#10192D]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-white">
-                        {invoice.invoiceNumber}
-                      </p>
-                      <p className="mt-1 truncate text-xs text-slate-400">
-                        {invoice.customerName}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {formatDate(invoice.issueDate)}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-sm font-medium text-white">
-                        {formatMoney(
-                          Number(invoice.totalAmount),
-                          invoice.currencyCode
-                        )}
-                      </p>
-
-                      <span
-                        className={`mt-2 inline-block rounded-full px-2 py-1 text-[10px] font-medium ${statusStyle(invoice.status)}`}
-                      >
-                        {invoice.status.replaceAll("_", " ")}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
 
         {/* Footer */}
         <div className="border-t border-[#1E293B] pt-5 text-center">
