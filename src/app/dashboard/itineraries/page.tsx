@@ -24,6 +24,7 @@ export default function ItinerariesPage() {
   const [itineraries, setItineraries] = useState<ItineraryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
 
   const [filters, setFilters] = useState<ItineraryFilters>({
     search: "",
@@ -52,6 +53,8 @@ export default function ItinerariesPage() {
       setItineraries(
         Array.isArray(data.itineraries) ? data.itineraries : []
       );
+
+      setCurrentUserRole(data.currentUserRole ?? null);
     } catch (err) {
       console.error("Fetch itineraries error:", err);
 
@@ -65,26 +68,24 @@ export default function ItinerariesPage() {
     }
   }, []);
 
-useEffect(() => {
-  // Load itineraries when the page first opens.
-  fetchItineraries();
-
-  // Reload data when the active agency changes.
-  const handleAgencyChange = () => {
-    setFilters({
-      search: "",
-      status: "ALL",
-    });
-
+  useEffect(() => {
     fetchItineraries();
-  };
 
-  window.addEventListener("agency-changed", handleAgencyChange);
+    const handleAgencyChange = () => {
+      setFilters({
+        search: "",
+        status: "ALL",
+      });
 
-  return () => {
-    window.removeEventListener("agency-changed", handleAgencyChange);
-  };
-}, [fetchItineraries]);
+      fetchItineraries();
+    };
+
+    window.addEventListener("agency-changed", handleAgencyChange);
+
+    return () => {
+      window.removeEventListener("agency-changed", handleAgencyChange);
+    };
+  }, [fetchItineraries]);
 
   // Calculate statistics from all itineraries.
   const statistics: ItineraryStatistics = useMemo(() => {
@@ -174,7 +175,6 @@ useEffect(() => {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
-
       {/* Page Header */}
       <ItineraryHeader />
 
@@ -234,12 +234,13 @@ useEffect(() => {
             <ItineraryTable
               itineraries={filteredItineraries}
               loading={loading}
+              currentUserRole={currentUserRole ?? undefined}
               onView={handleViewItinerary}
+              onRefresh={fetchItineraries}
             />
           )}
         </section>
       )}
-
     </div>
   );
 }

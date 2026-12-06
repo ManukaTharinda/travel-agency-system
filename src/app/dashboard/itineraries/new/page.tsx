@@ -87,20 +87,16 @@ export default function NewItineraryPage() {
       setIsLoading(true);
       setError("");
 
-      const response = await fetch(
-        "/api/itineraries/form-options",
-        {
-          method: "GET",
-          cache: "no-store",
-        }
-      );
+      const response = await fetch("/api/itineraries/form-options", {
+        method: "GET",
+        cache: "no-store",
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.error ||
-            "Failed to load itinerary form information."
+          data.error || "Failed to load itinerary form information."
         );
       }
 
@@ -201,7 +197,6 @@ export default function NewItineraryPage() {
 
       const payload = {
         customerId: basicInfo.customerId,
-        referenceCode: basicInfo.referenceCode.trim() || null,
         title: basicInfo.title.trim(),
         destination: basicInfo.destination.trim(),
         startDate: basicInfo.startDate,
@@ -272,7 +267,6 @@ export default function NewItineraryPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 px-3 pb-10 sm:px-5">
-
       <CreateItineraryHeader />
 
       {/* Error message */}
@@ -311,27 +305,23 @@ export default function NewItineraryPage() {
         </div>
       ) : (
         <>
-          {/* Basic information */}
           <BasicInformationSection
             customers={customers}
             values={basicInfo}
             onChange={handleBasicInfoChange}
           />
 
-          {/* Daily itinerary */}
           <DayItinerarySection
             startDate={basicInfo.startDate}
             days={days}
             onChange={setDays}
           />
 
-          {/* Additional information */}
           <AdditionalDetailsSection
             values={additionalDetails}
             onChange={handleAdditionalDetailsChange}
           />
 
-          {/* Form actions */}
           <FormActionsSection
             isSubmitting={isSubmitting}
             onSubmit={handleSubmit}

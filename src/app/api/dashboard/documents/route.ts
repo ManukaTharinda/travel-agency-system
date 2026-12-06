@@ -21,10 +21,20 @@ const QUOTATION_STATUSES = [
   "CANCELLED",
 ] as const;
 
+const INVOICE_STATUSES = [
+  "DRAFT",
+  "SENT",
+  "PARTIALLY_PAID",
+  "PAID",
+  "OVERDUE",
+  "CANCELLED",
+] as const;
+
 const DOCUMENT_TYPES = [
   "ALL",
   "ITINERARY",
   "QUOTATION",
+  "INVOICE",
 ] as const;
 
 const SORT_OPTIONS = ["NEWEST", "OLDEST"] as const;
@@ -55,6 +65,9 @@ function isValidStatus(value: string): boolean {
     ) ||
     QUOTATION_STATUSES.includes(
       value as (typeof QUOTATION_STATUSES)[number]
+    ) ||
+    INVOICE_STATUSES.includes(
+      value as (typeof INVOICE_STATUSES)[number]
     )
   );
 }
@@ -84,6 +97,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     const search = searchParams.get("search")?.trim() ?? "";
+
     const type = (
       searchParams.get("type") ?? "ALL"
     ).toUpperCase();
@@ -97,6 +111,7 @@ export async function GET(request: NextRequest) {
     ).toUpperCase();
 
     const page = Number(searchParams.get("page") ?? "1");
+
     const pageSize = Number(
       searchParams.get("pageSize") ?? "10"
     );
@@ -188,15 +203,17 @@ export async function GET(request: NextRequest) {
 
     const direction = sort === "OLDEST" ? "asc" : "desc";
 
-    // Fetch enough records from both models to calculate
+    // Fetch enough records from each model to calculate
     // the correct page after combining and sorting them.
     const take = page * pageSize;
 
     // 3. Build agency-scoped Prisma filters.
+
     const itineraryWhere: any = {
       agencyId,
 
-      ...(status && ITINERARY_STATUSES.includes(
+      ...(status &&
+      ITINERARY_STATUSES.includes(
         status as (typeof ITINERARY_STATUSES)[number]
       )
         ? { status }
@@ -209,7 +226,9 @@ export async function GET(request: NextRequest) {
               ...(dateTo
                 ? {
                     lte: new Date(
-                      dateTo.getTime() + 24 * 60 * 60 * 1000 - 1
+                      dateTo.getTime() +
+                        24 * 60 * 60 * 1000 -
+                        1
                     ),
                   }
                 : {}),
@@ -262,7 +281,8 @@ export async function GET(request: NextRequest) {
     const quotationWhere: any = {
       agencyId,
 
-      ...(status && QUOTATION_STATUSES.includes(
+      ...(status &&
+      QUOTATION_STATUSES.includes(
         status as (typeof QUOTATION_STATUSES)[number]
       )
         ? { status }
@@ -275,7 +295,9 @@ export async function GET(request: NextRequest) {
               ...(dateTo
                 ? {
                     lte: new Date(
-                      dateTo.getTime() + 24 * 60 * 60 * 1000 - 1
+                      dateTo.getTime() +
+                        24 * 60 * 60 * 1000 -
+                        1
                     ),
                   }
                 : {}),
@@ -309,23 +331,84 @@ export async function GET(request: NextRequest) {
         : {}),
     };
 
+    const invoiceWhere: any = {
+      agencyId,
+
+      ...(status &&
+      INVOICE_STATUSES.includes(
+        status as (typeof INVOICE_STATUSES)[number]
+      )
+        ? { status }
+        : {}),
+
+      ...(dateFrom || dateTo
+        ? {
+            issueDate: {
+              ...(dateFrom ? { gte: dateFrom } : {}),
+              ...(dateTo
+                ? {
+                    lte: new Date(
+                      dateTo.getTime() +
+                        24 * 60 * 60 * 1000 -
+                        1
+                    ),
+                  }
+                : {}),
+            },
+          }
+        : {}),
+
+      ...(search
+        ? {
+            OR: [
+              {
+                invoiceNumber: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+              {
+                customerName: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+              {
+                customerEmail: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+
     // 4. Determine which models should be queried.
+
     const includeItineraries =
       type === "ALL" || type === "ITINERARY";
 
     const includeQuotations =
       type === "ALL" || type === "QUOTATION";
 
-    // 5. Fetch both document types and their total counts.
+    const includeInvoices =
+      type === "ALL" || type === "INVOICE";
+
+    // 5. Fetch all document types and their total counts.
+
     const [
       itineraries,
       quotations,
+      invoices,
       itineraryCount,
       quotationCount,
+      invoiceCount,
     ] = await Promise.all([
       includeItineraries
         ? prisma.itinerary.findMany({
             where: itineraryWhere,
+
             select: {
               id: true,
               referenceCode: true,
@@ -355,10 +438,12 @@ export async function GET(request: NextRequest) {
                 },
               },
             },
+
             orderBy: [
               { updatedAt: direction },
               { id: direction },
             ],
+
             take,
           })
         : Promise.resolve([]),
@@ -366,6 +451,7 @@ export async function GET(request: NextRequest) {
       includeQuotations
         ? prisma.quotation.findMany({
             where: quotationWhere,
+
             select: {
               id: true,
               quotationNumber: true,
@@ -388,10 +474,42 @@ export async function GET(request: NextRequest) {
                 },
               },
             },
+
             orderBy: [
               { updatedAt: direction },
               { id: direction },
             ],
+
+            take,
+          })
+        : Promise.resolve([]),
+
+      includeInvoices
+        ? prisma.invoice.findMany({
+            where: invoiceWhere,
+
+            select: {
+              id: true,
+              invoiceNumber: true,
+              status: true,
+              customerName: true,
+              customerEmail: true,
+              customerPhone: true,
+              issueDate: true,
+              dueDate: true,
+              currencyCode: true,
+              totalAmount: true,
+              amountPaid: true,
+              balanceDue: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+
+            orderBy: [
+              { updatedAt: direction },
+              { id: direction },
+            ],
+
             take,
           })
         : Promise.resolve([]),
@@ -407,11 +525,18 @@ export async function GET(request: NextRequest) {
             where: quotationWhere,
           })
         : Promise.resolve(0),
+
+      includeInvoices
+        ? prisma.invoice.count({
+            where: invoiceWhere,
+          })
+        : Promise.resolve(0),
     ]);
 
     // 6. Format itinerary records.
     // Itinerary prices can contain different currencies.
     // Therefore, each currency is calculated separately.
+
     const itineraryDocuments = itineraries.map((itinerary) => {
       const currencyTotals = new Map<string, number>();
 
@@ -431,9 +556,10 @@ export async function GET(request: NextRequest) {
       const amounts = Array.from(currencyTotals.entries()).map(
         ([currencyCode, amount]) => ({
           currencyCode,
-          amount: Math.round(
-            (amount + Number.EPSILON) * 100
-          ) / 100,
+          amount:
+            Math.round(
+              (amount + Number.EPSILON) * 100
+            ) / 100,
         })
       );
 
@@ -476,6 +602,7 @@ export async function GET(request: NextRequest) {
     });
 
     // 7. Format quotation records.
+
     const quotationDocuments = quotations.map((quotation) => ({
       id: quotation.id,
       type: "QUOTATION" as const,
@@ -510,10 +637,52 @@ export async function GET(request: NextRequest) {
       linkedInvoice: quotation.invoice,
     }));
 
-    // 8. Combine and sort records.
+    // 8. Format invoice records.
+
+    const invoiceDocuments = invoices.map((invoice) => ({
+      id: invoice.id,
+      type: "INVOICE" as const,
+
+      reference: invoice.invoiceNumber,
+
+      title: `Invoice ${invoice.invoiceNumber}`,
+      destination: null,
+
+      customer: {
+        id: null,
+        name: invoice.customerName,
+        email: invoice.customerEmail,
+        phone: invoice.customerPhone,
+      },
+
+      documentDate: invoice.issueDate,
+      endDate: invoice.dueDate,
+
+      status: invoice.status,
+
+      amounts: [
+        {
+          currencyCode: invoice.currencyCode,
+          amount: Number(invoice.totalAmount),
+        },
+      ],
+
+      totalAmount: Number(invoice.totalAmount),
+      amountPaid: Number(invoice.amountPaid),
+      balanceDue: Number(invoice.balanceDue),
+
+      createdAt: invoice.createdAt,
+      updatedAt: invoice.updatedAt,
+
+      linkedInvoice: null,
+    }));
+
+    // 9. Combine and globally sort all document records.
+
     const combinedDocuments = [
       ...itineraryDocuments,
       ...quotationDocuments,
+      ...invoiceDocuments,
     ];
 
     combinedDocuments.sort((a, b) => {
@@ -538,8 +707,11 @@ export async function GET(request: NextRequest) {
       return a.type.localeCompare(b.type);
     });
 
-    // 9. Apply global pagination after merging.
-    const total = itineraryCount + quotationCount;
+    // 10. Apply global pagination after merging.
+
+    const total =
+      itineraryCount + quotationCount + invoiceCount;
+
     const totalPages = Math.ceil(total / pageSize);
 
     const startIndex = (page - 1) * pageSize;
@@ -549,7 +721,8 @@ export async function GET(request: NextRequest) {
       startIndex + pageSize
     );
 
-    // 10. Return the unified document list.
+    // 11. Return the unified document list.
+
     return NextResponse.json(
       {
         documents,
@@ -575,6 +748,7 @@ export async function GET(request: NextRequest) {
         summary: {
           itineraries: itineraryCount,
           quotations: quotationCount,
+          invoices: invoiceCount,
           total,
         },
 

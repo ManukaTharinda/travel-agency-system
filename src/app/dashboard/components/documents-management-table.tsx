@@ -3,8 +3,30 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Eye,
+  FileText,
+  Filter,
+  Mail,
+  MapPin,
+  Pencil,
+  RefreshCw,
+  Search,
+  Send,
+  Share2,
+  Trash2,
+  Wallet,
+  X,
+  XCircle,
+} from "lucide-react";
 
-type DocumentType = "ITINERARY" | "QUOTATION";
+type DocumentType = "ITINERARY" | "QUOTATION" | "INVOICE";
 
 type DocumentAmount = {
   currencyCode: string;
@@ -17,18 +39,26 @@ type DashboardDocument = {
   reference: string;
   title: string;
   destination: string | null;
+
   customer: {
     id: string | null;
     name: string;
     email: string | null;
     phone: string | null;
   };
+
   documentDate: string;
   endDate: string | null;
   status: string;
   amounts: DocumentAmount[];
+
+  totalAmount?: number;
+  amountPaid?: number;
+  balanceDue?: number;
+
   createdAt: string;
   updatedAt: string;
+
   linkedInvoice: {
     id: string;
     invoiceNumber: string;
@@ -38,6 +68,7 @@ type DashboardDocument = {
 
 type DocumentsResponse = {
   documents: DashboardDocument[];
+
   pagination: {
     page: number;
     pageSize: number;
@@ -46,11 +77,14 @@ type DocumentsResponse = {
     hasNextPage: boolean;
     hasPreviousPage: boolean;
   };
+
   summary: {
     itineraries: number;
     quotations: number;
+    invoices: number;
     total: number;
   };
+
   currentUserRole: string;
   canManage: boolean;
 };
@@ -63,6 +97,9 @@ const STATUS_OPTIONS = [
   "REJECTED",
   "EXPIRED",
   "CANCELLED",
+  "PARTIALLY_PAID",
+  "PAID",
+  "OVERDUE",
 ];
 
 const ITINERARY_STATUS_OPTIONS = [
@@ -73,14 +110,29 @@ const ITINERARY_STATUS_OPTIONS = [
   "CANCELLED",
 ];
 
-function formatDate(value: string) {
+const QUOTATION_STATUS_OPTIONS = [
+  "DRAFT",
+  "SENT",
+  "CONFIRMED",
+  "REJECTED",
+  "EXPIRED",
+  "CANCELLED",
+];
+
+const PAGE_SIZE = 10;
+
+function formatDate(value: string | null | undefined) {
   if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
 
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 function formatMoney(amount: number, currency: string) {
@@ -95,18 +147,24 @@ function formatMoney(amount: number, currency: string) {
   }
 }
 
+function formatStatus(status: string) {
+  return status.replaceAll("_", " ");
+}
+
 function statusStyle(status: string) {
   const styles: Record<string, string> = {
     DRAFT: "border-slate-500/20 bg-slate-500/10 text-slate-400",
-    READY: "border-blue-500/20 bg-blue-500/10 text-blue-400",
-    SENT: "border-blue-500/20 bg-blue-500/10 text-blue-400",
+    READY: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+    SENT: "border-violet-500/20 bg-violet-500/10 text-violet-400",
     CONFIRMED:
       "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-    REJECTED: "border-red-500/20 bg-red-500/10 text-red-400",
-    CANCELLED:
-      "border-slate-500/20 bg-slate-500/10 text-slate-400",
-    EXPIRED:
-      "border-orange-500/20 bg-orange-500/10 text-orange-400",
+    PAID: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+    PARTIALLY_PAID:
+      "border-amber-500/20 bg-amber-500/10 text-amber-400",
+    OVERDUE: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+    REJECTED: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+    CANCELLED: "border-slate-500/20 bg-slate-500/10 text-slate-400",
+    EXPIRED: "border-orange-500/20 bg-orange-500/10 text-orange-400",
   };
 
   return (
@@ -115,42 +173,117 @@ function statusStyle(status: string) {
   );
 }
 
-function ActionIcon({ name }: { name: "edit" | "update" | "delete" }) {
-  const common = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
+function documentTypeStyle(type: DocumentType) {
+  const styles: Record<DocumentType, string> = {
+    ITINERARY:
+      "border-purple-500/20 bg-purple-500/10 text-purple-300",
+    QUOTATION:
+      "border-blue-500/20 bg-blue-500/10 text-blue-300",
+    INVOICE:
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
   };
 
-  if (name === "edit") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" {...common}>
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-      </svg>
-    );
+  return styles[type];
+}
+
+function DocumentTypeIcon({ type }: { type: DocumentType }) {
+  const className = "h-4 w-4";
+
+  if (type === "ITINERARY") {
+    return <MapPin className={className} />;
   }
 
-  if (name === "update") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" {...common}>
-        <path d="M20 7v5h-5" />
-        <path d="M4 17v-5h5" />
-        <path d="M5.6 9A7 7 0 0 1 18 6l2 6" />
-        <path d="M18.4 15A7 7 0 0 1 6 18l-2-6" />
-      </svg>
-    );
+  if (type === "QUOTATION") {
+    return <FileText className={className} />;
   }
+
+  return <Wallet className={className} />;
+}
+
+function ActionIcon({
+  name,
+}: {
+  name: "edit" | "update" | "delete";
+}) {
+  if (name === "edit") return <Pencil className="h-4 w-4" />;
+
+  if (name === "update") return <RefreshCw className="h-4 w-4" />;
+
+  return <Trash2 className="h-4 w-4" />;
+}
+
+function DocumentTypeBadge({ type }: { type: DocumentType }) {
+  const labels: Record<DocumentType, string> = {
+    ITINERARY: "Itinerary",
+    QUOTATION: "Quotation",
+    INVOICE: "Invoice",
+  };
 
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" {...common}>
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="m19 6-1 14H6L5 6" />
-      <path d="M10 11v5M14 11v5" />
-    </svg>
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-[10px] font-semibold ${documentTypeStyle(type)}`}
+    >
+      <DocumentTypeIcon type={type} />
+      {labels[type]}
+    </span>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusStyle(status)}`}
+    >
+      {status === "PAID" || status === "CONFIRMED" ? (
+        <CheckCircle2 className="h-3 w-3" />
+      ) : status === "CANCELLED" || status === "REJECTED" ? (
+        <XCircle className="h-3 w-3" />
+      ) : status === "OVERDUE" ? (
+        <Clock3 className="h-3 w-3" />
+      ) : (
+        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      )}
+
+      {formatStatus(status)}
+    </span>
+  );
+}
+
+function ActionButton({
+  children,
+  label,
+  onClick,
+  disabled = false,
+  variant = "default",
+}: {
+  children: React.ReactNode;
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  variant?: "default" | "blue" | "red" | "green";
+}) {
+  const variants = {
+    default:
+      "border-[#263449] bg-[#0B1220] text-slate-300 hover:border-[#40516B] hover:bg-[#172235]",
+    blue:
+      "border-blue-500/25 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20",
+    red:
+      "border-rose-500/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
+    green:
+      "border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20",
+  };
+
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-30 ${variants[variant]}`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -164,6 +297,7 @@ export default function DocumentsManagementTable() {
     useState<DocumentsResponse["summary"]>({
       itineraries: 0,
       quotations: 0,
+      invoices: 0,
       total: 0,
     });
 
@@ -179,19 +313,16 @@ export default function DocumentsManagementTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [actionLoading, setActionLoading] = useState<string | null>(
-    null
-  );
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   const [itineraryStatusDrafts, setItineraryStatusDrafts] =
     useState<Record<string, string>>({});
+
   const [quotationStatusDrafts, setQuotationStatusDrafts] =
     useState<Record<string, string>>({});
 
   const [shareDocument, setShareDocument] =
     useState<DashboardDocument | null>(null);
-
-  const pageSize = 10;
 
   const loadDocuments = useCallback(async () => {
     setLoading(true);
@@ -204,7 +335,7 @@ export default function DocumentsManagementTable() {
         status,
         sort,
         page: String(page),
-        pageSize: String(pageSize),
+        pageSize: String(PAGE_SIZE),
       });
 
       const response = await fetch(
@@ -218,9 +349,7 @@ export default function DocumentsManagementTable() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to load documents."
-        );
+        throw new Error(data.error || "Unable to load documents.");
       }
 
       const result = data as DocumentsResponse;
@@ -254,15 +383,24 @@ export default function DocumentsManagementTable() {
   }
 
   function documentLink(document: DashboardDocument) {
-    return document.type === "ITINERARY"
-      ? `/dashboard/itineraries/${document.id}`
-      : `/dashboard/quotations/${document.id}`;
+    switch (document.type) {
+      case "ITINERARY":
+        return `/dashboard/itineraries/${document.id}`;
+
+      case "QUOTATION":
+        return `/dashboard/quotations/${document.id}`;
+
+      case "INVOICE":
+        return `/dashboard/invoices/${document.id}`;
+    }
   }
 
   function editLink(document: DashboardDocument) {
-    return document.type === "ITINERARY"
-      ? `/dashboard/itineraries/${document.id}/edit`
-      : `/dashboard/quotations/${document.id}`;
+    if (document.type === "ITINERARY") {
+      return `/dashboard/itineraries/${document.id}/edit`;
+    }
+
+    return `/dashboard/quotations/${document.id}`;
   }
 
   function canEditDocument(document: DashboardDocument) {
@@ -274,11 +412,17 @@ export default function DocumentsManagementTable() {
       return document.status === "DRAFT";
     }
 
-    return document.status !== "CANCELLED";
+    if (document.type === "INVOICE") {
+      return false;
+    }
+
+    return true;
   }
 
   function canCancelDocument(document: DashboardDocument) {
     if (!canManage || document.linkedInvoice) return false;
+
+    if (document.type === "INVOICE") return false;
 
     if (
       document.status === "CANCELLED" ||
@@ -295,7 +439,7 @@ export default function DocumentsManagementTable() {
     if (!canCancelDocument(document)) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete ${document.reference}?\n\nThis will cancel the document. It will not permanently erase its history.`
+      `Are you sure you want to cancel ${document.reference}?\n\nThis will preserve the document history. It will not permanently erase the document.`
     );
 
     if (!confirmed) return;
@@ -327,9 +471,7 @@ export default function DocumentsManagementTable() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to delete document."
-        );
+        throw new Error(data.error || "Unable to cancel document.");
       }
 
       await loadDocuments();
@@ -337,7 +479,7 @@ export default function DocumentsManagementTable() {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to delete document."
+          : "Unable to cancel document."
       );
     } finally {
       setActionLoading(null);
@@ -353,7 +495,7 @@ export default function DocumentsManagementTable() {
     if (!ITINERARY_STATUS_OPTIONS.includes(nextStatus)) return;
 
     const confirmed = window.confirm(
-      `Change itinerary ${document.reference} status to ${nextStatus}?`
+      `Change itinerary ${document.reference} status to ${formatStatus(nextStatus)}?`
     );
 
     if (!confirmed) return;
@@ -408,6 +550,8 @@ export default function DocumentsManagementTable() {
   ) {
     if (!canManage || document.type !== "QUOTATION") return;
 
+    if (!QUOTATION_STATUS_OPTIONS.includes(nextStatus)) return;
+
     let reason: string | undefined;
 
     if (nextStatus === "REJECTED") {
@@ -420,7 +564,7 @@ export default function DocumentsManagementTable() {
     }
 
     const confirmed = window.confirm(
-      `Change quotation ${document.reference} status to ${nextStatus}?`
+      `Change quotation ${document.reference} status to ${formatStatus(nextStatus)}?`
     );
 
     if (!confirmed) return;
@@ -457,12 +601,13 @@ export default function DocumentsManagementTable() {
         delete updated[document.id];
         return updated;
       });
+
       await loadDocuments();
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to update status."
+          : "Unable to update quotation status."
       );
     } finally {
       setActionLoading(null);
@@ -473,7 +618,7 @@ export default function DocumentsManagementTable() {
     if (!document.customer.email) return;
 
     const subject = encodeURIComponent(
-      `${document.type === "ITINERARY" ? "Travel Itinerary" : "Quotation"} - ${document.reference}`
+      `${document.type === "ITINERARY" ? "Travel Itinerary" : document.type === "INVOICE" ? "Invoice" : "Quotation"} - ${document.reference}`
     );
 
     const body = encodeURIComponent(
@@ -509,451 +654,586 @@ export default function DocumentsManagementTable() {
     setShareDocument(null);
   }
 
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    type !== "ALL" ||
+    Boolean(status) ||
+    sort !== "NEWEST";
+
   return (
     <>
-      <section className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#050914]">
-        {/* Header */}
-        <div className="flex flex-col gap-4 border-b border-[#1E293B] p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[#F8FAFC]">
-              Itineraries & Quotations
-            </h2>
+      <section className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#050914] shadow-xl shadow-black/10">
 
-            <p className="mt-1 text-xs text-[#64748B]">
-              Manage all your travel documents in one place.
-            </p>
+        {/* Header */}
+        <div className="flex flex-col justify-between gap-4 border-b border-[#1E293B] p-5 xl:flex-row xl:items-center">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
+                <FileText className="h-4 w-4" />
+              </div>
+
+              <div>
+                <h2 className="text-base font-semibold text-[#F8FAFC]">
+                  Travel Documents
+                </h2>
+
+                <p className="mt-0.5 text-xs text-[#64748B]">
+                  Manage itineraries, quotations and invoices in one place
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="rounded-lg border border-[#1E293B] bg-[#0B1220] px-3 py-2 text-slate-300">
-              Itineraries:{" "}
-              <span className="font-semibold text-white">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-xl border border-[#1E293B] bg-[#080F1D] px-3 py-2.5">
+              <p className="text-[10px] text-slate-500">Itineraries</p>
+              <p className="mt-1 text-lg font-semibold text-purple-300">
                 {summary.itineraries}
-              </span>
-            </span>
+              </p>
+            </div>
 
-            <span className="rounded-lg border border-[#1E293B] bg-[#0B1220] px-3 py-2 text-slate-300">
-              Quotations:{" "}
-              <span className="font-semibold text-white">
+            <div className="rounded-xl border border-[#1E293B] bg-[#080F1D] px-3 py-2.5">
+              <p className="text-[10px] text-slate-500">Quotations</p>
+              <p className="mt-1 text-lg font-semibold text-blue-300">
                 {summary.quotations}
-              </span>
-            </span>
+              </p>
+            </div>
 
-            <span className="rounded-lg border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-blue-300">
-              Total:{" "}
-              <span className="font-semibold">{summary.total}</span>
-            </span>
+            <div className="rounded-xl border border-[#1E293B] bg-[#080F1D] px-3 py-2.5">
+              <p className="text-[10px] text-slate-500">Invoices</p>
+              <p className="mt-1 text-lg font-semibold text-emerald-300">
+                {summary.invoices}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
+              <p className="text-[10px] text-blue-300/70">Total documents</p>
+              <p className="mt-1 text-lg font-semibold text-blue-300">
+                {summary.total}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Compact filters */}
-        <div className="grid grid-cols-1 gap-3 border-b border-[#1E293B] p-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-2">
-            <label className="mb-1.5 block text-[11px] font-medium text-slate-400">
-              Search
-            </label>
+        {/* Filters */}
+        <div className="space-y-4 border-b border-[#1E293B] p-5">
 
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Reference or customer..."
-              className="h-10 w-full rounded-lg border border-[#263449] bg-[#080F1D] px-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-blue-500"
-            />
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            <Filter className="h-3.5 w-3.5 text-blue-400" />
+            Find and filter documents
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-slate-400">
-              Document type
-            </label>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
 
-            <select
-              value={type}
-              onChange={(event) => {
-                setType(event.target.value);
-                setPage(1);
-              }}
-              className="h-10 w-full rounded-lg border border-[#263449] bg-[#080F1D] px-3 text-sm text-white outline-none focus:border-blue-500"
-            >
-              <option value="ALL">All documents</option>
-              <option value="ITINERARY">Itineraries</option>
-              <option value="QUOTATION">Quotations</option>
-            </select>
+            <div className="lg:col-span-4">
+              <label
+                htmlFor="documents-search"
+                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+              >
+                Search documents
+              </label>
+
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+
+                <input
+                  id="documents-search"
+                  type="search"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Reference, customer or email..."
+                  className="h-10 w-full rounded-lg border border-[#263449] bg-[#080F1D] pl-9 pr-3 text-xs text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-3">
+              <label
+                htmlFor="documents-type"
+                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+              >
+                Document type
+              </label>
+
+              <div className="relative">
+                <select
+                  id="documents-type"
+                  value={type}
+                  onChange={(event) => {
+                    setType(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 w-full appearance-none rounded-lg border border-[#263449] bg-[#080F1D] px-3 pr-9 text-xs text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                >
+                  <option value="ALL">All documents</option>
+                  <option value="ITINERARY">Itineraries</option>
+                  <option value="QUOTATION">Quotations</option>
+                  <option value="INVOICE">Invoices</option>
+                </select>
+
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              </div>
+            </div>
+
+            <div className="lg:col-span-2">
+              <label
+                htmlFor="documents-status"
+                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+              >
+                Status
+              </label>
+
+              <div className="relative">
+                <select
+                  id="documents-status"
+                  value={status}
+                  onChange={(event) => {
+                    setStatus(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 w-full appearance-none rounded-lg border border-[#263449] bg-[#080F1D] px-3 pr-9 text-xs text-white outline-none transition focus:border-blue-500"
+                >
+                  <option value="">All statuses</option>
+
+                  {STATUS_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {formatStatus(option)}
+                    </option>
+                  ))}
+                </select>
+
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              </div>
+            </div>
+
+            <div className="lg:col-span-2">
+              <label
+                htmlFor="documents-sort"
+                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+              >
+                Sort by
+              </label>
+
+              <div className="relative">
+                <select
+                  id="documents-sort"
+                  value={sort}
+                  onChange={(event) => {
+                    setSort(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 w-full appearance-none rounded-lg border border-[#263449] bg-[#080F1D] px-3 pr-9 text-xs text-white outline-none transition focus:border-blue-500"
+                >
+                  <option value="NEWEST">Newest first</option>
+                  <option value="OLDEST">Oldest first</option>
+                </select>
+
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              </div>
+            </div>
+
+            <div className="flex items-end lg:col-span-1">
+              <button
+                type="button"
+                onClick={resetFilters}
+                disabled={!hasActiveFilters}
+                title="Reset filters"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#334155] bg-[#0B1220] px-3 text-xs font-medium text-slate-300 transition hover:border-blue-500/30 hover:bg-blue-500/5 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span className="lg:hidden">Reset filters</span>
+              </button>
+            </div>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-slate-400">
-              Status
-            </label>
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] text-slate-500">
+                Active filters:
+              </span>
 
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
-                setPage(1);
-              }}
-              className="h-10 w-full rounded-lg border border-[#263449] bg-[#080F1D] px-3 text-sm text-white outline-none focus:border-blue-500"
-            >
-              <option value="">All statuses</option>
+              {type !== "ALL" && (
+                <span className="rounded-md border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-[10px] text-blue-300">
+                  {type}
+                </span>
+              )}
 
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
-          </div>
+              {status && (
+                <span className="rounded-md border border-[#334155] bg-[#0B1220] px-2 py-1 text-[10px] text-slate-300">
+                  {formatStatus(status)}
+                </span>
+              )}
 
-          <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-slate-400">
-              Sort by
-            </label>
+              {search.trim() && (
+                <span className="max-w-[200px] truncate rounded-md border border-[#334155] bg-[#0B1220] px-2 py-1 text-[10px] text-slate-300">
+                  Search: {search}
+                </span>
+              )}
 
-            <select
-              value={sort}
-              onChange={(event) => {
-                setSort(event.target.value);
-                setPage(1);
-              }}
-              className="h-10 w-full rounded-lg border border-[#263449] bg-[#080F1D] px-3 text-sm text-white outline-none focus:border-blue-500"
-            >
-              <option value="NEWEST">Newest first</option>
-              <option value="OLDEST">Oldest first</option>
-            </select>
-          </div>
-
-          <div className="flex items-end sm:col-span-2 lg:col-span-5 lg:justify-end">
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="h-10 w-full rounded-lg border border-[#334155] px-4 text-xs font-semibold text-slate-300 transition hover:bg-[#10192D] hover:text-white lg:w-auto"
-            >
-              Reset filters
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-[10px] font-medium text-blue-400 hover:text-blue-300"
+              >
+                Clear all
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mx-5 mt-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <div
+            role="alert"
+            className="mx-5 mt-4 flex items-start gap-2 rounded-lg border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-xs text-rose-300"
+          >
+            <XCircle className="h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
 
         {/* Table */}
-        <div className="overflow-x-auto p-5">
-          <table className="w-full min-w-[1400px] border-collapse text-left">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1120px] border-collapse text-left">
+
             <thead>
-              <tr className="border-b border-[#1E293B] text-[10px] uppercase tracking-wider text-slate-500">
-                <th className="px-3 py-3 font-semibold">Reference</th>
-                <th className="px-3 py-3 font-semibold">Type</th>
-                <th className="px-3 py-3 font-semibold">Customer</th>
-                <th className="px-3 py-3 font-semibold">Date</th>
-                <th className="px-3 py-3 font-semibold">Amount</th>
-                <th className="px-3 py-3 font-semibold">Status</th>
-                <th className="sticky right-0 z-30 min-w-[360px] bg-[#050914] px-3 py-3 text-right font-semibold shadow-[-12px_0_18px_-14px_rgba(0,0,0,0.9)]">
+              <tr className="border-b border-[#1E293B] bg-[#080F1D]/80 text-[10px] uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-4 font-semibold">Reference</th>
+                <th className="px-4 py-4 font-semibold">Type</th>
+                <th className="px-4 py-4 font-semibold">Customer</th>
+                <th className="px-4 py-4 font-semibold">Date</th>
+                <th className="px-4 py-4 font-semibold">Amount</th>
+                <th className="px-4 py-4 font-semibold">Status</th>
+                <th className="sticky right-0 z-20 min-w-[220px] bg-[#080F1D] px-5 py-4 text-right font-semibold shadow-[-12px_0_18px_-14px_rgba(0,0,0,0.9)]">
                   Actions
                 </th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-[#172235]">
+
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-12 text-center text-sm text-slate-500"
-                  >
-                    Loading documents...
-                  </td>
-                </tr>
+                Array.from({ length: 4 }).map((_, index) => (
+                  <tr key={index}>
+                    {Array.from({ length: 7 }).map((__, cell) => (
+                      <td key={cell} className="px-4 py-5">
+                        <div className="h-3 animate-pulse rounded bg-[#172235]" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
               ) : documents.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center">
-                    <p className="text-sm font-medium text-slate-300">
+                  <td colSpan={7} className="px-5 py-16 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#263449] bg-[#0B1220] text-slate-500">
+                      <FileText className="h-5 w-5" />
+                    </div>
+
+                    <p className="mt-4 text-sm font-semibold text-slate-300">
                       No documents found
                     </p>
 
                     <p className="mt-1 text-xs text-slate-500">
                       Try changing your search or filters.
                     </p>
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="mt-4 text-xs font-medium text-blue-400 hover:text-blue-300"
+                      >
+                        Clear filters
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
-                documents.map((document) => (
-                  <tr
-                    key={`${document.type}-${document.id}`}
-                    className="group transition hover:bg-[#0B1424]"
-                  >
-                    <td className="px-3 py-4">
-                      <Link
-                        href={documentLink(document)}
-                        className="text-xs font-semibold text-blue-400 hover:text-blue-300"
-                      >
-                        {document.reference}
-                      </Link>
+                documents.map((document) => {
+                  const isInvoice = document.type === "INVOICE";
+                  const isBusy = actionLoading === document.id;
 
-                      <p className="mt-1 max-w-[180px] truncate text-[10px] text-slate-500">
-                        {document.title}
-                      </p>
-                    </td>
+                  const draftStatus =
+                    document.type === "ITINERARY"
+                      ? itineraryStatusDrafts[document.id] ??
+                        document.status
+                      : quotationStatusDrafts[document.id] ??
+                        document.status;
 
-                    <td className="px-3 py-4">
-                      <span
-                        className={`inline-flex rounded-md border px-2 py-1 text-[10px] font-medium ${
-                          document.type === "ITINERARY"
-                            ? "border-purple-500/20 bg-purple-500/10 text-purple-300"
-                            : "border-blue-500/20 bg-blue-500/10 text-blue-300"
-                        }`}
-                      >
-                        {document.type === "ITINERARY"
-                          ? "Itinerary"
-                          : "Quotation"}
-                      </span>
-                    </td>
+                  const canUpdateStatus =
+                    canManage &&
+                    !isInvoice &&
+                    !document.linkedInvoice &&
+                    !["CANCELLED", "REJECTED", "EXPIRED"].includes(
+                      document.status
+                    );
 
-                    <td className="px-3 py-4">
-                      <p className="text-xs font-medium text-slate-200">
-                        {document.customer.name || "Unknown customer"}
-                      </p>
+                  return (
+                    <tr
+                      key={`${document.type}-${document.id}`}
+                      className="group transition-colors hover:bg-[#0B1424]/80"
+                    >
 
-                      <p className="mt-1 text-[10px] text-slate-500">
-                        {document.customer.email || "No email"}
-                      </p>
-                    </td>
-
-                    <td className="px-3 py-4 text-xs text-slate-400">
-                      {formatDate(document.documentDate)}
-                    </td>
-
-                    <td className="px-3 py-4">
-                      {document.amounts.length > 0 ? (
-                        <div className="space-y-1">
-                          {document.amounts.map((amount) => (
-                            <p
-                              key={amount.currencyCode}
-                              className="whitespace-nowrap text-xs font-medium text-slate-200"
-                            >
-                              {formatMoney(
-                                amount.amount,
-                                amount.currencyCode
-                              )}
-                            </p>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-500">
-                          Not set
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="px-3 py-4">
-                      <span
-                        className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusStyle(document.status)}`}
-                      >
-                        {document.status.replaceAll("_", " ")}
-                      </span>
-
-                      {document.linkedInvoice && (
-                        <p className="mt-1 text-[10px] text-emerald-400">
-                          Invoice: {document.linkedInvoice.invoiceNumber}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="sticky right-0 z-20 min-w-[360px] bg-[#050914] px-3 py-4 text-right shadow-[-12px_0_18px_-14px_rgba(0,0,0,0.9)] group-hover:bg-[#0B1424]">
-                      <div className="flex min-w-[330px] flex-nowrap items-center justify-end gap-1.5">
-                        {/* View */}
+                      {/* Reference */}
+                      <td className="px-5 py-4">
                         <Link
                           href={documentLink(document)}
-                          className="rounded-md border border-[#334155] px-2.5 py-1.5 text-[10px] font-medium text-slate-300 transition hover:bg-[#172235] hover:text-white"
+                          className="text-xs font-semibold text-blue-400 transition hover:text-blue-300"
                         >
-                          View
+                          {document.reference}
                         </Link>
 
-                        {/* Edit - always visible; disabled when editing is not permitted */}
-                        {canEditDocument(document) ? (
-                          <Link
-                            href={editLink(document)}
-                            aria-label={`Edit ${document.reference}`}
-                            title="Edit document"
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-blue-500/30 bg-blue-500/10 text-blue-300 transition hover:bg-blue-500/20"
-                          >
-                            <ActionIcon name="edit" />
-                          </Link>
+                        <p className="mt-1 max-w-[180px] truncate text-[10px] text-slate-500">
+                          {document.title}
+                        </p>
+                      </td>
+
+                      {/* Document Type */}
+                      <td className="px-4 py-4">
+                        <DocumentTypeBadge type={document.type} />
+                      </td>
+
+                      {/* Customer */}
+                      <td className="px-4 py-4">
+                        <p className="text-xs font-medium text-slate-200">
+                          {document.customer.name || "Unknown customer"}
+                        </p>
+
+                        <p className="mt-1 max-w-[170px] truncate text-[10px] text-slate-500">
+                          {document.customer.email || "No email"}
+                        </p>
+                      </td>
+
+                      {/* Date */}
+                      <td className="px-4 py-4">
+                        <p className="whitespace-nowrap text-xs text-slate-300">
+                          {formatDate(document.documentDate)}
+                        </p>
+
+                        {document.endDate && document.type === "ITINERARY" && (
+                          <p className="mt-1 whitespace-nowrap text-[10px] text-slate-500">
+                            to {formatDate(document.endDate)}
+                          </p>
+                        )}
+                      </td>
+
+                      {/* Amount */}
+                      <td className="px-4 py-4">
+                        {document.amounts.length > 0 ? (
+                          <div className="space-y-1">
+                            {document.amounts.map((amount) => (
+                              <p
+                                key={amount.currencyCode}
+                                className="whitespace-nowrap text-xs font-semibold text-slate-200"
+                              >
+                                {formatMoney(
+                                  amount.amount,
+                                  amount.currencyCode
+                                )}
+                              </p>
+                            ))}
+                          </div>
                         ) : (
-                          <button
-                            type="button"
-                            aria-label={`Editing unavailable for ${document.reference}`}
-                            title={
-                              document.linkedInvoice
-                                ? "Editing unavailable because an invoice is linked"
-                                : document.type === "QUOTATION" &&
-                                    document.status !== "DRAFT"
-                                  ? "Only draft quotations can be edited"
-                                  : "You do not have permission to edit this document"
-                            }
-                            disabled
-                            className="inline-flex h-9 w-9 shrink-0 cursor-not-allowed items-center justify-center rounded-md border border-[#334155] bg-[#111827] text-slate-600 opacity-70"
-                          >
-                            <ActionIcon name="edit" />
-                          </button>
+                          <span className="text-xs text-slate-500">
+                            Not set
+                          </span>
                         )}
 
-                        {/* Status selector and Update icon - always visible */}
-                        <div className="flex shrink-0 items-center gap-1">
-                          <select
-                            aria-label={`Select status for ${document.reference}`}
-                            value={
-                              document.type === "ITINERARY"
-                                ? itineraryStatusDrafts[document.id] ??
-                                  document.status
-                                : quotationStatusDrafts[document.id] ??
-                                  document.status
-                            }
-                            disabled={
-                              actionLoading === document.id ||
-                              !canManage ||
-                              (document.type === "ITINERARY"
-                                ? document.status === "CANCELLED"
-                                : Boolean(document.linkedInvoice) ||
-                                  ["CANCELLED", "REJECTED", "EXPIRED"].includes(
-                                    document.status
-                                  ))
-                            }
-                            onChange={(event) => {
-                              const nextStatus = event.target.value;
-                              if (document.type === "ITINERARY") {
-                                setItineraryStatusDrafts((current) => ({
-                                  ...current,
-                                  [document.id]: nextStatus,
-                                }));
-                              } else {
-                                setQuotationStatusDrafts((current) => ({
-                                  ...current,
-                                  [document.id]: nextStatus,
-                                }));
-                              }
-                            }}
-                            className="h-9 max-w-[112px] shrink-0 rounded-md border border-[#334155] bg-[#080F1D] px-2 text-[10px] text-slate-300 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {(document.type === "ITINERARY"
-                              ? ITINERARY_STATUS_OPTIONS
-                              : STATUS_OPTIONS.filter(
-                                  (option) => option !== "READY"
-                                )
-                            ).map((option) => (
-                              <option key={option} value={option}>
-                                {option.replaceAll("_", " ")}
-                              </option>
-                            ))}
-                          </select>
+                        {isInvoice && (
+                          <div className="mt-1.5 space-y-0.5">
+                            <p className="whitespace-nowrap text-[10px] text-emerald-400">
+                              Paid: {formatMoney(
+                                document.amountPaid ?? 0,
+                                document.amounts[0]?.currencyCode ?? "LKR"
+                              )}
+                            </p>
 
-                          <button
-                            type="button"
-                            aria-label={`Update status for ${document.reference}`}
-                            title="Update status"
-                            disabled={
-                              actionLoading === document.id ||
-                              !canManage ||
-                              (document.type === "ITINERARY"
-                                ? document.status === "CANCELLED" ||
-                                  (itineraryStatusDrafts[document.id] ??
-                                    document.status) === document.status
-                                : Boolean(document.linkedInvoice) ||
-                                  ["CANCELLED", "REJECTED", "EXPIRED"].includes(
-                                    document.status
-                                  ) ||
-                                  (quotationStatusDrafts[document.id] ??
-                                    document.status) === document.status)
-                            }
-                            onClick={() => {
-                              if (document.type === "ITINERARY") {
-                                void updateItineraryStatus(
-                                  document,
-                                  itineraryStatusDrafts[document.id] ??
-                                    document.status
-                                );
-                              } else {
-                                void updateQuotationStatus(
-                                  document,
-                                  quotationStatusDrafts[document.id] ??
-                                    document.status
-                                );
-                              }
-                            }}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-blue-500/30 bg-blue-500/10 text-blue-300 transition hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:border-[#334155] disabled:bg-[#111827] disabled:text-slate-600 disabled:opacity-70"
-                          >
-                            {actionLoading === document.id ? (
-                              <span className="text-[10px]">...</span>
-                            ) : (
-                              <ActionIcon name="update" />
-                            )}
-                          </button>
-                        </div>
+                            <p className="whitespace-nowrap text-[10px] text-slate-500">
+                              Balance: {formatMoney(
+                                document.balanceDue ?? 0,
+                                document.amounts[0]?.currencyCode ?? "LKR"
+                              )}
+                            </p>
+                          </div>
+                        )}
+                      </td>
 
-                        {/* Delete / soft cancellation - always visible */}
-                        <button
-                          type="button"
-                          aria-label={`Delete ${document.reference}`}
-                          title={
-                            canCancelDocument(document)
-                              ? "Delete (soft cancel)"
-                              : "This document cannot be cancelled by your account"
-                          }
-                          disabled={
-                            actionLoading === document.id ||
-                            !canCancelDocument(document)
-                          }
-                          onClick={() => void cancelDocument(document)}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-red-500/30 bg-red-500/10 text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:border-[#334155] disabled:bg-[#111827] disabled:text-slate-600 disabled:opacity-70"
-                        >
-                          {actionLoading === document.id ? (
-                            <span className="text-[10px]">...</span>
+                      {/* Status */}
+                      <td className="px-4 py-4">
+                        <StatusBadge status={document.status} />
+
+                        {document.linkedInvoice && (
+                          <Link
+                            href={`/dashboard/invoices/${document.linkedInvoice.id}`}
+                            className="mt-1.5 block text-[10px] text-emerald-400 hover:text-emerald-300"
+                          >
+                            Invoice: {document.linkedInvoice.invoiceNumber}
+                          </Link>
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="sticky right-0 z-10 bg-[#050914] px-4 py-4 text-right shadow-[-12px_0_18px_-14px_rgba(0,0,0,0.9)] transition-colors group-hover:bg-[#0B1424]">
+                        <div className="flex items-center justify-end gap-1.5">
+
+                          <Link
+                            href={documentLink(document)}
+                            title="View document"
+                            aria-label={`View ${document.reference}`}
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#263449] bg-[#0B1220] text-slate-300 transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Link>
+
+                          {isInvoice ? (
+                            <ActionButton
+                              label="Invoice details and payment management"
+                              variant="blue"
+                              onClick={() => {
+                                window.location.href = documentLink(document);
+                              }}
+                            >
+                              <Wallet className="h-4 w-4" />
+                            </ActionButton>
                           ) : (
-                            <ActionIcon name="delete" />
-                          )}
-                        </button>
+                            <>
+                              <Link
+                                href={editLink(document)}
+                                aria-label={`Edit ${document.reference}`}
+                                title="Edit document"
+                                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition ${
+                                  canEditDocument(document)
+                                    ? "border-blue-500/25 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20"
+                                    : "cursor-not-allowed border-[#263449] bg-[#0B1220] text-slate-600 opacity-40 pointer-events-none"
+                                }`}
+                                aria-disabled={!canEditDocument(document)}
+                                tabIndex={
+                                  canEditDocument(document) ? 0 : -1
+                                }
+                              >
+                                <ActionIcon name="edit" />
+                              </Link>
 
-                        {/* One Share button */}
-                        <button
-                          type="button"
-                          onClick={() => setShareDocument(document)}
-                          className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-300 transition hover:bg-emerald-500/20"
-                        >
-                          Share
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                              <div className="hidden items-center gap-1.5 xl:flex">
+                                <select
+                                  aria-label={`Select status for ${document.reference}`}
+                                  value={draftStatus}
+                                  disabled={!canUpdateStatus || isBusy}
+                                  onChange={(event) => {
+                                    const nextStatus = event.target.value;
+
+                                    if (document.type === "ITINERARY") {
+                                      setItineraryStatusDrafts((current) => ({
+                                        ...current,
+                                        [document.id]: nextStatus,
+                                      }));
+                                    } else {
+                                      setQuotationStatusDrafts((current) => ({
+                                        ...current,
+                                        [document.id]: nextStatus,
+                                      }));
+                                    }
+                                  }}
+                                  className="h-9 max-w-[105px] rounded-lg border border-[#263449] bg-[#080F1D] px-2 text-[10px] text-slate-300 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  {(document.type === "ITINERARY"
+                                    ? ITINERARY_STATUS_OPTIONS
+                                    : QUOTATION_STATUS_OPTIONS
+                                  ).map((option) => (
+                                    <option key={option} value={option}>
+                                      {formatStatus(option)}
+                                    </option>
+                                  ))}
+                                </select>
+
+                                <ActionButton
+                                  label="Save status change"
+                                  variant="blue"
+                                  disabled={
+                                    !canUpdateStatus ||
+                                    isBusy ||
+                                    draftStatus === document.status
+                                  }
+                                  onClick={() => {
+                                    if (document.type === "ITINERARY") {
+                                      void updateItineraryStatus(
+                                        document,
+                                        draftStatus
+                                      );
+                                    } else {
+                                      void updateQuotationStatus(
+                                        document,
+                                        draftStatus
+                                      );
+                                    }
+                                  }}
+                                >
+                                  {isBusy ? (
+                                    <RefreshCw className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <ActionIcon name="update" />
+                                  )}
+                                </ActionButton>
+                              </div>
+
+                              <ActionButton
+                                label="Cancel document"
+                                variant="red"
+                                disabled={
+                                  !canCancelDocument(document) || isBusy
+                                }
+                                onClick={() => void cancelDocument(document)}
+                              >
+                                <ActionIcon name="delete" />
+                              </ActionButton>
+                            </>
+                          )}
+
+                          <ActionButton
+                            label="Share document"
+                            variant="green"
+                            onClick={() => setShareDocument(document)}
+                          >
+                            <Share2 className="h-4 w-4" />
+                          </ActionButton>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
 
+        {/* Mobile status actions */}
+        <div className="border-t border-[#1E293B] px-5 py-3 xl:hidden">
+          <p className="text-[10px] text-slate-500">
+            On smaller screens, use View to open a document and manage its details there.
+          </p>
+        </div>
+
         {/* Pagination */}
-        <div className="flex flex-col gap-3 border-t border-[#1E293B] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-[11px] text-slate-500">
+        <div className="flex flex-col gap-3 border-t border-[#1E293B] bg-[#080F1D]/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-slate-500">
             {pagination && pagination.total > 0 ? (
               <>
                 Showing{" "}
-                <span className="font-medium text-slate-300">
+                <span className="font-semibold text-slate-300">
                   {(pagination.page - 1) * pagination.pageSize + 1}
                 </span>
                 {" – "}
-                <span className="font-medium text-slate-300">
+                <span className="font-semibold text-slate-300">
                   {Math.min(
                     pagination.page * pagination.pageSize,
                     pagination.total
                   )}
                 </span>
                 {" of "}
-                <span className="font-medium text-slate-300">
+                <span className="font-semibold text-slate-300">
                   {pagination.total}
                 </span>
                 {" documents"}
@@ -961,21 +1241,20 @@ export default function DocumentsManagementTable() {
             ) : (
               "No documents to display"
             )}
-          </div>
+          </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
             <button
               type="button"
               disabled={!pagination?.hasPreviousPage || loading}
-              onClick={() =>
-                setPage((current) => Math.max(1, current - 1))
-              }
-              className="rounded-lg border border-[#334155] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-[#172235] disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#263449] bg-[#0B1220] px-3 text-xs font-medium text-slate-300 transition hover:bg-[#172235] disabled:cursor-not-allowed disabled:opacity-40"
             >
+              <ChevronLeft className="h-3.5 w-3.5" />
               Previous
             </button>
 
-            <span className="min-w-[80px] text-center text-xs text-slate-400">
+            <span className="min-w-[90px] text-center text-xs text-slate-400">
               Page {pagination?.page ?? 1} of{" "}
               {pagination?.totalPages ?? 0}
             </span>
@@ -984,9 +1263,10 @@ export default function DocumentsManagementTable() {
               type="button"
               disabled={!pagination?.hasNextPage || loading}
               onClick={() => setPage((current) => current + 1)}
-              className="rounded-lg border border-[#334155] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-[#172235] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#263449] bg-[#0B1220] px-3 text-xs font-medium text-slate-300 transition hover:bg-[#172235] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -1000,7 +1280,7 @@ export default function DocumentsManagementTable() {
         )}
       </section>
 
-      {/* Share popup */}
+      {/* Share dialog */}
       {shareDocument && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -1029,7 +1309,9 @@ export default function DocumentsManagementTable() {
                   {shareDocument.reference} ·{" "}
                   {shareDocument.type === "ITINERARY"
                     ? "Itinerary"
-                    : "Quotation"}
+                    : shareDocument.type === "INVOICE"
+                      ? "Invoice"
+                      : "Quotation"}
                 </p>
               </div>
 
@@ -1037,9 +1319,9 @@ export default function DocumentsManagementTable() {
                 type="button"
                 onClick={() => setShareDocument(null)}
                 aria-label="Close share dialog"
-                className="rounded-lg border border-[#263449] px-2.5 py-1.5 text-sm text-slate-400 hover:bg-[#172235] hover:text-white"
+                className="rounded-lg border border-[#263449] p-2 text-slate-400 transition hover:bg-[#172235] hover:text-white"
               >
-                ✕
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -1057,8 +1339,8 @@ export default function DocumentsManagementTable() {
                 onClick={() => shareByEmail(shareDocument)}
                 className="flex w-full items-center gap-3 rounded-xl border border-[#263449] bg-[#0B1424] p-4 text-left transition hover:border-blue-500/50 hover:bg-[#101D32] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-xl text-blue-400">
-                  ✉
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                  <Mail className="h-5 w-5" />
                 </span>
 
                 <span className="min-w-0 flex-1">
@@ -1072,7 +1354,7 @@ export default function DocumentsManagementTable() {
                   </span>
                 </span>
 
-                <span className="text-slate-500">→</span>
+                <Send className="h-4 w-4 text-slate-500" />
               </button>
 
               <button
@@ -1081,8 +1363,8 @@ export default function DocumentsManagementTable() {
                 onClick={() => shareByWhatsApp(shareDocument)}
                 className="flex w-full items-center gap-3 rounded-xl border border-[#263449] bg-[#0B1424] p-4 text-left transition hover:border-emerald-500/50 hover:bg-[#101D32] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-xl text-emerald-400">
-                  ☎
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                  <Share2 className="h-5 w-5" />
                 </span>
 
                 <span className="min-w-0 flex-1">
@@ -1096,14 +1378,18 @@ export default function DocumentsManagementTable() {
                   </span>
                 </span>
 
-                <span className="text-slate-500">→</span>
+                <Send className="h-4 w-4 text-slate-500" />
               </button>
             </div>
+
+            <p className="mt-4 text-[10px] leading-5 text-slate-500">
+              This opens your email or WhatsApp application with a prepared message. It does not attach a PDF or record successful delivery.
+            </p>
 
             <button
               type="button"
               onClick={() => setShareDocument(null)}
-              className="mt-5 w-full rounded-lg border border-[#334155] px-4 py-2.5 text-xs font-medium text-slate-300 transition hover:bg-[#172235]"
+              className="mt-4 w-full rounded-lg border border-[#334155] px-4 py-2.5 text-xs font-medium text-slate-300 transition hover:bg-[#172235]"
             >
               Close
             </button>
