@@ -31,7 +31,7 @@ interface BasicInformation {
   adults: number;
   children: number;
   infants: number;
-  referenceCode: string;
+ 
 }
 
 interface BasicInformationSectionProps {
@@ -290,21 +290,7 @@ export default function BasicInformationSection({
           />
         </div>
 
-        {/* Reference Code */}
-        <div>
-          <label className={labelClass}>Reference Code</label>
-
-          <input
-            type="text"
-            value={values.referenceCode}
-            onChange={(event) =>
-              onChange("referenceCode", event.target.value)
-            }
-            placeholder="e.g. MT-2026-001"
-            className={inputClass}
-            maxLength={50}
-          />
-        </div>
+        
 
         {/* Destination */}
         <div className="md:col-span-2">

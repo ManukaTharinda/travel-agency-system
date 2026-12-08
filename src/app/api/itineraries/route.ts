@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getAgencyAccess } from "@/lib/agency-access";
 
@@ -24,6 +25,18 @@ function parseDate(value: unknown): Date | null {
 function optionalString(value: unknown): string | null {
   if (typeof value !== "string") return null;
   return value.trim() || null;
+}
+
+// Generate a unique itinerary reference code.
+function generateReferenceCode(): string {
+  const year = new Date().getFullYear();
+
+  const uniquePart = randomUUID()
+    .replace(/-/g, "")
+    .slice(0, 12)
+    .toUpperCase();
+
+  return `IT-${year}-${uniquePart}`;
 }
 
 // GET: List itineraries belonging to the selected agency.
@@ -217,7 +230,6 @@ export async function POST(request: NextRequest) {
 
     const {
       customerId,
-      referenceCode,
       title,
       destination,
       startDate,
@@ -386,13 +398,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Generate the reference code on the server.
+    // The client cannot choose or override this value.
+    const referenceCode = generateReferenceCode();
+
     // Create the itinerary and all its days and activities together.
     const itinerary = await prisma.itinerary.create({
       data: {
         agencyId: membership.agencyId,
         customerId: customer.id,
 
-        referenceCode: optionalString(referenceCode),
+        referenceCode,
         title: title.trim(),
         destination: optionalString(destination),
 
