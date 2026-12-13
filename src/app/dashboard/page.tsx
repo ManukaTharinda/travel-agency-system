@@ -1,6 +1,7 @@
 
 import { Suspense } from "react";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -8,6 +9,8 @@ import { prisma } from "@/lib/prisma";
 import { getAgencyAccess } from "@/lib/agency-access";
 import LogoutButton from "@/components/logout-button";
 import DocumentsManagementTable from "./components/documents-management-table";
+
+export const instant = false;
 
 function formatMoney(amount: number, currency: string) {
   try {
@@ -47,6 +50,9 @@ function statusStyle(status: string) {
 }
 
 async function DashboardContent() {
+  // Ensure this authenticated dashboard renders at request time.
+  await connection();
+
   const agencyAccess = await getAgencyAccess({
     headers: await headers(),
   });

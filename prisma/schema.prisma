@@ -683,6 +683,7 @@ model Verification {
 // AGENCY DOCUMENT SETTINGS
 // ==========================================
 
+
 model AgencyDocumentSettings {
   id       String @id @default(cuid())
   agencyId String @unique
@@ -697,6 +698,9 @@ model AgencyDocumentSettings {
   logoUrl        String?
   headerImageUrl String?
   footerImageUrl String?
+
+  // Complete uploaded A4 letterhead
+  letterheadUrl String?
 
   // Itinerary settings
   itineraryTemplateId String?

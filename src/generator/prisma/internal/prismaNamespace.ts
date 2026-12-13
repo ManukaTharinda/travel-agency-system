@@ -2255,6 +2255,7 @@ export const AgencyDocumentSettingsScalarFieldEnum = {
   logoUrl: 'logoUrl',
   headerImageUrl: 'headerImageUrl',
   footerImageUrl: 'footerImageUrl',
+  letterheadUrl: 'letterheadUrl',
   itineraryTemplateId: 'itineraryTemplateId',
   itineraryShowLogo: 'itineraryShowLogo',
   itineraryShowFooter: 'itineraryShowFooter',

@@ -9,6 +9,9 @@ import { prisma } from "@/lib/prisma";
 import DashboardNavigation from "./components/dashboard-navigation";
 import LogoutButton from "@/components/logout-button";
 
+export const instant = false;
+
+
 interface DashboardLayoutProps {
   children: ReactNode;
 }

@@ -1,8 +1,11 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { getAgencyAccess } from "@/lib/agency-access";
+
+export const instant = false;
+
 
 const ITINERARY_STATUSES = [
   "DRAFT",
@@ -75,8 +78,11 @@ function isValidStatus(value: string): boolean {
 function isManager(role: string): boolean {
   return role === "OWNER" || role === "ADMIN";
 }
-
 export async function GET(request: NextRequest) {
+  // This endpoint depends on request-specific authentication and query data.
+  // Prevent Next.js from attempting to prerender it as a static route.
+  await connection();
+
   try {
     // 1. Authenticate user and verify active agency membership.
     const access = await getAgencyAccess({

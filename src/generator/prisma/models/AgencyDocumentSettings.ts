@@ -54,6 +54,7 @@ export type AgencyDocumentSettingsMinAggregateOutputType = {
   logoUrl: string | null
   headerImageUrl: string | null
   footerImageUrl: string | null
+  letterheadUrl: string | null
   itineraryTemplateId: string | null
   itineraryShowLogo: boolean | null
   itineraryShowFooter: boolean | null
@@ -87,6 +88,7 @@ export type AgencyDocumentSettingsMaxAggregateOutputType = {
   logoUrl: string | null
   headerImageUrl: string | null
   footerImageUrl: string | null
+  letterheadUrl: string | null
   itineraryTemplateId: string | null
   itineraryShowLogo: boolean | null
   itineraryShowFooter: boolean | null
@@ -120,6 +122,7 @@ export type AgencyDocumentSettingsCountAggregateOutputType = {
   logoUrl: number
   headerImageUrl: number
   footerImageUrl: number
+  letterheadUrl: number
   itineraryTemplateId: number
   itineraryShowLogo: number
   itineraryShowFooter: number
@@ -173,6 +176,7 @@ export type AgencyDocumentSettingsMinAggregateInputType = {
   logoUrl?: true
   headerImageUrl?: true
   footerImageUrl?: true
+  letterheadUrl?: true
   itineraryTemplateId?: true
   itineraryShowLogo?: true
   itineraryShowFooter?: true
@@ -206,6 +210,7 @@ export type AgencyDocumentSettingsMaxAggregateInputType = {
   logoUrl?: true
   headerImageUrl?: true
   footerImageUrl?: true
+  letterheadUrl?: true
   itineraryTemplateId?: true
   itineraryShowLogo?: true
   itineraryShowFooter?: true
@@ -239,6 +244,7 @@ export type AgencyDocumentSettingsCountAggregateInputType = {
   logoUrl?: true
   headerImageUrl?: true
   footerImageUrl?: true
+  letterheadUrl?: true
   itineraryTemplateId?: true
   itineraryShowLogo?: true
   itineraryShowFooter?: true
@@ -359,6 +365,7 @@ export type AgencyDocumentSettingsGroupByOutputType = {
   logoUrl: string | null
   headerImageUrl: string | null
   footerImageUrl: string | null
+  letterheadUrl: string | null
   itineraryTemplateId: string | null
   itineraryShowLogo: boolean
   itineraryShowFooter: boolean
@@ -415,6 +422,7 @@ export type AgencyDocumentSettingsWhereInput = {
   logoUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   headerImageUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   footerImageUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
+  letterheadUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   itineraryTemplateId?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   itineraryShowLogo?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   itineraryShowFooter?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
@@ -449,6 +457,7 @@ export type AgencyDocumentSettingsOrderByWithRelationInput = {
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   headerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   footerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  letterheadUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   itineraryTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
   itineraryShowLogo?: Prisma.SortOrder
   itineraryShowFooter?: Prisma.SortOrder
@@ -486,6 +495,7 @@ export type AgencyDocumentSettingsWhereUniqueInput = Prisma.AtLeast<{
   logoUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   headerImageUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   footerImageUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
+  letterheadUrl?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   itineraryTemplateId?: Prisma.StringNullableFilter<"AgencyDocumentSettings"> | string | null
   itineraryShowLogo?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
   itineraryShowFooter?: Prisma.BoolFilter<"AgencyDocumentSettings"> | boolean
@@ -520,6 +530,7 @@ export type AgencyDocumentSettingsOrderByWithAggregationInput = {
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   headerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   footerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  letterheadUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   itineraryTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
   itineraryShowLogo?: Prisma.SortOrder
   itineraryShowFooter?: Prisma.SortOrder
@@ -561,6 +572,7 @@ export type AgencyDocumentSettingsScalarWhereWithAggregatesInput = {
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
   headerImageUrl?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
   footerImageUrl?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
+  letterheadUrl?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
   itineraryTemplateId?: Prisma.StringNullableWithAggregatesFilter<"AgencyDocumentSettings"> | string | null
   itineraryShowLogo?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
   itineraryShowFooter?: Prisma.BoolWithAggregatesFilter<"AgencyDocumentSettings"> | boolean
@@ -593,6 +605,7 @@ export type AgencyDocumentSettingsCreateInput = {
   logoUrl?: string | null
   headerImageUrl?: string | null
   footerImageUrl?: string | null
+  letterheadUrl?: string | null
   itineraryTemplateId?: string | null
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -627,6 +640,7 @@ export type AgencyDocumentSettingsUncheckedCreateInput = {
   logoUrl?: string | null
   headerImageUrl?: string | null
   footerImageUrl?: string | null
+  letterheadUrl?: string | null
   itineraryTemplateId?: string | null
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -659,6 +673,7 @@ export type AgencyDocumentSettingsUpdateInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   footerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   itineraryShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -693,6 +708,7 @@ export type AgencyDocumentSettingsUncheckedUpdateInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   footerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   itineraryShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -726,6 +742,7 @@ export type AgencyDocumentSettingsCreateManyInput = {
   logoUrl?: string | null
   headerImageUrl?: string | null
   footerImageUrl?: string | null
+  letterheadUrl?: string | null
   itineraryTemplateId?: string | null
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -758,6 +775,7 @@ export type AgencyDocumentSettingsUpdateManyMutationInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   footerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   itineraryShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -791,6 +809,7 @@ export type AgencyDocumentSettingsUncheckedUpdateManyInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   footerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   itineraryShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -829,6 +848,7 @@ export type AgencyDocumentSettingsCountOrderByAggregateInput = {
   logoUrl?: Prisma.SortOrder
   headerImageUrl?: Prisma.SortOrder
   footerImageUrl?: Prisma.SortOrder
+  letterheadUrl?: Prisma.SortOrder
   itineraryTemplateId?: Prisma.SortOrder
   itineraryShowLogo?: Prisma.SortOrder
   itineraryShowFooter?: Prisma.SortOrder
@@ -871,6 +891,7 @@ export type AgencyDocumentSettingsMaxOrderByAggregateInput = {
   logoUrl?: Prisma.SortOrder
   headerImageUrl?: Prisma.SortOrder
   footerImageUrl?: Prisma.SortOrder
+  letterheadUrl?: Prisma.SortOrder
   itineraryTemplateId?: Prisma.SortOrder
   itineraryShowLogo?: Prisma.SortOrder
   itineraryShowFooter?: Prisma.SortOrder
@@ -904,6 +925,7 @@ export type AgencyDocumentSettingsMinOrderByAggregateInput = {
   logoUrl?: Prisma.SortOrder
   headerImageUrl?: Prisma.SortOrder
   footerImageUrl?: Prisma.SortOrder
+  letterheadUrl?: Prisma.SortOrder
   itineraryTemplateId?: Prisma.SortOrder
   itineraryShowLogo?: Prisma.SortOrder
   itineraryShowFooter?: Prisma.SortOrder
@@ -977,6 +999,7 @@ export type AgencyDocumentSettingsCreateWithoutAgencyInput = {
   logoUrl?: string | null
   headerImageUrl?: string | null
   footerImageUrl?: string | null
+  letterheadUrl?: string | null
   itineraryTemplateId?: string | null
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -1009,6 +1032,7 @@ export type AgencyDocumentSettingsUncheckedCreateWithoutAgencyInput = {
   logoUrl?: string | null
   headerImageUrl?: string | null
   footerImageUrl?: string | null
+  letterheadUrl?: string | null
   itineraryTemplateId?: string | null
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -1057,6 +1081,7 @@ export type AgencyDocumentSettingsUpdateWithoutAgencyInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   footerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   itineraryShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1089,6 +1114,7 @@ export type AgencyDocumentSettingsUncheckedUpdateWithoutAgencyInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   footerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  letterheadUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itineraryShowLogo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   itineraryShowFooter?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1124,6 +1150,7 @@ export type AgencyDocumentSettingsSelect<ExtArgs extends runtime.Types.Extension
   logoUrl?: boolean
   headerImageUrl?: boolean
   footerImageUrl?: boolean
+  letterheadUrl?: boolean
   itineraryTemplateId?: boolean
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -1158,6 +1185,7 @@ export type AgencyDocumentSettingsSelectCreateManyAndReturn<ExtArgs extends runt
   logoUrl?: boolean
   headerImageUrl?: boolean
   footerImageUrl?: boolean
+  letterheadUrl?: boolean
   itineraryTemplateId?: boolean
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -1192,6 +1220,7 @@ export type AgencyDocumentSettingsSelectUpdateManyAndReturn<ExtArgs extends runt
   logoUrl?: boolean
   headerImageUrl?: boolean
   footerImageUrl?: boolean
+  letterheadUrl?: boolean
   itineraryTemplateId?: boolean
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -1226,6 +1255,7 @@ export type AgencyDocumentSettingsSelectScalar = {
   logoUrl?: boolean
   headerImageUrl?: boolean
   footerImageUrl?: boolean
+  letterheadUrl?: boolean
   itineraryTemplateId?: boolean
   itineraryShowLogo?: boolean
   itineraryShowFooter?: boolean
@@ -1249,7 +1279,7 @@ export type AgencyDocumentSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AgencyDocumentSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "primaryColor" | "secondaryColor" | "accentColor" | "fontFamily" | "logoUrl" | "headerImageUrl" | "footerImageUrl" | "itineraryTemplateId" | "itineraryShowLogo" | "itineraryShowFooter" | "invoiceTemplateId" | "invoiceShowLogo" | "invoiceShowFooter" | "quotationTemplateId" | "quotationShowLogo" | "quotationShowFooter" | "footerText" | "letterheadLogoPosition" | "letterheadLogoSize" | "letterheadHeaderHeight" | "letterheadFooterHeight" | "letterheadMarginTop" | "letterheadMarginRight" | "letterheadMarginBottom" | "letterheadMarginLeft" | "letterheadShowAgencyDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["agencyDocumentSettings"]>
+export type AgencyDocumentSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "primaryColor" | "secondaryColor" | "accentColor" | "fontFamily" | "logoUrl" | "headerImageUrl" | "footerImageUrl" | "letterheadUrl" | "itineraryTemplateId" | "itineraryShowLogo" | "itineraryShowFooter" | "invoiceTemplateId" | "invoiceShowLogo" | "invoiceShowFooter" | "quotationTemplateId" | "quotationShowLogo" | "quotationShowFooter" | "footerText" | "letterheadLogoPosition" | "letterheadLogoSize" | "letterheadHeaderHeight" | "letterheadFooterHeight" | "letterheadMarginTop" | "letterheadMarginRight" | "letterheadMarginBottom" | "letterheadMarginLeft" | "letterheadShowAgencyDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["agencyDocumentSettings"]>
 export type AgencyDocumentSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
 }
@@ -1275,6 +1305,7 @@ export type $AgencyDocumentSettingsPayload<ExtArgs extends runtime.Types.Extensi
     logoUrl: string | null
     headerImageUrl: string | null
     footerImageUrl: string | null
+    letterheadUrl: string | null
     itineraryTemplateId: string | null
     itineraryShowLogo: boolean
     itineraryShowFooter: boolean
@@ -1729,6 +1760,7 @@ export interface AgencyDocumentSettingsFieldRefs {
   readonly logoUrl: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
   readonly headerImageUrl: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
   readonly footerImageUrl: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
+  readonly letterheadUrl: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
   readonly itineraryTemplateId: Prisma.FieldRef<"AgencyDocumentSettings", 'String'>
   readonly itineraryShowLogo: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>
   readonly itineraryShowFooter: Prisma.FieldRef<"AgencyDocumentSettings", 'Boolean'>

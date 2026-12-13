@@ -4,20 +4,23 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import cloudinary from "@/lib/cloudinary";
 
-
-
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const allowedMimeTypes = [
+const allowedImageMimeTypes = [
   "image/png",
   "image/jpeg",
   "image/webp",
 ] as const;
 
-type AssetType = "logo" | "header" | "footer";
+const allowedLetterheadMimeTypes = [
+  ...allowedImageMimeTypes,
+  "application/pdf",
+] as const;
 
-// Detect the actual image format using its file signature.
-function detectImageMimeType(buffer: Buffer): string | null {
+type AssetType = "logo" | "header" | "footer" | "letterhead";
+
+// Detect the actual file format using its file signature.
+function detectFileMimeType(buffer: Buffer): string | null {
   // PNG signature
   if (
     buffer.length >= 8 &&
@@ -48,6 +51,14 @@ function detectImageMimeType(buffer: Buffer): string | null {
     buffer.toString("ascii", 8, 12) === "WEBP"
   ) {
     return "image/webp";
+  }
+
+  // PDF signature
+  if (
+    buffer.length >= 5 &&
+    buffer.subarray(0, 5).toString("ascii") === "%PDF-"
+  ) {
+    return "application/pdf";
   }
 
   return null;
@@ -95,7 +106,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Only agency owners and administrators can upload document images.",
+            "Only agency owners and administrators can upload document assets.",
         },
         { status: 403 }
       );
@@ -109,7 +120,7 @@ export async function POST(request: Request) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "Please select an image to upload." },
+        { error: "Please select a file to upload." },
         { status: 400 }
       );
     }
@@ -118,23 +129,30 @@ export async function POST(request: Request) {
     if (
       assetType !== "logo" &&
       assetType !== "header" &&
-      assetType !== "footer"
+      assetType !== "footer" &&
+      assetType !== "letterhead"
     ) {
       return NextResponse.json(
-        { error: "Invalid document image type." },
+        { error: "Invalid document asset type." },
         { status: 400 }
       );
     }
 
+    const validatedAssetType = assetType as AssetType;
+
     // 6. Validate declared MIME type
-    if (
-      !allowedMimeTypes.includes(
-        file.type as (typeof allowedMimeTypes)[number]
-      )
-    ) {
+   const allowedMimeTypes: readonly string[] =
+  validatedAssetType === "letterhead"
+    ? allowedLetterheadMimeTypes
+    : allowedImageMimeTypes;
+
+if (!allowedMimeTypes.includes(file.type)) {
       return NextResponse.json(
         {
-          error: "Only PNG, JPG and WebP images are supported.",
+          error:
+            validatedAssetType === "letterhead"
+              ? "Letterhead must be a PDF, PNG, JPG or WebP file."
+              : "Only PNG, JPG and WebP images are supported.",
         },
         { status: 400 }
       );
@@ -145,7 +163,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Image must be greater than 0 bytes and no larger than 5 MB.",
+            "File must be greater than 0 bytes and no larger than 5 MB.",
         },
         { status: 400 }
       );
@@ -154,31 +172,35 @@ export async function POST(request: Request) {
     // 8. Convert uploaded file into a buffer
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // 9. Verify actual image format against declared MIME type
-    const detectedMimeType = detectImageMimeType(buffer);
+    // 9. Verify actual file format against declared MIME type
+    const detectedMimeType = detectFileMimeType(buffer);
 
     if (!detectedMimeType || detectedMimeType !== file.type) {
       return NextResponse.json(
         {
           error:
-            "The uploaded file format is invalid or does not match its declared image type.",
+            "The uploaded file format is invalid or does not match its declared file type.",
         },
         { status: 400 }
       );
     }
 
-    // 10. Convert image into a Base64 data URI
+    // 10. Convert file into a Base64 data URI
     const base64 = buffer.toString("base64");
-
     const dataUri = `data:${detectedMimeType};base64,${base64}`;
 
-    // 11. Upload image to agency-specific Cloudinary folder
+    const isPdf = detectedMimeType === "application/pdf";
+
+    // 11. Upload to the agency-specific Cloudinary folder
     const uploadResult = await cloudinary.uploader.upload(
       dataUri,
       {
         folder: `agency-document-assets/${membership.agencyId}`,
-        public_id: `document-${assetType}`,
-        resource_type: "image",
+        public_id:
+          validatedAssetType === "letterhead" && isPdf
+            ? "document-letterhead.pdf"
+            : `document-${validatedAssetType}`,
+        resource_type: isPdf ? "raw" : "image",
         overwrite: true,
         invalidate: true,
       }
@@ -186,13 +208,15 @@ export async function POST(request: Request) {
 
     // 12. Determine the corresponding database field
     const settingField =
-      assetType === "logo"
+      validatedAssetType === "logo"
         ? "logoUrl"
-        : assetType === "header"
+        : validatedAssetType === "header"
           ? "headerImageUrl"
-          : "footerImageUrl";
+          : validatedAssetType === "footer"
+            ? "footerImageUrl"
+            : "letterheadUrl";
 
-    // 13. Save uploaded image URL in agency document settings
+    // 13. Save uploaded asset URL in agency document settings
     await prisma.agencyDocumentSettings.upsert({
       where: {
         agencyId: membership.agencyId,
@@ -208,9 +232,14 @@ export async function POST(request: Request) {
 
     // 14. Return successful response
     return NextResponse.json({
-      message: "Document image uploaded successfully.",
+      message:
+        validatedAssetType === "letterhead"
+          ? "A4 letterhead uploaded successfully."
+          : "Document image uploaded successfully.",
       imageUrl: uploadResult.secure_url,
-      assetType,
+      assetUrl: uploadResult.secure_url,
+      assetType: validatedAssetType,
+      fileType: detectedMimeType,
     });
   } catch (error) {
     console.error("Document asset upload error:", error);
@@ -218,7 +247,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Failed to upload document image. Please try again.",
+          "Failed to upload document asset. Please try again.",
       },
       { status: 500 }
     );

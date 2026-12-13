@@ -30,6 +30,7 @@ type BrandingSettings = {
   logoUrl: string;
   headerImageUrl: string;
   footerImageUrl: string;
+  letterheadUrl: string;
   itineraryTemplateId: string;
   itineraryShowLogo: boolean;
   itineraryShowFooter: boolean;
@@ -59,6 +60,7 @@ const defaultSettings: BrandingSettings = {
   logoUrl: "",
   headerImageUrl: "",
   footerImageUrl: "",
+  letterheadUrl: "",
   itineraryTemplateId: "classic",
   itineraryShowLogo: true,
   itineraryShowFooter: true,
@@ -225,7 +227,7 @@ export default function DocumentSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [uploadingAsset, setUploadingAsset] = useState<"logo" | "header" | "footer" | null>(null);
+  const [uploadingAsset, setUploadingAsset] = useState<"logo" | "header" | "footer" | "letterhead" | null>(null);
 
   // Load agency settings
   useEffect(() => {
@@ -246,6 +248,7 @@ export default function DocumentSettingsPage() {
           logoUrl: data.settings.logoUrl ?? "",
           headerImageUrl: data.settings.headerImageUrl ?? "",
           footerImageUrl: data.settings.footerImageUrl ?? "",
+          letterheadUrl: data.settings.letterheadUrl ?? "",
           itineraryTemplateId: data.settings.itineraryTemplateId ?? "classic",
           itineraryShowLogo: data.settings.itineraryShowLogo ?? true,
           itineraryShowFooter: data.settings.itineraryShowFooter ?? true,
@@ -360,22 +363,29 @@ export default function DocumentSettingsPage() {
     setError("");
   }
 
-  // Upload a document branding image to the agency's document asset storage.
+  // Upload an agency document asset, including the shared A4 letterhead.
   async function uploadDocumentAsset(
-    assetType: "logo" | "header" | "footer",
+    assetType: "logo" | "header" | "footer" | "letterhead",
     file: File
   ) {
-    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+    const allowedTypes: readonly string[] =
+      assetType === "letterhead"
+        ? ["application/pdf", "image/png", "image/jpeg", "image/webp"]
+        : ["image/png", "image/jpeg", "image/webp"];
     const maxSize = 5 * 1024 * 1024;
 
     if (!allowedTypes.includes(file.type)) {
-      setError("Please upload a PNG, JPG or WebP image.");
+      setError(
+        assetType === "letterhead"
+          ? "Please upload a PDF, PNG, JPG or WebP letterhead."
+          : "Please upload a PNG, JPG or WebP image."
+      );
       setMessage("");
       return;
     }
 
-    if (file.size > maxSize) {
-      setError("Image size must be 5 MB or less.");
+    if (file.size === 0 || file.size > maxSize) {
+      setError("File size must be greater than 0 and no more than 5 MB.");
       setMessage("");
       return;
     }
@@ -397,7 +407,7 @@ export default function DocumentSettingsPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to upload image.");
+        throw new Error(data.error || "Unable to upload document asset.");
       }
 
       const settingKey =
@@ -405,22 +415,31 @@ export default function DocumentSettingsPage() {
           ? "logoUrl"
           : assetType === "header"
             ? "headerImageUrl"
-            : "footerImageUrl";
+            : assetType === "footer"
+              ? "footerImageUrl"
+              : "letterheadUrl";
 
       setSettings((previous) => ({
         ...previous,
-        [settingKey]: data.imageUrl,
+        [settingKey]: data.assetUrl ?? data.imageUrl,
       }));
-      setMessage("Image uploaded. Remember to save your document branding settings.");
+
+      setMessage(
+        assetType === "letterhead"
+          ? "A4 letterhead uploaded. Click Save Changes to save your settings."
+          : "Image uploaded. Remember to save your document branding settings."
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to upload image.");
+      setError(
+        err instanceof Error ? err.message : "Unable to upload document asset."
+      );
     } finally {
       setUploadingAsset(null);
     }
   }
 
   function removeDocumentAsset(
-    settingKey: "logoUrl" | "headerImageUrl" | "footerImageUrl"
+    settingKey: "logoUrl" | "headerImageUrl" | "footerImageUrl" | "letterheadUrl"
   ) {
     setSettings((previous) => ({ ...previous, [settingKey]: "" }));
     setMessage("");
@@ -698,115 +717,111 @@ export default function DocumentSettingsPage() {
               <SectionHeader
                 icon={FileText}
                 title="Document Layout & Assets"
-                description="Upload your agency logo, letterhead header and footer artwork."
+                description="Upload one complete A4 letterhead shared by itineraries, quotations and invoices."
               />
 
               <div className="space-y-6 p-5 sm:p-6">
-                {([
-                  {
-                    key: "logo" as const,
-                    settingKey: "logoUrl" as const,
-                    label: "Agency Logo",
-                    description: "Best for a transparent PNG or a high-quality WebP logo.",
-                    previewClass: "max-h-24 max-w-52",
-                  },
-                  {
-                    key: "header" as const,
-                    settingKey: "headerImageUrl" as const,
-                    label: "Letterhead Header",
-                    description: "Upload a wide image for the top of your itinerary, invoice or quotation.",
-                    previewClass: "max-h-28 w-full object-contain",
-                  },
-                  {
-                    key: "footer" as const,
-                    settingKey: "footerImageUrl" as const,
-                    label: "Letterhead Footer",
-                    description: "Upload a wide footer strip with contact details or brand artwork.",
-                    previewClass: "max-h-28 w-full object-contain",
-                  },
-                ]).map((asset) => {
-                  const imageUrl = settings[asset.settingKey];
-                  const isUploading = uploadingAsset === asset.key;
-
-                  return (
-                    <div
-                      key={asset.key}
-                      className="rounded-2xl border border-slate-200 p-4 dark:border-white/10"
-                    >
-                      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                        <div>
-                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                            {asset.label}
-                          </p>
-                          <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                            {asset.description}
-                          </p>
-                        </div>
-
-                        <label className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20 ${isUploading ? "pointer-events-none opacity-60" : ""}`}>
-                          {isUploading ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Upload className="h-4 w-4" />
-                          )}
-                          {isUploading ? "Uploading..." : imageUrl ? "Replace Image" : "Upload Image"}
-                          <input
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            className="sr-only"
-                            disabled={uploadingAsset !== null}
-                            onChange={(event) => {
-                              const file = event.target.files?.[0];
-                              if (file) {
-                                void uploadDocumentAsset(asset.key, file);
-                              }
-                              event.currentTarget.value = "";
-                            }}
-                          />
-                        </label>
-                      </div>
-
-                      {imageUrl ? (
-                        <div className="mt-4">
-                          <div className="flex min-h-24 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/60">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={imageUrl}
-                              alt={`${asset.label} preview`}
-                              className={asset.previewClass}
-                            />
-                          </div>
-                          <div className="mt-3 flex items-center justify-between gap-3">
-                            <span className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400">
-                              Image uploaded
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => removeDocumentAsset(asset.settingKey)}
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="mt-4 flex min-h-24 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center dark:border-white/10 dark:bg-slate-950/40">
-                          <Upload className="h-5 w-5 text-slate-400" />
-                          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                            No image uploaded yet
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-slate-950/40">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    One shared agency letterhead
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    Upload one complete A4 design below. Separate logo, header and footer uploads are not used.
+                  </p>
+                </div>
 
                 <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  Supported formats: PNG, JPG and WebP. Maximum file size: 5 MB per image.
-                  Uploaded images are stored for this agency. Click Save Changes after uploading.
+                  Supported letterhead formats: PDF, PNG, JPG and WebP. Maximum file size: 5 MB.
+                  The uploaded letterhead is shared by itineraries, quotations and invoices.
                 </p>
 
+
+                {/* Complete A4 Letterhead Upload */}
+                <div className="space-y-5 rounded-2xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-400/20 dark:bg-blue-500/[0.04] sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        Complete A4 Letterhead
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                        Upload one complete A4 letterhead designed by your agency. The same artwork will be used for itineraries, quotations and invoices.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-dashed border-blue-300 bg-white/70 p-5 dark:border-blue-400/30 dark:bg-slate-950/40">
+                    <div className="flex flex-col items-center text-center">
+                      <Upload className="h-8 w-8 text-blue-500" />
+                      <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        {settings.letterheadUrl ? "Replace your A4 letterhead" : "Upload your A4 letterhead"}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        PDF, PNG, JPG or WebP · Maximum 5 MB
+                      </p>
+                      <label className={`mt-4 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-xs font-semibold text-white transition hover:bg-blue-700 ${uploadingAsset === "letterhead" ? "pointer-events-none opacity-60" : ""}`}>
+                        {uploadingAsset === "letterhead" ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Upload className="h-4 w-4" />
+                        )}
+                        {uploadingAsset === "letterhead" ? "Uploading..." : settings.letterheadUrl ? "Replace Letterhead" : "Choose Letterhead"}
+                        <input
+                          type="file"
+                          accept=".pdf,image/png,image/jpeg,image/webp"
+                          className="sr-only"
+                          disabled={uploadingAsset !== null}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) void uploadDocumentAsset("letterhead", file);
+                            event.currentTarget.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {settings.letterheadUrl && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Uploaded Letterhead Preview</p>
+                        <button
+                          type="button"
+                          onClick={() => removeDocumentAsset("letterheadUrl")}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      </div>
+                      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-white/10 dark:bg-slate-950">
+                        {settings.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
+                          <iframe
+                            src={settings.letterheadUrl}
+                            title="A4 Letterhead Preview"
+                            className="h-[600px] w-full rounded-lg"
+                          />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={settings.letterheadUrl}
+                            alt="Uploaded A4 letterhead"
+                            className="mx-auto max-h-[700px] w-full object-contain"
+                          />
+                        )}
+                      </div>
+                      <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                        Letterhead uploaded. Click Save Changes to save your settings.
+                      </p>
+                    </div>
+                  )}
+
+                  <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    Recommended: A4 portrait (210 × 297 mm). Leave the central content area clear for document information.
+                  </p>
+                </div>
 
                 {/* Shared Letterhead Customizer */}
                 <div className="space-y-5 rounded-2xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-400/20 dark:bg-blue-500/[0.04] sm:p-5">
@@ -1264,119 +1279,34 @@ export default function DocumentSettingsPage() {
               </div>
 
               <div className="overflow-x-auto bg-slate-100/70 p-3 dark:bg-slate-950/50 sm:p-5">
-                <div
-                  className="mx-auto flex min-h-[680px] w-full max-w-[520px] flex-col overflow-hidden bg-white shadow-md"
-                  style={{
-                    fontFamily: `"${settings.fontFamily}", sans-serif`,
-                    paddingTop: `${Math.min(settings.letterheadMarginTop, 100) * 0.55}px`,
-                    paddingRight: `${Math.min(settings.letterheadMarginRight, 100) * 0.55}px`,
-                    paddingBottom: `${Math.min(settings.letterheadMarginBottom, 100) * 0.55}px`,
-                    paddingLeft: `${Math.min(settings.letterheadMarginLeft, 100) * 0.55}px`,
-                  }}
-                >
-                  <div
-                    className="relative flex shrink-0 items-center justify-center overflow-hidden"
-                    style={{
-                      height: `${Math.min(settings.letterheadHeaderHeight, 220)}px`,
-                      backgroundColor: settings.secondaryColor,
-                    }}
-                  >
-                    {settings.headerImageUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={settings.headerImageUrl}
-                        alt="Letterhead header"
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    )}
-                    <div
-                      className="relative z-10 flex w-full items-center px-4"
-                      style={{
-                        justifyContent:
-                          settings.letterheadLogoPosition === "left"
-                            ? "flex-start"
-                            : settings.letterheadLogoPosition === "right"
-                              ? "flex-end"
-                              : "center",
-                      }}
-                    >
-                      {settings.logoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={settings.logoUrl}
-                          alt="Agency logo"
-                          style={{
-                            width:
-                              settings.letterheadLogoSize === "small"
-                                ? "72px"
-                                : settings.letterheadLogoSize === "large"
-                                  ? "150px"
-                                  : "110px",
-                            maxHeight: `${Math.max(40, Math.min(settings.letterheadHeaderHeight, 180) - 16)}px`,
-                            objectFit: "contain",
-                          }}
-                        />
-                      ) : (
-                        <span className="text-sm font-bold tracking-wide text-white">
-                          YOUR AGENCY LOGO
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {settings.letterheadShowAgencyDetails && (
-                    <div className="border-b border-slate-200 px-4 py-3 text-center">
-                      <p className="text-xs font-bold" style={{ color: settings.primaryColor }}>
-                        YOUR AGENCY NAME
-                      </p>
-                      <p className="mt-1 text-[9px] text-slate-500">
-                        Address · Phone · Email · Website
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex-1 px-4 py-5">
-                    <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: settings.accentColor }}>
-                      <span className="text-[10px] font-semibold tracking-widest text-slate-500">
-                        TRAVEL DOCUMENT
-                      </span>
-                      <span className="text-[10px] text-slate-400">
-                        DATE: 23 NOV 2026
-                      </span>
-                    </div>
-                    <div className="mt-5 space-y-3">
-                      <div className="h-3 w-2/5 rounded bg-slate-200" />
-                      <div className="h-2 w-full rounded bg-slate-100" />
-                      <div className="h-2 w-11/12 rounded bg-slate-100" />
-                      <div className="mt-6 rounded-lg p-4" style={{ backgroundColor: `${settings.primaryColor}12` }}>
-                        <div className="h-2 w-1/3 rounded" style={{ backgroundColor: settings.primaryColor }} />
-                        <div className="mt-3 h-2 w-full rounded bg-slate-200" />
-                        <div className="mt-2 h-2 w-4/5 rounded bg-slate-200" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    className="flex shrink-0 items-center justify-center overflow-hidden"
-                    style={{
-                      height: `${Math.min(settings.letterheadFooterHeight, 160)}px`,
-                      backgroundColor: settings.secondaryColor,
-                    }}
-                  >
-                    {settings.footerImageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={settings.footerImageUrl}
-                        alt="Letterhead footer"
-                        className="h-full w-full object-cover"
+                {settings.letterheadUrl ? (
+                  <div className="mx-auto w-full max-w-[520px] overflow-hidden bg-white shadow-md">
+                    {settings.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
+                      <iframe
+                        src={settings.letterheadUrl}
+                        title="Shared A4 Letterhead Preview"
+                        className="h-[720px] w-full"
                       />
                     ) : (
-                      <p className="px-3 text-center text-[9px] text-white/80">
-                        {settings.footerText || "Thank you for choosing our travel agency!"}
-                      </p>
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={settings.letterheadUrl}
+                        alt="Shared A4 letterhead preview"
+                        className="block h-auto w-full object-contain"
+                      />
                     )}
                   </div>
-                </div>
+                ) : (
+                  <div className="mx-auto flex min-h-[420px] w-full max-w-[520px] flex-col items-center justify-center border border-dashed border-slate-300 bg-white px-6 text-center dark:border-white/20 dark:bg-slate-900">
+                    <FileText className="h-10 w-10 text-slate-400" />
+                    <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      No A4 letterhead uploaded
+                    </p>
+                    <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500 dark:text-slate-400">
+                      Upload your complete agency letterhead to preview the shared design for all three document types.
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="border-t border-slate-100 px-5 py-3 dark:border-white/[0.07]">
                 <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
