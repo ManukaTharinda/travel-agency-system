@@ -480,6 +480,7 @@ function EditQuotationContent() {
               <QuotationItemsSection
                 items={items}
                 currencyCode={currencyCode}
+                onCurrencyChange={setCurrencyCode}
                 onChange={setItems}
               />
 
@@ -490,7 +491,6 @@ function EditQuotationContent() {
                 notes={notes}
                 terms={terms}
                 subtotal={subtotal}
-                onCurrencyChange={setCurrencyCode}
                 onDiscountChange={setDiscount}
                 onTaxRateChange={setTaxRate}
                 onNotesChange={setNotes}

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Calculator, FileText, Percent, Coins } from "lucide-react";
+import { Calculator, FileText, Percent } from "lucide-react";
 
 interface QuotationFinancialSectionProps {
   currencyCode: string;
@@ -10,23 +10,11 @@ interface QuotationFinancialSectionProps {
   notes: string;
   terms: string;
   subtotal: number;
-  onCurrencyChange: (value: string) => void;
   onDiscountChange: (value: number) => void;
   onTaxRateChange: (value: number) => void;
   onNotesChange: (value: string) => void;
   onTermsChange: (value: string) => void;
 }
-
-const currencies = [
-  { value: "LKR", label: "Sri Lankan Rupee (LKR)" },
-  { value: "USD", label: "US Dollar (USD)" },
-  { value: "EUR", label: "Euro (EUR)" },
-  { value: "GBP", label: "British Pound (GBP)" },
-  { value: "AUD", label: "Australian Dollar (AUD)" },
-  { value: "CAD", label: "Canadian Dollar (CAD)" },
-  { value: "INR", label: "Indian Rupee (INR)" },
-  { value: "AED", label: "UAE Dirham (AED)" },
-];
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
@@ -53,7 +41,6 @@ export default function QuotationFinancialSection({
   notes,
   terms,
   subtotal,
-  onCurrencyChange,
   onDiscountChange,
   onTaxRateChange,
   onNotesChange,
@@ -72,9 +59,11 @@ export default function QuotationFinancialSection({
     : 0;
 
   const taxableAmount = Math.max(0, safeSubtotal - safeDiscount);
+
   const taxAmount = Number(
     ((taxableAmount * safeTaxRate) / 100).toFixed(2)
   );
+
   const totalAmount = Number(
     (taxableAmount + taxAmount).toFixed(2)
   );
@@ -91,33 +80,12 @@ export default function QuotationFinancialSection({
             Financial Details
           </h2>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Configure currency, discounts, taxes and quotation terms.
+            Configure discounts, taxes and quotation terms.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div>
-          <label className={labelClass}>
-            <span className="inline-flex items-center gap-2">
-              <Coins size={15} />
-              Currency
-            </span>
-          </label>
-
-          <select
-            value={currencyCode}
-            onChange={(event) => onCurrencyChange(event.target.value)}
-            className={inputClass}
-          >
-            {currencies.map((currency) => (
-              <option key={currency.value} value={currency.value}>
-                {currency.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div>
           <label className={labelClass}>Discount Amount</label>
 

@@ -1,42 +1,65 @@
 
 "use client";
 
-import { Plus, Trash2, Package, Calculator, ChevronDown } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Package,
+  Calculator,
+  ChevronDown,
+  Coins,
+} from "lucide-react";
+
 import type { DocumentLineItem } from "./document-types";
 
 interface QuotationItemsSectionProps {
   items: DocumentLineItem[];
   currencyCode: string;
+  onCurrencyChange: (value: string) => void;
   onChange: (items: DocumentLineItem[]) => void;
 }
 
-const services = [
-  "Tour Package",
-  "Accommodation",
-  "Transportation",
-  "Airport Transfer",
-  "Tour Guide",
-  "Safari",
-  "Sightseeing & Excursions",
-  "Meals",
-  "Entrance Tickets",
-  "Other Services",
+const currencies = [
+  { value: "LKR", label: "LKR - Sri Lankan Rupee" },
+  { value: "USD", label: "USD - US Dollar" },
+  { value: "EUR", label: "EUR - Euro" },
+  { value: "GBP", label: "GBP - British Pound" },
+  { value: "AUD", label: "AUD - Australian Dollar" },
+  { value: "CAD", label: "CAD - Canadian Dollar" },
+  { value: "NZD", label: "NZD - New Zealand Dollar" },
+  { value: "INR", label: "INR - Indian Rupee" },
+  { value: "AED", label: "AED - UAE Dirham" },
+  { value: "SAR", label: "SAR - Saudi Riyal" },
+  { value: "QAR", label: "QAR - Qatari Riyal" },
+  { value: "KWD", label: "KWD - Kuwaiti Dinar" },
+  { value: "SGD", label: "SGD - Singapore Dollar" },
+  { value: "MYR", label: "MYR - Malaysian Ringgit" },
+  { value: "THB", label: "THB - Thai Baht" },
+  { value: "JPY", label: "JPY - Japanese Yen" },
+  { value: "CNY", label: "CNY - Chinese Yuan" },
+  { value: "CHF", label: "CHF - Swiss Franc" },
+  { value: "ZAR", label: "ZAR - South African Rand" },
 ];
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
 
 function formatMoney(value: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value);
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
 }
 
 export default function QuotationItemsSection({
   items,
   currencyCode,
+  onCurrencyChange,
   onChange,
 }: QuotationItemsSectionProps) {
   const updateItem = (
@@ -106,14 +129,42 @@ export default function QuotationItemsSection({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={addItem}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-        >
-          <Plus size={16} />
-          Add Item
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 dark:border-slate-700 dark:bg-slate-900">
+            <Coins
+              size={16}
+              className="ml-1 shrink-0 text-blue-500"
+            />
+
+            <select
+              value={currencyCode}
+              onChange={(event) =>
+                onCurrencyChange(event.target.value)
+              }
+              aria-label="Select quotation currency"
+              className="max-w-[155px] bg-transparent px-1 py-1.5 text-xs font-semibold text-slate-800 outline-none dark:text-white"
+            >
+              {currencies.map((currency) => (
+                <option
+                  key={currency.value}
+                  value={currency.value}
+                  className="bg-white text-slate-900"
+                >
+                  {currency.value}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={addItem}
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+          >
+            <Plus size={16} />
+            Add Item
+          </button>
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -139,7 +190,6 @@ export default function QuotationItemsSection({
             </div>
 
             <div className="space-y-3">
-              {/* Service Dropdown */}
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
                   Select Service *
@@ -185,7 +235,6 @@ export default function QuotationItemsSection({
                 </div>
               </div>
 
-              {/* Item Name */}
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
                   Item Name *
@@ -204,7 +253,6 @@ export default function QuotationItemsSection({
                 />
               </div>
 
-              {/* Description */}
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
                   Description
@@ -221,7 +269,6 @@ export default function QuotationItemsSection({
                 />
               </div>
 
-              {/* Price */}
               <div className="max-w-xs">
                 <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
                   Price ({currencyCode}) *
@@ -271,3 +318,16 @@ export default function QuotationItemsSection({
     </section>
   );
 }
+
+const services = [
+  "Tour Package",
+  "Accommodation",
+  "Transportation",
+  "Airport Transfer",
+  "Tour Guide",
+  "Safari",
+  "Sightseeing & Excursions",
+  "Meals",
+  "Entrance Tickets",
+  "Other Services",
+];

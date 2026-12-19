@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 interface LetterheadSettings {
+  letterheadUrl: string | null;
   itineraryTemplateId: string;
   itineraryShowLogo: boolean;
   itineraryShowFooter: boolean;
@@ -51,6 +52,7 @@ interface LetterheadSettings {
 
 
 const defaultLetterheadSettings: LetterheadSettings = {
+  letterheadUrl: null,
   itineraryTemplateId: "classic",
   itineraryShowLogo: true,
   itineraryShowFooter: true,
@@ -268,6 +270,7 @@ function ItineraryDetailsContent() {
     defaultLetterheadSettings
   );
   const [loading, setLoading] = useState(true);
+  const [letterheadLoading, setLetterheadLoading] = useState(true);
   const [error, setError] = useState("");
 
   const fetchItinerary = useCallback(async () => {
@@ -339,11 +342,90 @@ function ItineraryDetailsContent() {
           "Fetch letterhead settings error:",
           settingsError
         );
+      } finally {
+        setLetterheadLoading(false);
       }
     }
 
     void fetchLetterheadSettings();
   }, []);
+
+  // Automatically print when this page is opened from the itinerary list.
+  // Wait until the print document and its letterhead image are ready before
+  // opening Chrome's print dialog.
+  useEffect(() => {
+    const shouldPrint =
+      new URLSearchParams(window.location.search).get("print") === "1";
+
+    if (!shouldPrint || loading || letterheadLoading || !itinerary) return;
+
+    let cancelled = false;
+
+    const handleAfterPrint = () => {
+      // The itinerary list opens this page in a temporary tab. Close that
+      // tab after the user prints or cancels the browser print dialog.
+      if (window.opener) {
+        window.setTimeout(() => window.close(), 300);
+      }
+    };
+
+    window.addEventListener("afterprint", handleAfterPrint);
+
+    async function openPrintPreview() {
+      try {
+        const letterheadImage =
+          document.querySelector<HTMLImageElement>(
+            "#itinerary-print-document img.letterhead-print-background"
+          );
+
+        if (letterheadImage && !letterheadImage.complete) {
+          await new Promise<void>((resolve) => {
+            letterheadImage.addEventListener("load", () => resolve(), {
+              once: true,
+            });
+            letterheadImage.addEventListener("error", () => resolve(), {
+              once: true,
+            });
+          });
+        }
+
+        if (letterheadImage?.complete && letterheadImage.naturalWidth > 0) {
+          try {
+            await letterheadImage.decode();
+          } catch {
+            // Continue to print if the browser cannot decode the image.
+          }
+        }
+
+        if ("fonts" in document) {
+          await document.fonts.ready;
+        }
+
+        // Allow React layout and browser painting to complete.
+        await new Promise<void>((resolve) =>
+          window.requestAnimationFrame(() =>
+            window.requestAnimationFrame(() => resolve())
+          )
+        );
+
+        if (!cancelled) {
+          window.print();
+        }
+      } catch (printError) {
+        console.error("Unable to prepare itinerary print preview:", printError);
+      }
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      void openPrintPreview();
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      window.removeEventListener("afterprint", handleAfterPrint);
+    };
+  }, [loading, letterheadLoading, itinerary]);
 
   if (loading) {
     return (
@@ -421,19 +503,6 @@ function ItineraryDetailsContent() {
   const currencyCode =
     itinerary.priceItems[0]?.currencyCode || "LKR";
 
-  const logoWidth =
-    letterhead.letterheadLogoSize === "small"
-      ? 80
-      : letterhead.letterheadLogoSize === "large"
-        ? 160
-        : 120;
-
-  const itineraryTemplate = ["classic", "modern", "minimal"].includes(
-    letterhead.itineraryTemplateId
-  )
-    ? letterhead.itineraryTemplateId
-    : "classic";
-
   return (
     <>
       <style>{`
@@ -484,179 +553,146 @@ function ItineraryDetailsContent() {
           .itinerary-template-modern h1 {
             letter-spacing: -0.02em;
           }
+
+          #itinerary-print-document .rounded-xl,
+          #itinerary-print-document .rounded-lg,
+          #itinerary-print-document .bg-slate-50,
+          #itinerary-print-document .bg-emerald-50\\/70,
+          #itinerary-print-document .bg-amber-50\\/70 {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
+          .letterhead-print-background {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 210mm !important;
+            height: 297mm !important;
+            z-index: 0 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
+          #itinerary-print-document .itinerary-print-page {
+            position: relative !important;
+            isolation: isolate;
+          }
         }
       `}</style>
 
-      {/* Print-only A4 itinerary document */}
+      {/* Print-only A4 document using the agency's uploaded complete letterhead */}
       <div
         id="itinerary-print-document"
         className="hidden bg-white text-slate-900"
       >
         <article
-          className={`itinerary-print-page itinerary-template-${itineraryTemplate} mx-auto flex flex-col bg-white`}
+          className="itinerary-print-page relative mx-auto flex flex-col overflow-hidden bg-white"
           style={{
-            borderTop: itineraryTemplate === "modern" ? `5px solid ${letterhead.primaryColor}` : "none",
             width: "210mm",
             minHeight: "297mm",
             fontFamily: `"${letterhead.fontFamily || "Arial"}", sans-serif`,
-            paddingTop: `${letterhead.letterheadMarginTop}px`,
-            paddingRight: `${letterhead.letterheadMarginRight}px`,
-            paddingBottom: `${letterhead.letterheadMarginBottom}px`,
-            paddingLeft: `${letterhead.letterheadMarginLeft}px`,
           }}
         >
-          <header
-            className="relative flex w-full shrink-0 items-center overflow-hidden"
-            style={{
-              height: `${letterhead.letterheadHeaderHeight}px`,
-              backgroundColor: letterhead.secondaryColor,
-              justifyContent:
-                letterhead.letterheadLogoPosition === "left"
-                  ? "flex-start"
-                  : letterhead.letterheadLogoPosition === "right"
-                    ? "flex-end"
-                    : "center",
-            }}
-          >
-            {letterhead.headerImageUrl && (
+          {letterhead.letterheadUrl && (
+            letterhead.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
+              <iframe
+                title="Uploaded agency letterhead"
+                src={letterhead.letterheadUrl}
+                className="letterhead-print-background pointer-events-none absolute inset-0 h-full w-full border-0"
+                aria-hidden="true"
+              />
+            ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={letterhead.headerImageUrl}
+                src={letterhead.letterheadUrl}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover"
+                className="letterhead-print-background pointer-events-none absolute inset-0 h-full w-full object-fill"
               />
-            )}
-
-            {letterhead.itineraryShowLogo && letterhead.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={letterhead.logoUrl}
-                alt="Agency logo"
-                className="relative z-10 mx-5 object-contain"
-                style={{
-                  width: `${logoWidth}px`,
-                  maxHeight: `${Math.max(
-                    40,
-                    letterhead.letterheadHeaderHeight - 16
-                  )}px`,
-                }}
-              />
-            )}
-          </header>
-
-          {letterhead.letterheadShowAgencyDetails && (
-            <div
-              className="border-b px-1 py-3 text-center text-xs"
-              style={{ borderColor: letterhead.accentColor }}
-            >
-              <p
-                className="font-semibold"
-                style={{ color: letterhead.primaryColor }}
-              >
-                Prepared by your travel agency
-              </p>
-            </div>
+            )
           )}
 
-          <div className="flex-1 py-6">
+          <div
+            className="relative z-10 flex min-h-[297mm] flex-col"
+            style={{
+              boxSizing: "border-box",
+              paddingTop: `${letterhead.letterheadMarginTop + 36}px`,
+              paddingRight: `${letterhead.letterheadMarginRight}px`,
+              paddingBottom: `${letterhead.letterheadMarginBottom}px`,
+              paddingLeft: `${letterhead.letterheadMarginLeft}px`,
+            }}
+          >
+          <div className="relative z-10 flex-1">
             <div
-              className="flex items-start justify-between gap-6 border-b pb-4"
-              style={{ borderColor: letterhead.accentColor }}
+              className="relative flex items-start justify-between gap-6 rounded-xl border border-slate-200 bg-white/90 px-5 py-4"
+              style={{ borderLeft: `5px solid ${letterhead.primaryColor}` }}
             >
-              <div>
+              <div className="min-w-0">
                 <p
-                  className="text-xs font-semibold uppercase tracking-[0.18em]"
+                  className="text-[9px] font-bold uppercase tracking-[0.24em]"
                   style={{ color: letterhead.primaryColor }}
                 >
-                  Travel Itinerary
+                  Your journey, beautifully planned
                 </p>
-
-                <h1 className="mt-2 text-2xl font-bold">
+                <h1 className="mt-2 text-[25px] font-extrabold leading-tight tracking-tight text-slate-900">
                   {itinerary.title}
                 </h1>
-
                 {itinerary.referenceCode && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Reference: {itinerary.referenceCode}
+                  <p className="mt-2 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-semibold tracking-wide text-slate-600">
+                    REF {itinerary.referenceCode}
                   </p>
                 )}
               </div>
-
-              <div className="text-right text-xs text-slate-600">
-                <p>
+              <div className="shrink-0 text-right text-[10px] leading-5 text-slate-600">
+                <p className="font-bold text-slate-900">
                   {formatDate(itinerary.startDate)} –{" "}
                   {formatDate(itinerary.endDate)}
                 </p>
-
-                <p className="mt-1">
-                  {itinerary.destination ||
-                    "Destination not specified"}
+                <p className="mt-1">{itinerary.destination || "Destination not specified"}</p>
+                <p className="mt-2 inline-block rounded-full px-2.5 py-1 font-semibold"
+                  style={{ backgroundColor: `${letterhead.accentColor}20`, color: letterhead.primaryColor }}>
+                  {itinerary.days.length} {itinerary.days.length === 1 ? "DAY" : "DAYS"}
                 </p>
               </div>
             </div>
 
-            <section className="mt-5 grid grid-cols-2 gap-4 rounded-lg bg-slate-50 p-4 text-xs">
-              <div>
-                <p className="font-semibold text-slate-500">
-                  Prepared for
-                </p>
-
-                <p className="mt-1 font-semibold text-slate-900">
-                  {customerName || "Guest"}
-                </p>
-
-                {itinerary.customer?.email && (
-                  <p className="mt-1">
-                    {itinerary.customer.email}
-                  </p>
-                )}
-
-                {itinerary.customer?.phone && (
-                  <p className="mt-1">
-                    {itinerary.customer.phone}
-                  </p>
-                )}
+            <section className="mt-4 grid grid-cols-2 gap-3 text-[10px]">
+              <div className="rounded-xl border border-slate-200 bg-white/95 p-4">
+                <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-400">Prepared exclusively for</p>
+                <p className="mt-2 text-sm font-extrabold text-slate-900">{customerName || "Guest"}</p>
+                {itinerary.customer?.email && <p className="mt-1 text-slate-600">{itinerary.customer.email}</p>}
+                {itinerary.customer?.phone && <p className="mt-1 text-slate-600">{itinerary.customer.phone}</p>}
               </div>
-
-              <div>
-                <p className="font-semibold text-slate-500">
-                  Travellers
-                </p>
-
-                <p className="mt-1">
-                  {itinerary.adults} Adults ·{" "}
-                  {itinerary.children} Children ·{" "}
-                  {itinerary.infants} Infants
-                </p>
-
-                <p className="mt-1">
-                  Total: {totalGuests} Guests
+              <div className="rounded-xl border border-slate-200 p-4"
+                style={{ backgroundColor: `${letterhead.accentColor}12` }}>
+                <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-400">Travelling party</p>
+                <p className="mt-2 text-sm font-extrabold text-slate-900">{totalGuests} Guests</p>
+                <p className="mt-1 leading-5 text-slate-600">
+                  {itinerary.adults} Adults · {itinerary.children} Children · {itinerary.infants} Infants
                 </p>
               </div>
             </section>
 
             {itinerary.description && (
-              <section className="mt-5">
-                <h2
-                  className="text-sm font-bold"
-                  style={{ color: letterhead.primaryColor }}
-                >
-                  Your Journey
-                </h2>
-
-                <p className="mt-2 whitespace-pre-line text-xs leading-5 text-slate-700">
+              <section className="mt-5 rounded-xl border border-slate-200 px-4 py-3">
+                <h2 className="text-[9px] font-extrabold uppercase tracking-[0.18em]"
+                  style={{ color: letterhead.primaryColor }}>The journey</h2>
+                <p className="mt-2 whitespace-pre-line text-[10px] leading-[1.7] text-slate-700">
                   {itinerary.description}
                 </p>
               </section>
             )}
 
-            <section className="mt-6">
-              <h2
-                className="mb-3 text-sm font-bold"
-                style={{ color: letterhead.primaryColor }}
-              >
-                Daily Itinerary
-              </h2>
+            <section className="mt-5">
+              <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2">
+                <div>
+                  <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-slate-400">Explore day by day</p>
+                  <h2 className="mt-1 text-sm font-extrabold text-slate-900">Your itinerary</h2>
+                </div>
+                <span className="rounded-full px-3 py-1 text-[8px] font-bold uppercase tracking-wider"
+                  style={{ backgroundColor: `${letterhead.primaryColor}12`, color: letterhead.primaryColor }}>
+                  {itinerary.days.length} stops planned
+                </span>
+              </div>
 
               {itinerary.days.length === 0 ? (
                 <p className="text-xs text-slate-500">
@@ -667,24 +703,24 @@ function ItineraryDetailsContent() {
                   {itinerary.days.map((day) => (
                     <div
                       key={day.id}
-                      className="break-inside-avoid border-l-2 pl-3"
-                      style={{
-                        borderColor: letterhead.accentColor,
-                      }}
+                      className="break-inside-avoid rounded-xl border border-slate-200 bg-white/95 p-3"
                     >
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="text-xs font-bold text-slate-900">
-                          Day {day.dayNumber}:{" "}
-                          {day.title || `Day ${day.dayNumber}`}
-                        </h3>
-
-                        <span className="shrink-0 text-[10px] text-slate-500">
-                          {formatDate(day.date)}
-                        </span>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg text-white"
+                          style={{ backgroundColor: letterhead.primaryColor }}>
+                          <span className="text-[7px] font-semibold uppercase tracking-wider">DAY</span>
+                          <span className="text-sm font-extrabold leading-none">{day.dayNumber}</span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-[11px] font-extrabold text-slate-900">
+                            {day.title || `Day ${day.dayNumber}`}
+                          </h3>
+                          <span className="text-[9px] text-slate-500">{formatDate(day.date)}</span>
+                        </div>
                       </div>
 
                       {day.description && (
-                        <p className="mt-1 whitespace-pre-line text-xs leading-5 text-slate-700">
+                        <p className="mt-3 whitespace-pre-line border-l-2 border-slate-200 pl-3 text-[10px] leading-[1.65] text-slate-700">
                           {day.description}
                         </p>
                       )}
@@ -697,11 +733,11 @@ function ItineraryDetailsContent() {
                       )}
 
                       {day.items.length > 0 && (
-                        <ul className="mt-2 space-y-2">
+                        <ul className="mt-3 space-y-2 border-t border-slate-100 pt-2">
                           {day.items.map((item) => (
                             <li
                               key={item.id}
-                              className="break-inside-avoid text-xs"
+                              className="break-inside-avoid rounded-md bg-slate-50 px-3 py-2 text-[10px]"
                             >
                               <p className="font-semibold text-slate-800">
                                 {item.title}
@@ -741,14 +777,11 @@ function ItineraryDetailsContent() {
             </section>
 
             {(itinerary.inclusions || itinerary.exclusions) && (
-              <section className="mt-6 grid grid-cols-2 gap-5 break-inside-avoid">
+              <section className="mt-5 grid grid-cols-2 gap-3 break-inside-avoid">
                 {itinerary.inclusions && (
-                  <div>
-                    <h2
-                      className="text-xs font-bold"
-                      style={{ color: letterhead.primaryColor }}
-                    >
-                      Included
+                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
+                    <h2 className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-emerald-800">
+                      Included in your trip
                     </h2>
 
                     <p className="mt-2 whitespace-pre-line text-xs leading-5 text-slate-700">
@@ -758,12 +791,9 @@ function ItineraryDetailsContent() {
                 )}
 
                 {itinerary.exclusions && (
-                  <div>
-                    <h2
-                      className="text-xs font-bold"
-                      style={{ color: letterhead.primaryColor }}
-                    >
-                      Not Included
+                  <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+                    <h2 className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-amber-800">
+                      Not included
                     </h2>
 
                     <p className="mt-2 whitespace-pre-line text-xs leading-5 text-slate-700">
@@ -775,13 +805,13 @@ function ItineraryDetailsContent() {
             )}
 
             {itinerary.priceItems.length > 0 && (
-              <section className="mt-6 break-inside-avoid">
-                <h2
-                  className="mb-2 text-xs font-bold"
-                  style={{ color: letterhead.primaryColor }}
-                >
-                  Tour Pricing
-                </h2>
+              <section className="mt-5 break-inside-avoid rounded-xl border border-slate-200 p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <div>
+                    <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-400">Your investment</p>
+                    <h2 className="mt-1 text-sm font-extrabold text-slate-900">Tour pricing</h2>
+                  </div>
+                </div>
 
                 <table className="w-full border-collapse text-xs">
                   <thead>
@@ -819,41 +849,18 @@ function ItineraryDetailsContent() {
                   </tbody>
                 </table>
 
-                <p
-                  className="mt-3 text-right text-sm font-bold"
-                  style={{ color: letterhead.primaryColor }}
-                >
-                  Total:{" "}
-                  {formatMoney(totalSellingPrice, currencyCode)}
-                </p>
+                <div className="mt-3 flex items-center justify-between rounded-lg px-3 py-2"
+                  style={{ backgroundColor: `${letterhead.primaryColor}12` }}>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-600">Total tour price</span>
+                  <span className="text-base font-extrabold" style={{ color: letterhead.primaryColor }}>
+                    {formatMoney(totalSellingPrice, currencyCode)}
+                  </span>
+                </div>
               </section>
             )}
           </div>
 
-          {letterhead.itineraryShowFooter && (
-            letterhead.footerImageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={letterhead.footerImageUrl}
-                alt=""
-                className="w-full shrink-0 object-cover"
-                style={{
-                  height: `${letterhead.letterheadFooterHeight}px`,
-                }}
-              />
-            ) : (
-              <footer
-                className="flex shrink-0 items-center justify-center border-t text-center text-[10px] text-slate-500"
-                style={{
-                  height: `${letterhead.letterheadFooterHeight}px`,
-                  borderColor: letterhead.accentColor,
-                }}
-              >
-                {letterhead.footerText ||
-                  "Thank you for choosing our travel agency!"}
-              </footer>
-            )
-          )}
+          </div>
         </article>
       </div>
 

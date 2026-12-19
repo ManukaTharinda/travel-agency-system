@@ -5,13 +5,13 @@ import { useState } from "react";
 import {
   CalendarDays,
   Eye,
+  Printer,
   MapPin,
   Users,
   Pencil,
   Share2,
   MessageCircle,
   Mail,
-  MoreHorizontal,
   Loader2,
   Ban,
   ChevronDown,
@@ -424,6 +424,7 @@ export default function ItineraryTable({
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {/* View */}
                     <button
                       type="button"
                       onClick={() => onView(itinerary)}
@@ -433,6 +434,25 @@ export default function ItineraryTable({
                       View
                     </button>
 
+                    {/* Direct Print */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.open(
+                          `/dashboard/itineraries/${itinerary.id}?print=1`,
+                          "_blank",
+                          "noopener,noreferrer"
+                        )
+                      }
+                      className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-blue-500/40 hover:bg-blue-500/5 hover:text-blue-400"
+                      aria-label={`Print ${itinerary.title}`}
+                      title="Open print preview"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      Print
+                    </button>
+
+                    {/* Share */}
                     <div className="relative">
                       <details className="group/share">
                         <summary className="flex h-8 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-400 [&::-webkit-details-marker]:hidden">
@@ -463,6 +483,7 @@ export default function ItineraryTable({
                       </details>
                     </div>
 
+                    {/* Edit and Cancel */}
                     {canManage && !isCancelled && (
                       <>
                         <button
