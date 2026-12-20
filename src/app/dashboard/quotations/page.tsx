@@ -60,17 +60,17 @@ function date(value: string) {
 function statusStyle(status: string) {
   switch (status) {
     case "CONFIRMED":
-      return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+      return "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400";
     case "SENT":
-      return "bg-blue-500/10 text-blue-400 border-blue-500/20";
+      return "bg-blue-500/10 text-blue-700 border-blue-500/20 dark:text-blue-400";
     case "REJECTED":
-      return "bg-red-500/10 text-red-400 border-red-500/20";
+      return "bg-red-500/10 text-red-700 border-red-500/20 dark:text-red-400";
     case "EXPIRED":
-      return "bg-orange-500/10 text-orange-400 border-orange-500/20";
+      return "bg-orange-500/10 text-orange-700 border-orange-500/20 dark:text-orange-400";
     case "CANCELLED":
-      return "bg-slate-500/10 text-slate-400 border-slate-500/20";
+      return "bg-slate-500/10 text-slate-600 border-slate-500/20 dark:text-muted-foreground";
     default:
-      return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+      return "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400";
   }
 }
 
@@ -357,15 +357,15 @@ export default function QuotationsPage() {
   }, [quotations]);
 
   return (
-    <div className="app-page-container max-w-6xl space-y-6 py-8">
+    <div className="app-page-container max-w-7xl space-y-7 py-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Quotations
           </h1>
 
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Create, manage and track your customer quotations.
           </p>
         </div>
@@ -380,37 +380,37 @@ export default function QuotationsPage() {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Total Quotations</p>
-          <p className="mt-3 text-2xl font-semibold text-white">
+        <div className="app-card rounded-2xl border border-border p-5 shadow-sm transition-colors">
+          <p className="text-sm font-medium text-muted-foreground">Total Quotations</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
             {statistics.total}
           </p>
         </div>
 
-        <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Draft Quotations</p>
-          <p className="mt-3 text-2xl font-semibold text-amber-400">
+        <div className="app-card rounded-2xl border border-border p-5 shadow-sm transition-colors">
+          <p className="text-sm font-medium text-muted-foreground">Draft Quotations</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-amber-600 dark:text-amber-400">
             {statistics.drafts}
           </p>
         </div>
 
-        <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Sent Quotations</p>
-          <p className="mt-3 text-2xl font-semibold text-blue-400">
+        <div className="app-card rounded-2xl border border-border p-5 shadow-sm transition-colors">
+          <p className="text-sm font-medium text-muted-foreground">Sent Quotations</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-blue-600 dark:text-blue-400">
             {statistics.sent}
           </p>
         </div>
 
-        <div className="app-card rounded-xl border border-[#1E293B] p-5">
-          <p className="text-sm text-slate-400">Confirmed Quotations</p>
-          <p className="mt-3 text-2xl font-semibold text-emerald-400">
+        <div className="app-card rounded-2xl border border-border p-5 shadow-sm transition-colors">
+          <p className="text-sm font-medium text-muted-foreground">Confirmed Quotations</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400">
             {statistics.confirmed}
           </p>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="app-card flex flex-col gap-4 rounded-xl border border-[#1E293B] p-4 sm:flex-row">
+      <div className="app-card flex flex-col gap-3 rounded-2xl border border-border p-4 shadow-sm sm:flex-row sm:items-center">
         <div className="flex-1">
           <input
             type="text"
@@ -445,14 +445,14 @@ export default function QuotationsPage() {
       </div>
 
       {/* Quotation Table */}
-      <div className="app-card overflow-hidden rounded-xl border border-[#1E293B]">
-        <div className="flex items-center justify-between border-b border-[#1E293B] px-5 py-4">
+      <div className="app-card overflow-hidden rounded-2xl border border-border shadow-sm">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
-            <h2 className="font-semibold text-white">
+            <h2 className="font-semibold tracking-tight text-foreground">
               Quotation Directory
             </h2>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               {quotations.length} quotation
               {quotations.length === 1 ? "" : "s"} found
             </p>
@@ -460,12 +460,12 @@ export default function QuotationsPage() {
         </div>
 
         {loading ? (
-          <div className="py-16 text-center text-sm text-slate-400">
+          <div className="py-16 text-center text-sm text-muted-foreground">
             Loading quotations...
           </div>
         ) : error ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm text-red-400">{error}</p>
+            <p className="text-sm text-destructive">{error}</p>
 
             <button
               onClick={() => loadQuotations()}
@@ -476,15 +476,15 @@ export default function QuotationsPage() {
           </div>
         ) : quotations.length === 0 ? (
           <div className="px-5 py-16 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#10192D]">
-              <span className="text-xl text-blue-400">▤</span>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10">
+              <span className="text-xl text-primary">▤</span>
             </div>
 
-            <h3 className="mt-4 font-medium text-white">
+            <h3 className="mt-4 font-semibold text-foreground">
               No quotations found
             </h3>
 
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {search || status
                 ? "Try changing your search or status filter."
                 : "Create your first quotation to get started."}
@@ -503,7 +503,7 @@ export default function QuotationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1100px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#1E293B] bg-[#080F1E] text-xs uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-border bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
                   <th className="px-5 py-4 font-medium">Quotation</th>
                   <th className="px-5 py-4 font-medium">Customer</th>
                   <th className="px-5 py-4 font-medium">Issue Date</th>
@@ -520,41 +520,41 @@ export default function QuotationsPage() {
                 {quotations.map((quotation) => (
                   <tr
                     key={quotation.id}
-                    className="border-b border-[#1E293B] transition hover:bg-[#10192D]/60"
+                    className="border-b border-border/70 transition-colors hover:bg-muted/40"
                   >
                     <td className="px-5 py-4">
-                      <p className="font-medium text-white">
+                      <p className="font-semibold text-foreground">
                         {quotation.quotationNumber}
                       </p>
                     </td>
 
                     <td className="px-5 py-4">
-                      <p className="font-medium text-slate-200">
+                      <p className="font-medium text-foreground">
                         {quotation.customerName}
                       </p>
 
                       {quotation.customerEmail && (
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {quotation.customerEmail}
                         </p>
                       )}
 
                       {quotation.customerPhone && (
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {quotation.customerPhone}
                         </p>
                       )}
                     </td>
 
-                    <td className="px-5 py-4 text-slate-400">
+                    <td className="px-5 py-4 text-muted-foreground">
                       {date(quotation.issueDate)}
                     </td>
 
-                    <td className="px-5 py-4 text-slate-400">
+                    <td className="px-5 py-4 text-muted-foreground">
                       {date(quotation.validUntil)}
                     </td>
 
-                    <td className="px-5 py-4 font-medium text-white">
+                    <td className="px-5 py-4 font-semibold tabular-nums text-foreground">
                       {money(
                         quotation.totalAmount,
                         quotation.currencyCode
@@ -584,7 +584,7 @@ export default function QuotationsPage() {
                               : "Customer email is not available"
                           }
                           aria-label={`Email quotation ${quotation.quotationNumber}`}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#334155] text-blue-400 transition hover:border-blue-500 hover:bg-blue-500/10 disabled:cursor-not-allowed disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-blue-600 transition-colors hover:border-blue-500/50 hover:bg-blue-500/10 dark:text-blue-400 disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -619,7 +619,7 @@ export default function QuotationsPage() {
                               : "Customer phone number is not available"
                           }
                           aria-label={`WhatsApp quotation ${quotation.quotationNumber}`}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#334155] text-green-400 transition hover:border-green-500 hover:bg-green-500/10 disabled:cursor-not-allowed disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-emerald-600 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/10 dark:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -664,14 +664,14 @@ export default function QuotationsPage() {
                               `/dashboard/quotations/${quotation.id}`
                             )
                           }
-                          className="whitespace-nowrap rounded-lg border border-[#334155] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-blue-500 hover:text-white"
+                          className="whitespace-nowrap rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
                         >
                           View →
                         </button>
                       </div>
 
                       {updatingId === quotation.id && (
-                        <p className="mt-1 text-right text-xs text-blue-400">
+                        <p className="mt-1 text-right text-xs text-primary">
                           Updating...
                         </p>
                       )}

@@ -82,12 +82,12 @@ const formatMoney = (
 const statusStyles: Record<string, string> = {
   ACTIVE: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   INACTIVE: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  ARCHIVED: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-  DRAFT: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+  ARCHIVED: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
+  DRAFT: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
   SENT: "bg-blue-500/10 text-blue-400 border-blue-500/20",
   CONFIRMED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   REJECTED: "bg-red-500/10 text-red-400 border-red-500/20",
-  CANCELLED: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+  CANCELLED: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
   PAID: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   PARTIALLY_PAID: "bg-amber-500/10 text-amber-400 border-amber-500/20",
   OVERDUE: "bg-red-500/10 text-red-400 border-red-500/20",
@@ -99,7 +99,7 @@ function StatusBadge({ status }: { status: string }) {
     <span
       className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${
         statusStyles[status] ??
-        "bg-slate-500/10 text-slate-400 border-slate-500/20"
+        "bg-slate-500/10 text-muted-foreground border-slate-500/20"
       }`}
     >
       {status.replaceAll("_", " ")}
@@ -116,8 +116,8 @@ function InfoItem({
 }) {
   return (
     <div>
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-sm text-slate-200 break-words">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-sm text-foreground break-words">
         {value || "Not provided"}
       </p>
     </div>
@@ -319,7 +319,7 @@ function CustomerDetailsContent({ params }: PageProps) {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="flex items-center gap-3 text-sm text-slate-400">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading customer...
         </div>
@@ -331,10 +331,10 @@ function CustomerDetailsContent({ params }: PageProps) {
     return (
       <div className="app-page-container">
         <div className="app-card p-8 text-center">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-foreground">
             Customer not found
           </h2>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             {error || "This customer may not exist or may not be accessible."}
           </p>
           <Link
@@ -368,21 +368,21 @@ function CustomerDetailsContent({ params }: PageProps) {
   ];
 
   return (
-    <div className="app-page-container space-y-6">
+    <div className="app-page-container space-y-7">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Link
             href="/dashboard/customers"
-            className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
           >
             ← Back to Customers
           </Link>
 
-          <h1 className="mt-3 text-2xl font-bold text-white">
+          <h1 className="mt-3 text-2xl font-bold text-foreground">
             Customer Details
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             View customer information and associated documents.
           </p>
         </div>
@@ -449,66 +449,66 @@ function CustomerDetailsContent({ params }: PageProps) {
       {/* Customer Summary */}
       <div className="app-card p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-500/15 text-2xl font-bold text-blue-400">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-2xl font-bold text-primary">
             {customer.firstName?.charAt(0).toUpperCase()}
             {customer.lastName?.charAt(0).toUpperCase() ?? ""}
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl font-semibold text-white">
+              <h2 className="text-xl font-semibold text-foreground">
                 {fullName}
               </h2>
               <StatusBadge status={customer.status} />
             </div>
 
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               {customer.email || "No email address"}
             </p>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Customer since {formatDate(customer.createdAt)}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-4 sm:min-w-[300px]">
             <div>
-              <p className="text-xl font-semibold text-white">
+              <p className="text-xl font-semibold text-foreground">
                 {customer.itineraries?.length ?? 0}
               </p>
-              <p className="text-xs text-slate-500">Trips</p>
+              <p className="text-xs text-muted-foreground">Trips</p>
             </div>
             <div>
-              <p className="text-xl font-semibold text-white">
+              <p className="text-xl font-semibold text-foreground">
                 {customer.quotations?.length ?? 0}
               </p>
-              <p className="text-xs text-slate-500">Quotations</p>
+              <p className="text-xs text-muted-foreground">Quotations</p>
             </div>
             <div>
-              <p className="text-xl font-semibold text-white">
+              <p className="text-xl font-semibold text-foreground">
                 {customer.invoices?.length ?? 0}
               </p>
-              <p className="text-xs text-slate-500">Invoices</p>
+              <p className="text-xs text-muted-foreground">Invoices</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto border-b border-slate-800">
+      <div className="flex gap-2 overflow-x-auto border-b border-border">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition ${
               activeTab === tab.id
-                ? "border-blue-500 text-blue-400"
-                : "border-transparent text-slate-400 hover:text-white"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {tab.label}
             {tab.id !== "overview" && (
-              <span className="ml-2 rounded-full bg-slate-800 px-2 py-0.5 text-xs">
+              <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">
                 {tab.count}
               </span>
             )}
@@ -521,13 +521,13 @@ function CustomerDetailsContent({ params }: PageProps) {
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="app-card p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="font-semibold text-white">
+              <h3 className="font-semibold text-foreground">
                 Personal Information
               </h3>
               {canManage && !isEditing && customer.status !== "ARCHIVED" && (
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="text-sm text-blue-400 hover:text-blue-300"
+                  className="text-sm text-primary hover:text-primary/80"
                 >
                   Edit
                 </button>
@@ -546,7 +546,7 @@ function CustomerDetailsContent({ params }: PageProps) {
                   ] as const
                 ).map(([field, label, required]) => (
                   <div key={field}>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                       {label}{required ? " *" : ""}
                     </label>
                     <input
@@ -559,7 +559,7 @@ function CustomerDetailsContent({ params }: PageProps) {
                 ))}
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                     Notes
                   </label>
                   <textarea
@@ -617,7 +617,7 @@ function CustomerDetailsContent({ params }: PageProps) {
           </div>
 
           <div className="app-card p-5 sm:p-6">
-            <h3 className="mb-5 font-semibold text-white">
+            <h3 className="mb-5 font-semibold text-foreground">
               Customer Activity
             </h3>
 
@@ -634,21 +634,21 @@ function CustomerDetailsContent({ params }: PageProps) {
               ].map((activity) => (
                 <div
                   key={activity.label}
-                  className="flex items-center justify-between gap-4 border-b border-slate-800 pb-4 last:border-0"
+                  className="flex items-center justify-between gap-4 border-b border-border pb-4 last:border-0"
                 >
-                  <span className="text-sm text-slate-400">
+                  <span className="text-sm text-muted-foreground">
                     {activity.label}
                   </span>
-                  <span className="text-sm text-slate-200">
+                  <span className="text-sm text-foreground">
                     {formatDate(activity.date)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-              <p className="text-xs text-slate-500">Customer ID</p>
-              <p className="mt-1 break-all font-mono text-xs text-slate-300">
+            <div className="mt-5 rounded-xl border border-border bg-muted/30 p-4">
+              <p className="text-xs text-muted-foreground">Customer ID</p>
+              <p className="mt-1 break-all font-mono text-xs text-foreground">
                 {customer.id}
               </p>
             </div>
@@ -659,38 +659,38 @@ function CustomerDetailsContent({ params }: PageProps) {
       {/* Itineraries */}
       {activeTab === "itineraries" && (
         <div className="app-card overflow-hidden">
-          <div className="border-b border-slate-800 p-5">
-            <h3 className="font-semibold text-white">Travel History</h3>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="border-b border-border p-5">
+            <h3 className="font-semibold text-foreground">Travel History</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
               Itineraries associated with this customer.
             </p>
           </div>
 
           {!customer.itineraries?.length ? (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-muted-foreground">
               No itineraries found for this customer.
             </div>
           ) : (
-            <div className="divide-y divide-slate-800">
+            <div className="divide-y divide-border">
               {customer.itineraries.map((item) => (
                 <Link
                   key={item.id}
                   href={`/dashboard/itineraries/${item.id}`}
-                  className="flex flex-col gap-3 p-5 transition hover:bg-slate-900/50 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 p-5 transition hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
-                    <p className="font-medium text-white">{item.title}</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="font-medium text-foreground">{item.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {item.referenceCode || item.id}
                       {item.destination ? ` · ${item.destination}` : ""}
                     </p>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {formatDate(item.startDate)} – {formatDate(item.endDate)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <StatusBadge status={item.status} />
-                    <span className="text-slate-500">→</span>
+                    <span className="text-muted-foreground">→</span>
                   </div>
                 </Link>
               ))}
@@ -702,18 +702,18 @@ function CustomerDetailsContent({ params }: PageProps) {
       {/* Invoices */}
       {activeTab === "invoices" && (
         <div className="app-card overflow-hidden">
-          <div className="border-b border-slate-800 p-5">
-            <h3 className="font-semibold text-white">Customer Invoices</h3>
+          <div className="border-b border-border p-5">
+            <h3 className="font-semibold text-foreground">Customer Invoices</h3>
           </div>
 
           {!customer.invoices?.length ? (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-muted-foreground">
               No invoices found for this customer.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left text-sm">
-                <thead className="bg-slate-900/60 text-xs text-slate-400">
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-5 py-4">Invoice</th>
                     <th className="px-5 py-4">Issue Date</th>
@@ -723,19 +723,19 @@ function CustomerDetailsContent({ params }: PageProps) {
                     <th className="px-5 py-4"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {customer.invoices.map((invoice) => (
-                    <tr key={invoice.id} className="hover:bg-slate-900/40">
-                      <td className="px-5 py-4 font-medium text-white">
+                    <tr key={invoice.id} className="hover:bg-muted/30">
+                      <td className="px-5 py-4 font-medium text-foreground">
                         {invoice.invoiceNumber}
                       </td>
-                      <td className="px-5 py-4 text-slate-400">
+                      <td className="px-5 py-4 text-muted-foreground">
                         {formatDate(invoice.issueDate)}
                       </td>
-                      <td className="px-5 py-4 text-slate-200">
+                      <td className="px-5 py-4 text-foreground">
                         {formatMoney(invoice.totalAmount, invoice.currencyCode)}
                       </td>
-                      <td className="px-5 py-4 text-slate-200">
+                      <td className="px-5 py-4 text-foreground">
                         {formatMoney(invoice.balanceDue, invoice.currencyCode)}
                       </td>
                       <td className="px-5 py-4">
@@ -744,7 +744,7 @@ function CustomerDetailsContent({ params }: PageProps) {
                       <td className="px-5 py-4 text-right">
                         <Link
                           href={`/dashboard/invoices/${invoice.id}`}
-                          className="text-blue-400 hover:text-blue-300"
+                          className="text-primary hover:text-primary/80"
                         >
                           View →
                         </Link>
@@ -761,18 +761,18 @@ function CustomerDetailsContent({ params }: PageProps) {
       {/* Quotations */}
       {activeTab === "quotations" && (
         <div className="app-card overflow-hidden">
-          <div className="border-b border-slate-800 p-5">
-            <h3 className="font-semibold text-white">Customer Quotations</h3>
+          <div className="border-b border-border p-5">
+            <h3 className="font-semibold text-foreground">Customer Quotations</h3>
           </div>
 
           {!customer.quotations?.length ? (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-muted-foreground">
               No quotations found for this customer.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[650px] text-left text-sm">
-                <thead className="bg-slate-900/60 text-xs text-slate-400">
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-5 py-4">Quotation</th>
                     <th className="px-5 py-4">Issue Date</th>
@@ -782,19 +782,19 @@ function CustomerDetailsContent({ params }: PageProps) {
                     <th className="px-5 py-4"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {customer.quotations.map((quotation) => (
-                    <tr key={quotation.id} className="hover:bg-slate-900/40">
-                      <td className="px-5 py-4 font-medium text-white">
+                    <tr key={quotation.id} className="hover:bg-muted/30">
+                      <td className="px-5 py-4 font-medium text-foreground">
                         {quotation.quotationNumber}
                       </td>
-                      <td className="px-5 py-4 text-slate-400">
+                      <td className="px-5 py-4 text-muted-foreground">
                         {formatDate(quotation.issueDate)}
                       </td>
-                      <td className="px-5 py-4 text-slate-400">
+                      <td className="px-5 py-4 text-muted-foreground">
                         {formatDate(quotation.validUntil)}
                       </td>
-                      <td className="px-5 py-4 text-slate-200">
+                      <td className="px-5 py-4 text-foreground">
                         {formatMoney(quotation.totalAmount, quotation.currencyCode)}
                       </td>
                       <td className="px-5 py-4">
@@ -803,7 +803,7 @@ function CustomerDetailsContent({ params }: PageProps) {
                       <td className="px-5 py-4 text-right">
                         <Link
                           href={`/dashboard/quotations/${quotation.id}`}
-                          className="text-blue-400 hover:text-blue-300"
+                          className="text-primary hover:text-primary/80"
                         >
                           View →
                         </Link>
@@ -820,12 +820,12 @@ function CustomerDetailsContent({ params }: PageProps) {
       {/* Archive Confirmation */}
       {showArchiveConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#080D18] p-6 shadow-2xl">
-            <h3 className="text-lg font-semibold text-white">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+            <h3 className="text-lg font-semibold text-foreground">
               Archive Customer?
             </h3>
 
-            <p className="mt-3 text-sm leading-6 text-slate-400">
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Are you sure you want to archive {fullName}? The customer will
               remain in your records, but their status will change to archived.
             </p>
@@ -842,7 +842,7 @@ function CustomerDetailsContent({ params }: PageProps) {
               <button
                 onClick={handleArchive}
                 disabled={saving}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-foreground hover:bg-red-500 disabled:opacity-50"
               >
                 {saving ? "Archiving..." : "Archive Customer"}
               </button>
@@ -858,7 +858,7 @@ function CustomerDetailsLoading() {
   return (
     <div className="app-page-container space-y-6">
       <div className="animate-pulse space-y-6">
-        <div className="h-8 w-56 rounded-lg bg-slate-800" />
+        <div className="h-8 w-56 rounded-lg bg-muted" />
         <div className="app-card h-36 p-5" />
         <div className="app-card h-64 p-5" />
       </div>

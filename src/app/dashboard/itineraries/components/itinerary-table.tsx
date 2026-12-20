@@ -174,7 +174,7 @@ export default function ItineraryTable({
 
   if (loading) {
     return (
-      <section className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm">
         <div className="mb-5 space-y-2">
           <div className="h-4 w-36 animate-pulse rounded bg-muted" />
           <div className="h-3 w-52 animate-pulse rounded bg-muted" />
@@ -184,7 +184,7 @@ export default function ItineraryTable({
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse rounded-xl border border-border/50 p-5"
+              className="animate-pulse rounded-xl border border-border/70 p-5"
             >
               <div className="flex items-center gap-4">
                 <div className="h-11 w-11 rounded-xl bg-muted" />
@@ -202,11 +202,11 @@ export default function ItineraryTable({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm backdrop-blur-xl">
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {/* Section Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-border/60 p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">
             <CalendarDays className="h-5 w-5" />
           </div>
 
@@ -260,14 +260,14 @@ export default function ItineraryTable({
             return (
               <article
                 key={itinerary.id}
-                className="group overflow-visible rounded-xl border border-border/60 bg-background/50 transition-all duration-200 hover:border-blue-500/30 hover:bg-background/80 hover:shadow-lg hover:shadow-blue-950/10"
+                className="group overflow-visible rounded-xl border border-border/60 bg-background transition-all duration-200 hover:border-blue-500/30 hover:bg-accent/40 hover:shadow-lg hover:shadow-blue-950/10"
               >
                 {/* Main Card */}
                 <div className="p-4 sm:p-5">
                   {/* Title and Status */}
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="flex min-w-0 items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/15 bg-blue-500/10 text-blue-400 transition-colors group-hover:bg-blue-500/15">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/15 bg-blue-500/10 text-blue-600 dark:text-blue-400 transition-colors group-hover:bg-blue-500/15">
                         <CalendarDays className="h-5 w-5" />
                       </div>
 
@@ -277,7 +277,7 @@ export default function ItineraryTable({
                         </h3>
 
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                          <span className="font-medium text-blue-400">
+                          <span className="font-medium text-blue-600 dark:text-blue-400">
                             {itinerary.referenceCode || "No reference"}
                           </span>
 
@@ -325,7 +325,7 @@ export default function ItineraryTable({
                   </div>
 
                   {/* Information Grid */}
-                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border/50 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border/70 pt-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="flex min-w-0 items-start gap-2.5">
                       <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
                         <Users className="h-4 w-4" />
@@ -416,7 +416,7 @@ export default function ItineraryTable({
                 </div>
 
                 {/* Card Actions */}
-                <div className="flex flex-col justify-between gap-3 rounded-b-xl border-t border-border/50 bg-muted/10 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+                <div className="flex flex-col justify-between gap-3 rounded-b-xl border-t border-border/70 bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
                   <p className="text-[11px] text-muted-foreground">
                     {isCancelled
                       ? "This itinerary has been cancelled."
@@ -428,7 +428,7 @@ export default function ItineraryTable({
                     <button
                       type="button"
                       onClick={() => onView(itinerary)}
-                      className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-blue-500/40 hover:bg-blue-500/5 hover:text-blue-400"
+                      className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-blue-500/40 hover:bg-blue-500/5 hover:text-blue-600 dark:text-blue-400"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       View
@@ -444,7 +444,7 @@ export default function ItineraryTable({
                           "noopener,noreferrer"
                         )
                       }
-                      className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-blue-500/40 hover:bg-blue-500/5 hover:text-blue-400"
+                      className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-blue-500/40 hover:bg-blue-500/5 hover:text-blue-600 dark:text-blue-400"
                       aria-label={`Print ${itinerary.title}`}
                       title="Open print preview"
                     >
@@ -455,7 +455,7 @@ export default function ItineraryTable({
                     {/* Share */}
                     <div className="relative">
                       <details className="group/share">
-                        <summary className="flex h-8 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-400 [&::-webkit-details-marker]:hidden">
+                        <summary className="flex h-8 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-600 dark:text-emerald-400 [&::-webkit-details-marker]:hidden">
                           <Share2 className="h-3.5 w-3.5" />
                           Share
                           <ChevronDown className="h-3 w-3 transition-transform group-open/share:rotate-180" />
@@ -465,7 +465,7 @@ export default function ItineraryTable({
                           <button
                             type="button"
                             onClick={() => handleWhatsAppShare(itinerary)}
-                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-foreground transition hover:bg-emerald-500/10 hover:text-emerald-400"
+                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-foreground transition hover:bg-emerald-500/10 hover:text-emerald-600 dark:text-emerald-400"
                           >
                             <MessageCircle className="h-4 w-4 text-emerald-500" />
                             Share via WhatsApp
@@ -474,7 +474,7 @@ export default function ItineraryTable({
                           <button
                             type="button"
                             onClick={() => handleEmailShare(itinerary)}
-                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-foreground transition hover:bg-blue-500/10 hover:text-blue-400"
+                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-foreground transition hover:bg-blue-500/10 hover:text-blue-600 dark:text-blue-400"
                           >
                             <Mail className="h-4 w-4 text-blue-500" />
                             Share via Email
@@ -491,7 +491,7 @@ export default function ItineraryTable({
                           onClick={() =>
                             (window.location.href = `/dashboard/itineraries/${itinerary.id}/edit`)
                           }
-                          className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/10 px-3 text-xs font-medium text-blue-400 transition hover:border-blue-500/40 hover:bg-blue-500/15"
+                          className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/10 px-3 text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:border-blue-500/40 hover:bg-blue-500/15"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -501,7 +501,7 @@ export default function ItineraryTable({
                           type="button"
                           disabled={isProcessing}
                           onClick={() => handleCancel(itinerary)}
-                          className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/5 px-3 text-xs font-medium text-rose-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 disabled:opacity-50"
+                          className="inline-flex h-8 items-center justify-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/5 px-3 text-xs font-medium text-rose-600 dark:text-rose-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 disabled:opacity-50"
                         >
                           {isProcessing ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -514,7 +514,7 @@ export default function ItineraryTable({
                     )}
 
                     {isProcessing && (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                      <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" />
                     )}
                   </div>
                 </div>

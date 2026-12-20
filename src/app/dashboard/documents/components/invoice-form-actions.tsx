@@ -17,13 +17,13 @@ export default function InvoiceFormActions({
   onCancel,
 }: InvoiceFormActionsProps) {
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 border-t border-slate-200 bg-white/90 px-4 py-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 sm:-mx-6 sm:px-6">
+    <div className="sticky bottom-0 z-20 -mx-4 border-t border-border bg-card/95 px-4 py-4 shadow-[0_-8px_24px_rgba(15,23,42,0.05)] backdrop-blur-xl sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSaving}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RotateCcw size={16} />
           Cancel
@@ -34,7 +34,7 @@ export default function InvoiceFormActions({
             type="button"
             onClick={onSaveDraft}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSaving ? (
               <Loader2 size={16} className="animate-spin" />
@@ -48,7 +48,7 @@ export default function InvoiceFormActions({
             type="button"
             onClick={onSaveInvoice}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSaving ? (
               <Loader2 size={16} className="animate-spin" />

@@ -34,19 +34,19 @@ function formatDate(date: Date) {
 
 function statusStyle(status: string) {
   const styles: Record<string, string> = {
-    DRAFT: "bg-slate-500/10 text-slate-400",
-    SENT: "bg-blue-500/10 text-blue-400",
-    READY: "bg-blue-500/10 text-blue-400",
-    CONFIRMED: "bg-emerald-500/10 text-emerald-400",
-    PAID: "bg-emerald-500/10 text-emerald-400",
-    PARTIALLY_PAID: "bg-amber-500/10 text-amber-400",
-    OVERDUE: "bg-red-500/10 text-red-400",
-    REJECTED: "bg-red-500/10 text-red-400",
-    CANCELLED: "bg-slate-500/10 text-slate-400",
-    EXPIRED: "bg-orange-500/10 text-orange-400",
+    DRAFT: "bg-slate-100 text-slate-700 dark:bg-slate-500/10 dark:text-slate-300",
+    SENT: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
+    READY: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
+    CONFIRMED: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
+    PAID: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
+    PARTIALLY_PAID: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
+    OVERDUE: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300",
+    REJECTED: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300",
+    CANCELLED: "bg-slate-100 text-slate-700 dark:bg-slate-500/10 dark:text-slate-300",
+    EXPIRED: "bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300",
   };
 
-  return styles[status] || "bg-slate-500/10 text-slate-400";
+  return styles[status] || "bg-slate-100 text-slate-700 dark:bg-slate-500/10 dark:text-slate-300";
 }
 
 async function DashboardContent() {
@@ -63,13 +63,13 @@ async function DashboardContent() {
 
   if (!agencyAccess.ok && agencyAccess.status === 409) {
     return (
-      <main className="min-h-full bg-[#08090D] p-6 text-white md:p-10">
-        <div className="mx-auto max-w-4xl rounded-2xl border border-[#1E293B] bg-[#050914] p-8">
+      <main className="min-h-full bg-background p-6 text-foreground md:p-10">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-border bg-card p-8">
           <h1 className="text-2xl font-semibold">
             Select an active agency
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-400">
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Your account belongs to more than one active agency. Use the
             Active Agency selector in the dashboard sidebar to choose which
             agency workspace you want to open.
@@ -81,13 +81,13 @@ async function DashboardContent() {
 
   if (!agencyAccess.ok) {
     return (
-      <main className="min-h-full bg-[#08090D] p-6 text-white md:p-10">
-        <div className="mx-auto max-w-4xl rounded-2xl border border-[#1E293B] bg-[#050914] p-8">
+      <main className="min-h-full bg-background p-6 text-foreground md:p-10">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-border bg-card p-8">
           <h1 className="text-2xl font-semibold">
             No active agency found
           </h1>
 
-          <p className="mt-3 text-sm text-slate-400">
+          <p className="mt-3 text-sm text-muted-foreground">
             Your account is not currently connected to an active travel
             agency. Please contact your agency administrator.
           </p>
@@ -292,32 +292,32 @@ async function DashboardContent() {
       value: totalCustomers.toLocaleString(),
       description: "Active customers",
       icon: "users",
-      color: "text-blue-400",
-      iconBg: "bg-blue-500/10",
+      color: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-blue-50 dark:bg-blue-500/10",
     },
     {
       title: "Total Itineraries",
       value: totalItineraries.toLocaleString(),
       description: `${monthlyItineraryCount} created this month`,
       icon: "map",
-      color: "text-emerald-400",
-      iconBg: "bg-emerald-500/10",
+      color: "text-emerald-600 dark:text-emerald-400",
+      iconBg: "bg-emerald-50 dark:bg-emerald-500/10",
     },
     {
       title: "Total Quotations",
       value: totalQuotations.toLocaleString(),
       description: `${pendingQuotations} awaiting response`,
       icon: "file-text",
-      color: "text-amber-400",
-      iconBg: "bg-amber-500/10",
+      color: "text-amber-600 dark:text-amber-400",
+      iconBg: "bg-amber-50 dark:bg-amber-500/10",
     },
     {
       title: "Total Invoices",
       value: totalInvoices.toLocaleString(),
       description: `${confirmedQuotations} confirmed quotations`,
       icon: "receipt",
-      color: "text-purple-400",
-      iconBg: "bg-purple-500/10",
+      color: "text-purple-600 dark:text-purple-400",
+      iconBg: "bg-purple-50 dark:bg-purple-500/10",
     },
   ];
 
@@ -349,27 +349,27 @@ async function DashboardContent() {
   ];
 
   return (
-    <main className="min-h-full bg-[#08090D] px-4 py-6 text-slate-100 md:px-7 md:py-8">
-      <div className="mx-auto max-w-[1500px] space-y-7">
+    <main className="min-h-full bg-background px-4 py-7 text-foreground sm:px-6 lg:px-8 lg:py-9">
+      <div className="mx-auto w-full max-w-[1440px] space-y-8">
 
         {/* Header */}
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-5 border-b border-border/80 pb-7 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {agencyName}
             </p>
 
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Welcome back, {firstName}!
             </h1>
 
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Here is what's happening with your travel business.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden rounded-lg border border-[#1E293B] bg-[#10192D] px-4 py-2 text-sm text-slate-300 sm:block">
+            <div className="hidden rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-sm sm:block">
               {formatDate(now)}
             </div>
 
@@ -379,12 +379,12 @@ async function DashboardContent() {
 
         {/* Statistics */}
         <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
               Business Overview
             </h2>
 
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               All time
             </span>
           </div>
@@ -393,19 +393,19 @@ async function DashboardContent() {
             {statCards.map((stat) => (
               <div
                 key={stat.title}
-                className="rounded-xl border border-[#1E293B] bg-[#050914] p-5 transition hover:border-slate-600"
+                className="group rounded-2xl border border-border/90 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-6"
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       {stat.title}
                     </p>
 
-                    <p className="mt-3 text-3xl font-bold tracking-tight text-white">
+                    <p className="mt-4 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                       {stat.value}
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       {stat.description}
                     </p>
                   </div>
@@ -491,49 +491,49 @@ async function DashboardContent() {
 
         {/* Financial Overview */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold text-white">
+          <h2 className="mb-4 text-lg font-semibold text-foreground">
             Financial Overview
           </h2>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-[#1E293B] bg-[#050914] p-5">
-              <p className="text-sm text-slate-400">
+            <div className="rounded-2xl border border-border/90 bg-card p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Total Invoice Value
               </p>
 
-              <p className="mt-3 text-2xl font-bold text-white">
+              <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
                 {formatMoney(totalInvoiceValue, currency)}
               </p>
 
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Excludes cancelled invoices
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#1E293B] bg-[#050914] p-5">
-              <p className="text-sm text-slate-400">
+            <div className="rounded-2xl border border-border/90 bg-card p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Payments Received
               </p>
 
-              <p className="mt-3 text-2xl font-bold text-emerald-400">
+              <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400">
                 {formatMoney(totalAmountPaid, currency)}
               </p>
 
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Total recorded invoice payments
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#1E293B] bg-[#050914] p-5">
-              <p className="text-sm text-slate-400">
+            <div className="rounded-2xl border border-border/90 bg-card p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Outstanding Balance
               </p>
 
-              <p className="mt-3 text-2xl font-bold text-amber-400">
+              <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums text-amber-700 dark:text-amber-400">
                 {formatMoney(outstandingBalance, currency)}
               </p>
 
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Remaining invoice balances
               </p>
             </div>
@@ -541,30 +541,30 @@ async function DashboardContent() {
         </section>
 
         {/* Revenue Chart */}
-        <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-5 md:p-6">
+        <section className="rounded-2xl border border-border/90 bg-card p-5 shadow-sm sm:p-6 lg:p-7">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-lg font-semibold text-white">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">
                 Revenue Overview
               </h2>
 
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Recorded payments over the last six months
               </p>
             </div>
 
             <div className="text-right">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 This month
               </p>
 
-              <p className="text-xl font-bold text-emerald-400">
+              <p className="text-xl font-semibold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400">
                 {formatMoney(revenueThisMonth, currency)}
               </p>
             </div>
           </div>
 
-          <div className="mt-8 grid h-52 grid-cols-6 items-end gap-3 sm:gap-6">
+          <div className="mt-8 grid h-56 grid-cols-6 items-end gap-3 border-b border-border/80 pb-1 sm:gap-6">
             {monthlyRevenue.map((month) => {
               const height =
                 month.amount > 0
@@ -580,16 +580,18 @@ async function DashboardContent() {
                   className="flex h-full flex-col items-center justify-end gap-3"
                 >
                   <div className="flex h-full w-full items-end justify-center">
-                    <div
-                      title={formatMoney(month.amount, currency)}
-                      className="w-full max-w-16 rounded-t-md bg-blue-600 transition-all duration-300 hover:bg-blue-400"
-                      style={{
-                        height: `${height}%`,
-                      }}
-                    />
+                    <div className="flex h-full w-full max-w-16 items-end overflow-hidden rounded-t-lg bg-muted/70">
+                      <div
+                        title={formatMoney(month.amount, currency)}
+                        className="w-full rounded-t-lg bg-primary/85 transition-all duration-300 hover:bg-primary"
+                        style={{
+                          height: `${height}%`,
+                        }}
+                      />
+                    </div>
                   </div>
 
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     {month.label}
                   </span>
                 </div>
@@ -600,7 +602,7 @@ async function DashboardContent() {
 
         {/* Quick Actions */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold text-white">
+          <h2 className="mb-4 text-lg font-semibold text-foreground">
             Quick Actions
           </h2>
 
@@ -609,10 +611,10 @@ async function DashboardContent() {
               <Link
                 key={action.title}
                 href={action.href}
-                className="group rounded-xl border border-[#1E293B] bg-[#050914] p-4 transition hover:border-blue-500/60 hover:bg-[#10192D]"
+                className="group rounded-2xl border border-border/90 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <span className="text-lg">
                       {action.icon === "map" && "⌖"}
                       {action.icon === "file-text" && "▤"}
@@ -621,16 +623,16 @@ async function DashboardContent() {
                     </span>
                   </div>
 
-                  <span className="text-slate-500 transition group-hover:translate-x-1 group-hover:text-blue-400">
+                  <span className="text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary">
                     →
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-semibold text-white">
+                <h3 className="mt-5 font-semibold tracking-tight text-foreground">
                   {action.title}
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {action.description}
                 </p>
               </Link>
@@ -642,54 +644,54 @@ async function DashboardContent() {
         <DocumentsManagementTable />
 
         {/* Recent Invoices */}
-        <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
-          <div className="flex items-center justify-between border-b border-[#1E293B] px-5 py-4">
+        <section className="overflow-hidden rounded-2xl border border-border/90 bg-card shadow-sm">
+          <div className="flex items-center justify-between border-b border-border px-5 py-5 sm:px-6">
             <div>
-              <h2 className="font-semibold text-white">
+              <h2 className="font-semibold text-foreground">
                 Recent Invoices
               </h2>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Latest customer invoices
               </p>
             </div>
 
             <Link
               href="/dashboard/invoices"
-              className="text-xs font-medium text-blue-400 hover:text-blue-300"
+              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
             >
               View all →
             </Link>
           </div>
 
           {recentInvoices.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-slate-400">
+            <p className="px-5 py-10 text-center text-sm text-muted-foreground">
               No invoices created yet.
             </p>
           ) : (
-            <div className="divide-y divide-[#1E293B]">
+            <div className="divide-y divide-border">
               {recentInvoices.map((invoice) => (
                 <Link
                   key={invoice.id}
                   href={`/dashboard/invoices/${invoice.id}`}
-                  className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-[#10192D]"
+                  className="flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-accent/70 sm:px-6"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-white">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {invoice.invoiceNumber}
                     </p>
 
-                    <p className="mt-1 truncate text-xs text-slate-400">
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
                       {invoice.customerName}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {formatDate(invoice.issueDate)}
                     </p>
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-foreground">
                       {formatMoney(
                         Number(invoice.totalAmount),
                         invoice.currencyCode
@@ -709,8 +711,8 @@ async function DashboardContent() {
         </section>
 
         {/* Footer */}
-        <div className="border-t border-[#1E293B] pt-5 text-center">
-          <p className="text-xs text-slate-500">
+        <div className="border-t border-border/80 pt-6 text-center">
+          <p className="text-xs text-muted-foreground">
             {agencyName} · Travel Agency Management System
           </p>
         </div>
@@ -721,24 +723,24 @@ async function DashboardContent() {
 
 function DashboardLoading() {
   return (
-    <main className="min-h-screen bg-[#08090D] p-6 text-slate-100">
+    <main className="min-h-screen bg-background p-6 text-foreground">
       <div className="mx-auto max-w-[1500px] animate-pulse space-y-6">
-        <div className="h-10 w-64 rounded-lg bg-[#10192D]" />
+        <div className="h-10 w-64 rounded-lg bg-secondary" />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-36 rounded-xl border border-[#1E293B] bg-[#050914]"
+              className="h-36 rounded-xl border border-border bg-card"
             />
           ))}
         </div>
 
-        <div className="h-64 rounded-xl border border-[#1E293B] bg-[#050914]" />
+        <div className="h-64 rounded-xl border border-border bg-card" />
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-          <div className="h-64 rounded-xl border border-[#1E293B] bg-[#050914]" />
-          <div className="h-64 rounded-xl border border-[#1E293B] bg-[#050914]" />
+          <div className="h-64 rounded-xl border border-border bg-card" />
+          <div className="h-64 rounded-xl border border-border bg-card" />
         </div>
       </div>
     </main>

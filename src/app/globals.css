@@ -5,50 +5,56 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ==================================================
+   DESIGN TOKENS
+================================================== */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-geist-sans);
 
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
 
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
   --color-destructive: var(--destructive);
 
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -56,128 +62,155 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* --------------------------------------------------
-   DARK NAVY THEME - DEFAULT
--------------------------------------------------- */
+/* ==================================================
+   LIGHT MODE
+================================================== */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --background: #08090d;
-  --foreground: #f8fafc;
+  --background: #F7F8FC;
+  --foreground: #172033;
 
-  --card: #050914;
-  --card-foreground: #f8fafc;
+  --card: #FFFFFF;
+  --card-foreground: #172033;
 
-  --popover: #080d19;
-  --popover-foreground: #f8fafc;
+  --popover: #FFFFFF;
+  --popover-foreground: #172033;
 
-  --primary: #1760f5;
-  --primary-foreground: #ffffff;
+  --primary: #2563EB;
+  --primary-foreground: #FFFFFF;
 
-  --secondary: #10192d;
-  --secondary-foreground: #e2e8f0;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #334155;
 
-  --muted: #10192d;
-  --muted-foreground: #94a3b8;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
 
-  --accent: #14213b;
-  --accent-foreground: #f8fafc;
+  --accent: #EFF6FF;
+  --accent-foreground: #1D4ED8;
 
-  --destructive: #ef4444;
+  --destructive: #DC2626;
 
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #1760f5;
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #3B82F6;
 
-  --chart-1: #1760f5;
-  --chart-2: #06b6d4;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #a78bfa;
+  --chart-1: #2563EB;
+  --chart-2: #0D9488;
+  --chart-3: #16A34A;
+  --chart-4: #D97706;
+  --chart-5: #9333EA;
 
   --radius: 0.75rem;
 
-  --sidebar: #050914;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #1760f5;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #10192d;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #1760f5;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #475569;
+  --sidebar-primary: #2563EB;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EFF6FF;
+  --sidebar-accent-foreground: #1D4ED8;
+  --sidebar-border: #E8EDF4;
+  --sidebar-ring: #3B82F6;
+
+  --scrollbar-track: #F1F5F9;
+  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-thumb-hover: #94A3B8;
 }
 
-/* Keep dark mode consistent with the default application theme. */
+/* ==================================================
+   DARK MODE — SOFT NAVY
+================================================== */
 
 .dark {
   color-scheme: dark;
 
-  --background: #08090d;
-  --foreground: #f8fafc;
+  --background: #111827;
+  --foreground: #F1F5F9;
 
-  --card: #050914;
-  --card-foreground: #f8fafc;
+  --card: #1B2638;
+  --card-foreground: #F1F5F9;
 
-  --popover: #080d19;
-  --popover-foreground: #f8fafc;
+  --popover: #202D40;
+  --popover-foreground: #F1F5F9;
 
-  --primary: #1760f5;
-  --primary-foreground: #ffffff;
+  --primary: #60A5FA;
+  --primary-foreground: #0B1220;
 
-  --secondary: #10192d;
-  --secondary-foreground: #e2e8f0;
+  --secondary: #253247;
+  --secondary-foreground: #E2E8F0;
 
-  --muted: #10192d;
-  --muted-foreground: #94a3b8;
+  --muted: #253247;
+  --muted-foreground: #A3B1C6;
 
-  --accent: #14213b;
-  --accent-foreground: #f8fafc;
+  --accent: #293D5B;
+  --accent-foreground: #DBEAFE;
 
-  --destructive: #ef4444;
+  --destructive: #F87171;
 
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #1760f5;
+  --border: #334155;
+  --input: #475569;
+  --ring: #60A5FA;
 
-  --chart-1: #1760f5;
-  --chart-2: #06b6d4;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #a78bfa;
+  --chart-1: #60A5FA;
+  --chart-2: #2DD4BF;
+  --chart-3: #4ADE80;
+  --chart-4: #FBBF24;
+  --chart-5: #C4B5FD;
 
-  --sidebar: #050914;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #1760f5;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #10192d;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #1760f5;
+  --sidebar: #172235;
+  --sidebar-foreground: #CBD5E1;
+  --sidebar-primary: #60A5FA;
+  --sidebar-primary-foreground: #0B1220;
+  --sidebar-accent: #253750;
+  --sidebar-accent-foreground: #DBEAFE;
+  --sidebar-border: #2B3A50;
+  --sidebar-ring: #60A5FA;
+
+  --scrollbar-track: #111827;
+  --scrollbar-thumb: #475569;
+  --scrollbar-thumb-hover: #64748B;
 }
 
-/* --------------------------------------------------
+/* ==================================================
    GLOBAL BASE STYLES
--------------------------------------------------- */
+================================================== */
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    @apply border-border;
   }
 
   html {
-    @apply font-sans;
-    color-scheme: dark;
+    min-height: 100%;
+    font-family: var(--font-geist-sans), sans-serif;
     background: var(--background);
+    color: var(--foreground);
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-background text-foreground;
     min-height: 100vh;
-    background-color: var(--background);
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
   }
 
   button,
@@ -196,21 +229,30 @@
   input::placeholder,
   textarea::placeholder {
     color: var(--muted-foreground);
+    opacity: 0.85;
   }
 
   select option {
-    background-color: #10192d;
-    color: #f8fafc;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 
   ::selection {
-    background: #1760f5;
-    color: #ffffff;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #334155 #08090d;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   *::-webkit-scrollbar {
@@ -219,44 +261,99 @@
   }
 
   *::-webkit-scrollbar-track {
-    background: #08090d;
+    background: var(--scrollbar-track);
   }
 
   *::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 10px;
+    background: var(--scrollbar-thumb);
+    border-radius: 20px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: var(--scrollbar-thumb-hover);
   }
 }
 
-/* --------------------------------------------------
-   REUSABLE DESIGN UTILITIES
--------------------------------------------------- */
+/* ==================================================
+   REUSABLE DESIGN COMPONENTS
+================================================== */
 
 @layer components {
   .app-card {
-    @apply rounded-xl border border-border bg-card text-card-foreground shadow-sm;
+    @apply rounded-xl border bg-card text-card-foreground shadow-sm;
+    border-color: var(--border);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
   }
 
   .app-input {
-    @apply w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none transition;
-    @apply placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20;
+    @apply w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition;
+    background: var(--card);
+    color: var(--foreground);
+    border-color: var(--input);
+  }
+
+  .app-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .app-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
   }
 
   .app-button-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition;
-    @apply hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .app-button-primary:hover {
+    opacity: 0.9;
   }
 
   .app-button-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm font-medium text-secondary-foreground transition;
-    @apply hover:bg-accent;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border-color: var(--border);
+  }
+
+  .app-button-secondary:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
 
   .app-page-container {
-    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8;
+  }
+
+  .app-page-title {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl;
+    color: var(--foreground);
+  }
+
+  .app-page-description {
+    @apply mt-1 text-sm;
+    color: var(--muted-foreground);
+  }
+
+  .app-section-title {
+    @apply text-base font-semibold tracking-tight;
+    color: var(--foreground);
+  }
+}
+
+/* ==================================================
+   REDUCED MOTION
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

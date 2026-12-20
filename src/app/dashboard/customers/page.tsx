@@ -150,19 +150,19 @@ useEffect(() => {
   }, [customers, search, statusFilter]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
+    <div className="mx-auto w-full max-w-7xl space-y-7 pb-10">
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             Workspace
           </p>
 
-          <h1 className="mt-1 text-xl font-bold text-[#F8FAFC] sm:text-2xl">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Customers
           </h1>
 
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Manage your travel agency customers and their information.
           </p>
         </div>
@@ -170,7 +170,7 @@ useEffect(() => {
         {canCreateCustomers && (
           <Link
             href="/dashboard/customers/new"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1760F5] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
           >
             <UserPlus className="h-4 w-4" />
             Add Customer
@@ -180,8 +180,8 @@ useEffect(() => {
 
       {/* Staff Permission Notice */}
       {currentUserRole === "STAFF" && (
-        <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
-          <p className="text-sm text-blue-300">
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+          <p className="text-sm text-primary">
             You can view customer records and create new customers.
             Editing and archiving existing customer records are restricted
             to agency owners and administrators.
@@ -191,20 +191,20 @@ useEffect(() => {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#1E293B] bg-[#050914] p-4">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-[#94A3B8]">Total Customers</p>
-            <Users className="h-4 w-4 text-blue-400" />
+            <p className="text-xs text-muted-foreground">Total Customers</p>
+            <Users className="h-4 w-4 text-primary" />
           </div>
 
-          <p className="mt-3 text-2xl font-bold text-[#F8FAFC]">
+          <p className="mt-3 text-2xl font-bold text-foreground">
             {statistics.total}
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#1E293B] bg-[#050914] p-4">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-[#94A3B8]">Active Customers</p>
+            <p className="text-xs text-muted-foreground">Active Customers</p>
             <UsersRound className="h-4 w-4 text-emerald-400" />
           </div>
 
@@ -213,9 +213,9 @@ useEffect(() => {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#1E293B] bg-[#050914] p-4">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-[#94A3B8]">Archived Customers</p>
+            <p className="text-xs text-muted-foreground">Archived Customers</p>
             <Users className="h-4 w-4 text-amber-400" />
           </div>
 
@@ -226,17 +226,17 @@ useEffect(() => {
       </div>
 
       {/* Search and Filters */}
-      <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-4">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
             <input
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name, email, phone..."
-              className="h-10 w-full rounded-lg border border-[#1E293B] bg-[#10192D] pl-9 pr-3 text-sm text-[#F8FAFC] outline-none placeholder:text-[#64748B] focus:border-[#1760F5]"
+              className="h-10 w-full rounded-xl border border-input bg-background pl-10 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -246,10 +246,10 @@ useEffect(() => {
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                   statusFilter === status
-                    ? "bg-[#1760F5] text-white"
-                    : "border border-[#1E293B] bg-[#10192D] text-[#94A3B8] hover:text-white"
+                    ? "bg-primary text-white"
+                    : "border border-border bg-background text-muted-foreground hover:text-white"
                 }`}
               >
                 {status === "ALL"
@@ -276,7 +276,7 @@ useEffect(() => {
                 Unable to load customers
               </p>
 
-              <p className="mt-1 text-xs text-[#94A3B8]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {error}
               </p>
             </div>
@@ -285,7 +285,7 @@ useEffect(() => {
           <button
             type="button"
             onClick={fetchCustomers}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#1E293B] bg-[#10192D] px-3 text-sm text-[#E2E8F0] hover:bg-[#17243B]"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-foreground hover:bg-muted"
           >
             <RefreshCw className="h-4 w-4" />
             Try Again
@@ -295,14 +295,14 @@ useEffect(() => {
 
       {/* Customer Table */}
       {!error && (
-        <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#050914]">
-          <div className="flex items-center justify-between border-b border-[#1E293B] px-4 py-4">
+        <section className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border px-4 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-[#F8FAFC]">
+              <h2 className="text-sm font-semibold text-foreground">
                 Customer Directory
               </h2>
 
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {filteredCustomers.length} customers found
               </p>
             </div>
@@ -312,7 +312,7 @@ useEffect(() => {
               onClick={fetchCustomers}
               disabled={loading}
               aria-label="Refresh customers"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E293B] bg-[#10192D] text-[#94A3B8] transition-colors hover:text-white disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:text-white disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-4 w-4 ${
@@ -325,23 +325,23 @@ useEffect(() => {
           {loading ? (
             <div className="py-16 text-center">
               <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#1760F5]" />
-              <p className="mt-3 text-sm text-[#94A3B8]">
+              <p className="mt-3 text-sm text-muted-foreground">
                 Loading customers...
               </p>
             </div>
           ) : filteredCustomers.length === 0 ? (
             <div className="px-4 py-16 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#10192D] text-[#64748B]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-background text-muted-foreground">
                 <Users className="h-6 w-6" />
               </div>
 
-              <h3 className="mt-4 text-sm font-semibold text-[#F8FAFC]">
+              <h3 className="mt-4 text-sm font-semibold text-foreground">
                 {search || statusFilter !== "ALL"
                   ? "No matching customers"
                   : "No customers yet"}
               </h3>
 
-              <p className="mx-auto mt-2 max-w-sm text-xs text-[#64748B]">
+              <p className="mx-auto mt-2 max-w-sm text-xs text-muted-foreground">
                 {search || statusFilter !== "ALL"
                   ? "Try changing your search or filter."
                   : "Add your first customer to start creating personalized travel itineraries."}
@@ -352,7 +352,7 @@ useEffect(() => {
                 canCreateCustomers && (
                   <Link
                     href="/dashboard/customers/new"
-                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#1760F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90"
                   >
                     <UserPlus className="h-4 w-4" />
                     Add Your First Customer
@@ -363,7 +363,7 @@ useEffect(() => {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[800px] text-left">
                 <thead>
-                  <tr className="border-b border-[#1E293B] bg-[#080F1E] text-xs text-[#64748B]">
+                  <tr className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                     <th className="px-4 py-3 font-medium">Customer</th>
                     <th className="px-4 py-3 font-medium">Email</th>
                     <th className="px-4 py-3 font-medium">Phone</th>
@@ -379,18 +379,18 @@ useEffect(() => {
                   {filteredCustomers.map((customer) => (
                     <tr
                       key={customer.id}
-                      className="border-b border-[#1E293B]/70 transition-colors last:border-0 hover:bg-[#10192D]/60"
+                      className="border-b border-border/70 transition-colors last:border-0 hover:bg-background/60"
                     >
                       <td className="px-4 py-3">
                         <Link
                           href={`/dashboard/customers/${customer.id}`}
                           className="group flex items-center gap-3"
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-semibold text-blue-400">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                             {customer.firstName.charAt(0).toUpperCase()}
                           </div>
 
-                          <p className="text-sm font-medium text-[#E2E8F0] group-hover:text-blue-400">
+                          <p className="text-sm font-medium text-foreground group-hover:text-primary">
                             {customer.firstName}{" "}
                             {customer.lastName || ""}
                           </p>
@@ -398,21 +398,21 @@ useEffect(() => {
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                        <span className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Mail className="h-3.5 w-3.5 shrink-0" />
                           {customer.email || "—"}
                         </span>
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                        <span className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Phone className="h-3.5 w-3.5 shrink-0" />
                           {customer.phone || "—"}
                         </span>
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                        <span className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Globe className="h-3.5 w-3.5 shrink-0" />
                           {customer.nationality || "—"}
                         </span>
@@ -434,7 +434,7 @@ useEffect(() => {
                         <Link
                           href={`/dashboard/customers/${customer.id}`}
                           aria-label={`View ${customer.firstName}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#10192D] px-3 py-2 text-xs font-medium text-[#CBD5E1] transition hover:border-blue-500/40 hover:text-blue-400"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-[#CBD5E1] transition hover:border-primary/40 hover:text-primary"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           View

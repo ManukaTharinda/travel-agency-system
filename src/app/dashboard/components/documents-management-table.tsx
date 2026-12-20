@@ -153,34 +153,34 @@ function formatStatus(status: string) {
 
 function statusStyle(status: string) {
   const styles: Record<string, string> = {
-    DRAFT: "border-slate-500/20 bg-slate-500/10 text-slate-400",
-    READY: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-    SENT: "border-violet-500/20 bg-violet-500/10 text-violet-400",
+    DRAFT: "border-slate-500/20 bg-slate-500/10 text-muted-foreground",
+    READY: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    SENT: "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-400",
     CONFIRMED:
-      "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-    PAID: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    PAID: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
     PARTIALLY_PAID:
-      "border-amber-500/20 bg-amber-500/10 text-amber-400",
-    OVERDUE: "border-rose-500/20 bg-rose-500/10 text-rose-400",
-    REJECTED: "border-rose-500/20 bg-rose-500/10 text-rose-400",
-    CANCELLED: "border-slate-500/20 bg-slate-500/10 text-slate-400",
-    EXPIRED: "border-orange-500/20 bg-orange-500/10 text-orange-400",
+      "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    OVERDUE: "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+    REJECTED: "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+    CANCELLED: "border-slate-500/20 bg-slate-500/10 text-muted-foreground",
+    EXPIRED: "border-orange-500/20 bg-orange-500/10 text-orange-700 dark:text-orange-400",
   };
 
   return (
     styles[status] ||
-    "border-slate-500/20 bg-slate-500/10 text-slate-400"
+    "border-slate-500/20 bg-slate-500/10 text-muted-foreground"
   );
 }
 
 function documentTypeStyle(type: DocumentType) {
   const styles: Record<DocumentType, string> = {
     ITINERARY:
-      "border-purple-500/20 bg-purple-500/10 text-purple-300",
+      "border-purple-500/20 bg-purple-500/10 text-purple-700 dark:text-purple-700 dark:text-purple-300",
     QUOTATION:
-      "border-blue-500/20 bg-blue-500/10 text-blue-300",
+      "border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-700 dark:text-blue-300",
     INVOICE:
-      "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-700 dark:text-emerald-300",
   };
 
   return styles[type];
@@ -264,13 +264,13 @@ function ActionButton({
 }) {
   const variants = {
     default:
-      "border-[#263449] bg-[#0B1220] text-slate-300 hover:border-[#40516B] hover:bg-[#172235]",
+      "border-border bg-secondary text-foreground hover:border-primary/40 hover:bg-accent",
     blue:
-      "border-blue-500/25 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20",
+      "border-blue-500/25 bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-500/20",
     red:
-      "border-rose-500/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
+      "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20",
     green:
-      "border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20",
+      "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20",
   };
 
   return (
@@ -662,22 +662,22 @@ export default function DocumentsManagementTable() {
 
   return (
     <>
-      <section className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#050914] shadow-xl shadow-black/10">
+      <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-black/[0.03] dark:shadow-black/10">
 
         {/* Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#1E293B] p-5 xl:flex-row xl:items-center">
+        <div className="flex flex-col justify-between gap-4 border-b border-border p-5 xl:flex-row xl:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-400">
                 <FileText className="h-4 w-4" />
               </div>
 
               <div>
-                <h2 className="text-base font-semibold text-[#F8FAFC]">
+                <h2 className="text-base font-semibold text-foreground">
                   Travel Documents
                 </h2>
 
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Manage itineraries, quotations and invoices in one place
                 </p>
               </div>
@@ -685,30 +685,30 @@ export default function DocumentsManagementTable() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-xl border border-[#1E293B] bg-[#080F1D] px-3 py-2.5">
-              <p className="text-[10px] text-slate-500">Itineraries</p>
-              <p className="mt-1 text-lg font-semibold text-purple-300">
+            <div className="rounded-xl border border-border bg-muted/60 px-3 py-2.5">
+              <p className="text-[10px] text-muted-foreground">Itineraries</p>
+              <p className="mt-1 text-lg font-semibold text-purple-700 dark:text-purple-300">
                 {summary.itineraries}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#1E293B] bg-[#080F1D] px-3 py-2.5">
-              <p className="text-[10px] text-slate-500">Quotations</p>
-              <p className="mt-1 text-lg font-semibold text-blue-300">
+            <div className="rounded-xl border border-border bg-muted/60 px-3 py-2.5">
+              <p className="text-[10px] text-muted-foreground">Quotations</p>
+              <p className="mt-1 text-lg font-semibold text-blue-700 dark:text-blue-300">
                 {summary.quotations}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#1E293B] bg-[#080F1D] px-3 py-2.5">
-              <p className="text-[10px] text-slate-500">Invoices</p>
-              <p className="mt-1 text-lg font-semibold text-emerald-300">
+            <div className="rounded-xl border border-border bg-muted/60 px-3 py-2.5">
+              <p className="text-[10px] text-muted-foreground">Invoices</p>
+              <p className="mt-1 text-lg font-semibold text-emerald-700 dark:text-emerald-300">
                 {summary.invoices}
               </p>
             </div>
 
             <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
-              <p className="text-[10px] text-blue-300/70">Total documents</p>
-              <p className="mt-1 text-lg font-semibold text-blue-300">
+              <p className="text-[10px] text-blue-700 dark:text-blue-300/70">Total documents</p>
+              <p className="mt-1 text-lg font-semibold text-blue-700 dark:text-blue-300">
                 {summary.total}
               </p>
             </div>
@@ -716,10 +716,10 @@ export default function DocumentsManagementTable() {
         </div>
 
         {/* Filters */}
-        <div className="space-y-4 border-b border-[#1E293B] p-5">
+        <div className="space-y-4 border-b border-border p-5">
 
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-            <Filter className="h-3.5 w-3.5 text-blue-400" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <Filter className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
             Find and filter documents
           </div>
 
@@ -728,13 +728,13 @@ export default function DocumentsManagementTable() {
             <div className="lg:col-span-4">
               <label
                 htmlFor="documents-search"
-                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+                className="mb-1.5 block text-[11px] font-medium text-muted-foreground"
               >
                 Search documents
               </label>
 
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <input
                   id="documents-search"
@@ -745,7 +745,7 @@ export default function DocumentsManagementTable() {
                     setPage(1);
                   }}
                   placeholder="Reference, customer or email..."
-                  className="h-10 w-full rounded-lg border border-[#263449] bg-[#080F1D] pl-9 pr-3 text-xs text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                  className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-xs text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
                 />
               </div>
             </div>
@@ -753,7 +753,7 @@ export default function DocumentsManagementTable() {
             <div className="lg:col-span-3">
               <label
                 htmlFor="documents-type"
-                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+                className="mb-1.5 block text-[11px] font-medium text-muted-foreground"
               >
                 Document type
               </label>
@@ -766,7 +766,7 @@ export default function DocumentsManagementTable() {
                     setType(event.target.value);
                     setPage(1);
                   }}
-                  className="h-10 w-full appearance-none rounded-lg border border-[#263449] bg-[#080F1D] px-3 pr-9 text-xs text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                  className="h-10 w-full appearance-none rounded-lg border border-border bg-background px-3 pr-9 text-xs text-foreground outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
                 >
                   <option value="ALL">All documents</option>
                   <option value="ITINERARY">Itineraries</option>
@@ -774,14 +774,14 @@ export default function DocumentsManagementTable() {
                   <option value="INVOICE">Invoices</option>
                 </select>
 
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               </div>
             </div>
 
             <div className="lg:col-span-2">
               <label
                 htmlFor="documents-status"
-                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+                className="mb-1.5 block text-[11px] font-medium text-muted-foreground"
               >
                 Status
               </label>
@@ -794,7 +794,7 @@ export default function DocumentsManagementTable() {
                     setStatus(event.target.value);
                     setPage(1);
                   }}
-                  className="h-10 w-full appearance-none rounded-lg border border-[#263449] bg-[#080F1D] px-3 pr-9 text-xs text-white outline-none transition focus:border-blue-500"
+                  className="h-10 w-full appearance-none rounded-lg border border-border bg-background px-3 pr-9 text-xs text-foreground outline-none transition focus:border-blue-500"
                 >
                   <option value="">All statuses</option>
 
@@ -805,14 +805,14 @@ export default function DocumentsManagementTable() {
                   ))}
                 </select>
 
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               </div>
             </div>
 
             <div className="lg:col-span-2">
               <label
                 htmlFor="documents-sort"
-                className="mb-1.5 block text-[11px] font-medium text-slate-400"
+                className="mb-1.5 block text-[11px] font-medium text-muted-foreground"
               >
                 Sort by
               </label>
@@ -825,13 +825,13 @@ export default function DocumentsManagementTable() {
                     setSort(event.target.value);
                     setPage(1);
                   }}
-                  className="h-10 w-full appearance-none rounded-lg border border-[#263449] bg-[#080F1D] px-3 pr-9 text-xs text-white outline-none transition focus:border-blue-500"
+                  className="h-10 w-full appearance-none rounded-lg border border-border bg-background px-3 pr-9 text-xs text-foreground outline-none transition focus:border-blue-500"
                 >
                   <option value="NEWEST">Newest first</option>
                   <option value="OLDEST">Oldest first</option>
                 </select>
 
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               </div>
             </div>
 
@@ -841,7 +841,7 @@ export default function DocumentsManagementTable() {
                 onClick={resetFilters}
                 disabled={!hasActiveFilters}
                 title="Reset filters"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#334155] bg-[#0B1220] px-3 text-xs font-medium text-slate-300 transition hover:border-blue-500/30 hover:bg-blue-500/5 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition hover:border-blue-500/30 hover:bg-blue-500/5 hover:text-blue-700 dark:text-blue-300 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span className="lg:hidden">Reset filters</span>
@@ -851,24 +851,24 @@ export default function DocumentsManagementTable() {
 
           {hasActiveFilters && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] text-muted-foreground">
                 Active filters:
               </span>
 
               {type !== "ALL" && (
-                <span className="rounded-md border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-[10px] text-blue-300">
+                <span className="rounded-md border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-[10px] text-blue-700 dark:text-blue-300">
                   {type}
                 </span>
               )}
 
               {status && (
-                <span className="rounded-md border border-[#334155] bg-[#0B1220] px-2 py-1 text-[10px] text-slate-300">
+                <span className="rounded-md border border-border bg-secondary px-2 py-1 text-[10px] text-foreground">
                   {formatStatus(status)}
                 </span>
               )}
 
               {search.trim() && (
-                <span className="max-w-[200px] truncate rounded-md border border-[#334155] bg-[#0B1220] px-2 py-1 text-[10px] text-slate-300">
+                <span className="max-w-[200px] truncate rounded-md border border-border bg-secondary px-2 py-1 text-[10px] text-foreground">
                   Search: {search}
                 </span>
               )}
@@ -876,7 +876,7 @@ export default function DocumentsManagementTable() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[10px] font-medium text-blue-400 hover:text-blue-300"
+                className="text-[10px] font-medium text-blue-700 dark:text-blue-400 hover:text-blue-700 dark:text-blue-300"
               >
                 Clear all
               </button>
@@ -888,7 +888,7 @@ export default function DocumentsManagementTable() {
         {error && (
           <div
             role="alert"
-            className="mx-5 mt-4 flex items-start gap-2 rounded-lg border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-xs text-rose-300"
+            className="mx-5 mt-4 flex items-start gap-2 rounded-lg border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-xs text-rose-700 dark:text-rose-300"
           >
             <XCircle className="h-4 w-4 shrink-0" />
             {error}
@@ -900,27 +900,27 @@ export default function DocumentsManagementTable() {
           <table className="w-full min-w-[1120px] border-collapse text-left">
 
             <thead>
-              <tr className="border-b border-[#1E293B] bg-[#080F1D]/80 text-[10px] uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-border bg-muted/70 text-[10px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-5 py-4 font-semibold">Reference</th>
                 <th className="px-4 py-4 font-semibold">Type</th>
                 <th className="px-4 py-4 font-semibold">Customer</th>
                 <th className="px-4 py-4 font-semibold">Date</th>
                 <th className="px-4 py-4 font-semibold">Amount</th>
                 <th className="px-4 py-4 font-semibold">Status</th>
-                <th className="sticky right-0 z-20 min-w-[220px] bg-[#080F1D] px-5 py-4 text-right font-semibold shadow-[-12px_0_18px_-14px_rgba(0,0,0,0.9)]">
+                <th className="sticky right-0 z-20 min-w-[220px] bg-secondary px-5 py-4 text-right font-semibold shadow-sm">
                   Actions
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#172235]">
+            <tbody className="divide-y divide-border">
 
               {loading ? (
                 Array.from({ length: 4 }).map((_, index) => (
                   <tr key={index}>
                     {Array.from({ length: 7 }).map((__, cell) => (
                       <td key={cell} className="px-4 py-5">
-                        <div className="h-3 animate-pulse rounded bg-[#172235]" />
+                        <div className="h-3 animate-pulse rounded bg-accent" />
                       </td>
                     ))}
                   </tr>
@@ -928,15 +928,15 @@ export default function DocumentsManagementTable() {
               ) : documents.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-16 text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#263449] bg-[#0B1220] text-slate-500">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-secondary text-muted-foreground">
                       <FileText className="h-5 w-5" />
                     </div>
 
-                    <p className="mt-4 text-sm font-semibold text-slate-300">
+                    <p className="mt-4 text-sm font-semibold text-foreground">
                       No documents found
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Try changing your search or filters.
                     </p>
 
@@ -944,7 +944,7 @@ export default function DocumentsManagementTable() {
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="mt-4 text-xs font-medium text-blue-400 hover:text-blue-300"
+                        className="mt-4 text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-700 dark:text-blue-300"
                       >
                         Clear filters
                       </button>
@@ -974,19 +974,19 @@ export default function DocumentsManagementTable() {
                   return (
                     <tr
                       key={`${document.type}-${document.id}`}
-                      className="group transition-colors hover:bg-[#0B1424]/80"
+                      className="group transition-colors hover:bg-accent/70"
                     >
 
                       {/* Reference */}
                       <td className="px-5 py-4">
                         <Link
                           href={documentLink(document)}
-                          className="text-xs font-semibold text-blue-400 transition hover:text-blue-300"
+                          className="text-xs font-semibold text-blue-700 dark:text-blue-400 transition hover:text-blue-700 dark:text-blue-300"
                         >
                           {document.reference}
                         </Link>
 
-                        <p className="mt-1 max-w-[180px] truncate text-[10px] text-slate-500">
+                        <p className="mt-1 max-w-[180px] truncate text-[10px] text-muted-foreground">
                           {document.title}
                         </p>
                       </td>
@@ -998,23 +998,23 @@ export default function DocumentsManagementTable() {
 
                       {/* Customer */}
                       <td className="px-4 py-4">
-                        <p className="text-xs font-medium text-slate-200">
+                        <p className="text-xs font-medium text-foreground">
                           {document.customer.name || "Unknown customer"}
                         </p>
 
-                        <p className="mt-1 max-w-[170px] truncate text-[10px] text-slate-500">
+                        <p className="mt-1 max-w-[170px] truncate text-[10px] text-muted-foreground">
                           {document.customer.email || "No email"}
                         </p>
                       </td>
 
                       {/* Date */}
                       <td className="px-4 py-4">
-                        <p className="whitespace-nowrap text-xs text-slate-300">
+                        <p className="whitespace-nowrap text-xs text-foreground">
                           {formatDate(document.documentDate)}
                         </p>
 
                         {document.endDate && document.type === "ITINERARY" && (
-                          <p className="mt-1 whitespace-nowrap text-[10px] text-slate-500">
+                          <p className="mt-1 whitespace-nowrap text-[10px] text-muted-foreground">
                             to {formatDate(document.endDate)}
                           </p>
                         )}
@@ -1027,7 +1027,7 @@ export default function DocumentsManagementTable() {
                             {document.amounts.map((amount) => (
                               <p
                                 key={amount.currencyCode}
-                                className="whitespace-nowrap text-xs font-semibold text-slate-200"
+                                className="whitespace-nowrap text-xs font-semibold text-foreground"
                               >
                                 {formatMoney(
                                   amount.amount,
@@ -1037,21 +1037,21 @@ export default function DocumentsManagementTable() {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted-foreground">
                             Not set
                           </span>
                         )}
 
                         {isInvoice && (
                           <div className="mt-1.5 space-y-0.5">
-                            <p className="whitespace-nowrap text-[10px] text-emerald-400">
+                            <p className="whitespace-nowrap text-[10px] text-emerald-700 dark:text-emerald-400">
                               Paid: {formatMoney(
                                 document.amountPaid ?? 0,
                                 document.amounts[0]?.currencyCode ?? "LKR"
                               )}
                             </p>
 
-                            <p className="whitespace-nowrap text-[10px] text-slate-500">
+                            <p className="whitespace-nowrap text-[10px] text-muted-foreground">
                               Balance: {formatMoney(
                                 document.balanceDue ?? 0,
                                 document.amounts[0]?.currencyCode ?? "LKR"
@@ -1068,7 +1068,7 @@ export default function DocumentsManagementTable() {
                         {document.linkedInvoice && (
                           <Link
                             href={`/dashboard/invoices/${document.linkedInvoice.id}`}
-                            className="mt-1.5 block text-[10px] text-emerald-400 hover:text-emerald-300"
+                            className="mt-1.5 block text-[10px] text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:text-emerald-300"
                           >
                             Invoice: {document.linkedInvoice.invoiceNumber}
                           </Link>
@@ -1076,14 +1076,14 @@ export default function DocumentsManagementTable() {
                       </td>
 
                       {/* Actions */}
-                      <td className="sticky right-0 z-10 bg-[#050914] px-4 py-4 text-right shadow-[-12px_0_18px_-14px_rgba(0,0,0,0.9)] transition-colors group-hover:bg-[#0B1424]">
+                      <td className="sticky right-0 z-10 bg-card px-4 py-4 text-right shadow-sm transition-colors group-hover:bg-secondary">
                         <div className="flex items-center justify-end gap-1.5">
 
                           <Link
                             href={documentLink(document)}
                             title="View document"
                             aria-label={`View ${document.reference}`}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#263449] bg-[#0B1220] text-slate-300 transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-700 dark:text-blue-300"
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
@@ -1106,8 +1106,8 @@ export default function DocumentsManagementTable() {
                                 title="Edit document"
                                 className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition ${
                                   canEditDocument(document)
-                                    ? "border-blue-500/25 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20"
-                                    : "cursor-not-allowed border-[#263449] bg-[#0B1220] text-slate-600 opacity-40 pointer-events-none"
+                                    ? "border-blue-500/25 bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-500/20"
+                                    : "cursor-not-allowed border-border bg-secondary text-muted-foreground/70 opacity-40 pointer-events-none"
                                 }`}
                                 aria-disabled={!canEditDocument(document)}
                                 tabIndex={
@@ -1137,7 +1137,7 @@ export default function DocumentsManagementTable() {
                                       }));
                                     }
                                   }}
-                                  className="h-9 max-w-[105px] rounded-lg border border-[#263449] bg-[#080F1D] px-2 text-[10px] text-slate-300 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+                                  className="h-9 max-w-[105px] rounded-lg border border-border bg-background px-2 text-[10px] text-foreground outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                   {(document.type === "ITINERARY"
                                     ? ITINERARY_STATUS_OPTIONS
@@ -1210,30 +1210,30 @@ export default function DocumentsManagementTable() {
         </div>
 
         {/* Mobile status actions */}
-        <div className="border-t border-[#1E293B] px-5 py-3 xl:hidden">
-          <p className="text-[10px] text-slate-500">
+        <div className="border-t border-border px-5 py-3 xl:hidden">
+          <p className="text-[10px] text-muted-foreground">
             On smaller screens, use View to open a document and manage its details there.
           </p>
         </div>
 
         {/* Pagination */}
-        <div className="flex flex-col gap-3 border-t border-[#1E293B] bg-[#080F1D]/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] text-slate-500">
+        <div className="flex flex-col gap-3 border-t border-border bg-muted/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-muted-foreground">
             {pagination && pagination.total > 0 ? (
               <>
                 Showing{" "}
-                <span className="font-semibold text-slate-300">
+                <span className="font-semibold text-foreground">
                   {(pagination.page - 1) * pagination.pageSize + 1}
                 </span>
                 {" – "}
-                <span className="font-semibold text-slate-300">
+                <span className="font-semibold text-foreground">
                   {Math.min(
                     pagination.page * pagination.pageSize,
                     pagination.total
                   )}
                 </span>
                 {" of "}
-                <span className="font-semibold text-slate-300">
+                <span className="font-semibold text-foreground">
                   {pagination.total}
                 </span>
                 {" documents"}
@@ -1248,13 +1248,13 @@ export default function DocumentsManagementTable() {
               type="button"
               disabled={!pagination?.hasPreviousPage || loading}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#263449] bg-[#0B1220] px-3 text-xs font-medium text-slate-300 transition hover:bg-[#172235] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Previous
             </button>
 
-            <span className="min-w-[90px] text-center text-xs text-slate-400">
+            <span className="min-w-[90px] text-center text-xs text-muted-foreground">
               Page {pagination?.page ?? 1} of{" "}
               {pagination?.totalPages ?? 0}
             </span>
@@ -1263,7 +1263,7 @@ export default function DocumentsManagementTable() {
               type="button"
               disabled={!pagination?.hasNextPage || loading}
               onClick={() => setPage((current) => current + 1)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#263449] bg-[#0B1220] px-3 text-xs font-medium text-slate-300 transition hover:bg-[#172235] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" />
@@ -1272,8 +1272,8 @@ export default function DocumentsManagementTable() {
         </div>
 
         {currentUserRole === "STAFF" && (
-          <div className="border-t border-[#1E293B] bg-[#080F1D] px-5 py-3">
-            <p className="text-[10px] text-slate-500">
+          <div className="border-t border-border bg-muted/50 px-5 py-3">
+            <p className="text-[10px] text-muted-foreground">
               You have view-only access. Contact your agency OWNER or ADMIN to edit or cancel documents.
             </p>
           </div>
@@ -1294,18 +1294,18 @@ export default function DocumentsManagementTable() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="share-dialog-title"
-            className="w-full max-w-md rounded-2xl border border-[#263449] bg-[#080F1D] p-5 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3
                   id="share-dialog-title"
-                  className="text-lg font-semibold text-white"
+                  className="text-lg font-semibold text-foreground"
                 >
                   Share document
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {shareDocument.reference} ·{" "}
                   {shareDocument.type === "ITINERARY"
                     ? "Itinerary"
@@ -1319,15 +1319,15 @@ export default function DocumentsManagementTable() {
                 type="button"
                 onClick={() => setShareDocument(null)}
                 aria-label="Close share dialog"
-                className="rounded-lg border border-[#263449] p-2 text-slate-400 transition hover:bg-[#172235] hover:text-white"
+                className="rounded-lg border border-border p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-sm text-muted-foreground">
               Choose how you want to share this document with{" "}
-              <span className="font-medium text-slate-200">
+              <span className="font-medium text-foreground">
                 {shareDocument.customer.name}
               </span>.
             </p>
@@ -1337,59 +1337,59 @@ export default function DocumentsManagementTable() {
                 type="button"
                 disabled={!shareDocument.customer.email}
                 onClick={() => shareByEmail(shareDocument)}
-                className="flex w-full items-center gap-3 rounded-xl border border-[#263449] bg-[#0B1424] p-4 text-left transition hover:border-blue-500/50 hover:bg-[#101D32] disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:border-blue-500/50 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-400">
                   <Mail className="h-5 w-5" />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-white">
+                  <span className="block text-sm font-semibold text-foreground">
                     Email
                   </span>
 
-                  <span className="mt-1 block truncate text-xs text-slate-400">
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
                     {shareDocument.customer.email ||
                       "Customer email address unavailable"}
                   </span>
                 </span>
 
-                <Send className="h-4 w-4 text-slate-500" />
+                <Send className="h-4 w-4 text-muted-foreground" />
               </button>
 
               <button
                 type="button"
                 disabled={!shareDocument.customer.phone}
                 onClick={() => shareByWhatsApp(shareDocument)}
-                className="flex w-full items-center gap-3 rounded-xl border border-[#263449] bg-[#0B1424] p-4 text-left transition hover:border-emerald-500/50 hover:bg-[#101D32] disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:border-emerald-500/50 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <Share2 className="h-5 w-5" />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-white">
+                  <span className="block text-sm font-semibold text-foreground">
                     WhatsApp
                   </span>
 
-                  <span className="mt-1 block truncate text-xs text-slate-400">
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
                     {shareDocument.customer.phone ||
                       "Customer phone number unavailable"}
                   </span>
                 </span>
 
-                <Send className="h-4 w-4 text-slate-500" />
+                <Send className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
 
-            <p className="mt-4 text-[10px] leading-5 text-slate-500">
+            <p className="mt-4 text-[10px] leading-5 text-muted-foreground">
               This opens your email or WhatsApp application with a prepared message. It does not attach a PDF or record successful delivery.
             </p>
 
             <button
               type="button"
               onClick={() => setShareDocument(null)}
-              className="mt-4 w-full rounded-lg border border-[#334155] px-4 py-2.5 text-xs font-medium text-slate-300 transition hover:bg-[#172235]"
+              className="mt-4 w-full rounded-lg border border-border px-4 py-2.5 text-xs font-medium text-foreground transition hover:bg-accent"
             >
               Close
             </button>

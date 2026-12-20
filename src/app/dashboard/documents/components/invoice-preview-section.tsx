@@ -139,410 +139,441 @@ export default function InvoicePreviewSection({
       paymentInstructions
   );
 
+  const statusClass =
+    paymentStatus === "PAID"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : paymentStatus === "PARTIALLY PAID"
+        ? "border-amber-200 bg-amber-50 text-amber-700"
+        : "border-red-200 bg-red-50 text-red-700";
+
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/60">
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+
+      {/* Dashboard Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-muted/40 px-5 py-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-            <Eye size={18} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <Eye size={19} />
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               Invoice Preview
             </h2>
 
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Review invoice information before saving.
             </p>
           </div>
         </div>
 
         <span
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-            paymentStatus === "PAID"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
-              : paymentStatus === "PARTIALLY PAID"
-                ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
-                : "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
-          }`}
+          className={`rounded-full border px-3 py-1.5 text-xs font-semibold tracking-wide ${statusClass}`}
         >
           {paymentStatus}
         </span>
       </div>
 
-      <div className="space-y-6 p-5 sm:p-6">
-        {/* Agency Details */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            {agencyLogoUrl && (
-              <img
-                src={agencyLogoUrl}
-                alt="Agency logo"
-                className="h-14 w-14 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700"
-              />
-            )}
+      {/* Invoice Preview Area */}
+      <div className="bg-muted/30 p-3 sm:p-5 lg:p-6">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm">
 
+          <div className="space-y-6 p-5 sm:p-8">
+
+            {/* Agency and Invoice Header */}
+            <div className="flex flex-wrap items-start justify-between gap-5">
+              <div className="flex min-w-0 items-start gap-3">
+                {agencyLogoUrl && (
+                  <img
+                    src={agencyLogoUrl}
+                    alt="Agency logo"
+                    className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1"
+                  />
+                )}
+
+                <div className="min-w-0">
+                  <p className="text-lg font-bold tracking-tight text-slate-900">
+                    {agencyName || "Your Travel Agency"}
+                  </p>
+
+                  {agencyAddress && (
+                    <p className="mt-2 max-w-xs whitespace-pre-wrap text-xs leading-5 text-slate-500">
+                      {agencyAddress}
+                    </p>
+                  )}
+
+                  {agencyEmail && (
+                    <p className="mt-1 break-all text-xs text-slate-500">
+                      {agencyEmail}
+                    </p>
+                  )}
+
+                  {agencyPhone && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      {agencyPhone}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="min-w-[150px] text-left sm:text-right">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
+                  Invoice
+                </p>
+
+                <h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                  {invoiceNumber || "New Invoice"}
+                </h3>
+
+                <span className="mt-3 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-bold tracking-wider text-slate-600">
+                  {paymentStatus}
+                </span>
+              </div>
+            </div>
+
+            <div className="h-px bg-slate-200" />
+
+            {/* Invoice Dates */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <CalendarDays size={14} />
+                  Issue Date
+                </div>
+
+                <p className="mt-3 font-semibold text-slate-900">
+                  {formatDate(issueDate)}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <CalendarDays size={14} />
+                  Payment Due Date
+                </div>
+
+                <p className="mt-3 font-semibold text-slate-900">
+                  {formatDate(dueDate)}
+                </p>
+              </div>
+            </div>
+
+            {/* Customer and Travel Details */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <UserRound size={15} />
+                  Bill To
+                </div>
+
+                <p className="font-semibold text-slate-900">
+                  {customer
+                    ? `${customer.firstName} ${customer.lastName ?? ""}`.trim()
+                    : "No customer selected"}
+                </p>
+
+                {customer?.email && (
+                  <p className="mt-2 break-all text-xs text-slate-500">
+                    {customer.email}
+                  </p>
+                )}
+
+                {customer?.phone && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    {customer.phone}
+                  </p>
+                )}
+
+                {customer?.address && (
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    {customer.address}
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <MapPin size={15} />
+                  Travel Details
+                </div>
+
+                <p className="font-semibold text-slate-900">
+                  {itinerary?.title || "No itinerary selected"}
+                </p>
+
+                {itinerary && (
+                  <>
+                    <p className="mt-2 text-xs text-slate-500">
+                      {itinerary.destination || "Destination not specified"}
+                    </p>
+
+                    <p className="mt-2 text-xs text-slate-500">
+                      {formatDate(itinerary.startDate)} –{" "}
+                      {formatDate(itinerary.endDate)}
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Invoice Breakdown */}
             <div>
-              <p className="text-lg font-bold text-slate-900 dark:text-white">
-                {agencyName || "Your Travel Agency"}
-              </p>
+              <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-800">
+                Invoice Breakdown
+              </h4>
 
-              {agencyAddress && (
-                <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
-                  {agencyAddress}
-                </p>
-              )}
+              <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full min-w-[520px] text-left text-sm">
+                  <thead className="bg-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3">Description</th>
+                      <th className="px-4 py-3 text-right">Qty</th>
+                      <th className="px-4 py-3 text-right">
+                        Unit Price
+                      </th>
+                      <th className="px-4 py-3 text-right">Total</th>
+                    </tr>
+                  </thead>
 
-              {agencyEmail && (
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {agencyEmail}
-                </p>
-              )}
+                  <tbody className="divide-y divide-slate-200">
+                    {items.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-slate-900">
+                            {item.name || "Untitled item"}
+                          </p>
 
-              {agencyPhone && (
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {agencyPhone}
-                </p>
-              )}
-            </div>
-          </div>
+                          {item.description && (
+                            <p className="mt-1 text-xs leading-5 text-slate-500">
+                              {item.description}
+                            </p>
+                          )}
+                        </td>
 
-          <div className="text-right">
-            <p className="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">
-              Invoice
-            </p>
+                        <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                          {item.quantity}
+                        </td>
 
-            <h3 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-              {invoiceNumber || "New Invoice"}
-            </h3>
-          </div>
-        </div>
+                        <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                          {formatMoney(item.unitPrice, currencyCode)}
+                        </td>
 
-        {/* Invoice Dates */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Issue Date
-            </p>
+                        <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900">
+                          {formatMoney(item.lineTotal, currencyCode)}
+                        </td>
+                      </tr>
+                    ))}
 
-            <p className="mt-2 font-semibold text-slate-900 dark:text-white">
-              {formatDate(issueDate)}
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Payment Due Date
-            </p>
-
-            <p className="mt-2 font-semibold text-slate-900 dark:text-white">
-              {formatDate(dueDate)}
-            </p>
-          </div>
-        </div>
-
-        {/* Customer and Travel Details */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <UserRound size={15} />
-              Bill To
+                    {items.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="px-4 py-10 text-center text-sm text-slate-500"
+                        >
+                          No invoice items added yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <p className="font-semibold text-slate-900 dark:text-white">
-              {customer
-                ? `${customer.firstName} ${customer.lastName ?? ""}`.trim()
-                : "No customer selected"}
-            </p>
+            {/* Financial Summary */}
+            <div className="flex justify-end">
+              <div className="w-full space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:max-w-sm">
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="text-slate-500">
+                    Subtotal
+                  </span>
 
-            {customer?.email && (
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {customer.email}
-              </p>
-            )}
+                  <span className="font-medium tabular-nums text-slate-900">
+                    {formatMoney(subtotal, currencyCode)}
+                  </span>
+                </div>
 
-            {customer?.phone && (
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {customer.phone}
-              </p>
-            )}
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="text-slate-500">
+                    Discount
+                  </span>
 
-            {customer?.address && (
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {customer.address}
-              </p>
-            )}
-          </div>
+                  <span className="font-medium tabular-nums text-red-600">
+                    -{formatMoney(safeDiscount, currencyCode)}
+                  </span>
+                </div>
 
-          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <MapPin size={15} />
-              Travel Details
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="text-slate-500">
+                    Tax ({safeTaxRate}%)
+                  </span>
+
+                  <span className="font-medium tabular-nums text-slate-900">
+                    {formatMoney(taxAmount, currencyCode)}
+                  </span>
+                </div>
+
+                <div className="border-t border-slate-200 pt-3">
+                  <div className="flex justify-between gap-4">
+                    <span className="font-bold text-slate-900">
+                      Total Invoice Amount
+                    </span>
+
+                    <span className="text-lg font-bold tabular-nums text-blue-700">
+                      {formatMoney(totalAmount, currencyCode)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="text-slate-500">
+                    Amount Paid
+                  </span>
+
+                  <span className="font-medium tabular-nums text-emerald-600">
+                    -{formatMoney(safeAmountPaid, currencyCode)}
+                  </span>
+                </div>
+
+                <div className="border-t border-slate-200 pt-3">
+                  <div className="flex justify-between gap-4">
+                    <span className="font-bold text-slate-900">
+                      Balance Due
+                    </span>
+
+                    <span className="text-xl font-bold tabular-nums text-red-600">
+                      {formatMoney(balanceDue, currencyCode)}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <p className="font-semibold text-slate-900 dark:text-white">
-              {itinerary?.title || "No itinerary selected"}
-            </p>
+            {/* Bank and Payment Details */}
+            {hasBankDetails && (
+              <div className="border-t border-slate-200 pt-6">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600">
+                    <Building2 size={17} />
+                  </div>
 
-            {itinerary && (
-              <>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {itinerary.destination || "Destination not specified"}
-                </p>
+                  <h4 className="text-sm font-bold text-slate-800">
+                    Bank & Payment Details
+                  </h4>
+                </div>
 
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  {formatDate(itinerary.startDate)} –{" "}
-                  {formatDate(itinerary.endDate)}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {bankName && (
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Bank Name
+                        </p>
 
-        {/* Invoice Items */}
-        <div>
-          <h4 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
-            Invoice Breakdown
-          </h4>
+                        <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                          {bankName}
+                        </p>
+                      </div>
+                    )}
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Description</th>
-                  <th className="px-4 py-3 text-right font-medium">Qty</th>
-                  <th className="px-4 py-3 text-right font-medium">
-                    Unit Price
-                  </th>
-                  <th className="px-4 py-3 text-right font-medium">Total</th>
-                </tr>
-              </thead>
+                    {bankBranch && (
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Branch
+                        </p>
 
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900 dark:text-white">
-                        {item.name || "Untitled item"}
+                        <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                          {bankBranch}
+                        </p>
+                      </div>
+                    )}
+
+                    {accountName && (
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Account Name
+                        </p>
+
+                        <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                          {accountName}
+                        </p>
+                      </div>
+                    )}
+
+                    {accountNumber && (
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Account Number
+                        </p>
+
+                        <p className="mt-1 break-all text-sm font-semibold text-slate-900">
+                          {accountNumber}
+                        </p>
+                      </div>
+                    )}
+
+                    {swiftCode && (
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          SWIFT Code
+                        </p>
+
+                        <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                          {swiftCode}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {paymentInstructions && (
+                    <div className="mt-4 border-t border-slate-200 pt-4">
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Payment Instructions
                       </p>
 
-                      {item.description && (
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                          {item.description}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="px-4 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">
-                      {item.quantity}
-                    </td>
-
-                    <td className="px-4 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">
-                      {formatMoney(item.unitPrice, currencyCode)}
-                    </td>
-
-                    <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-white">
-                      {formatMoney(item.lineTotal, currencyCode)}
-                    </td>
-                  </tr>
-                ))}
-
-                {items.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-8 text-center text-sm text-slate-500"
-                    >
-                      No invoice items added yet.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Financial Summary */}
-        <div className="flex justify-end">
-          <div className="w-full space-y-3 sm:max-w-xs">
-            <div className="flex justify-between gap-4 text-sm">
-              <span className="text-slate-500 dark:text-slate-400">
-                Subtotal
-              </span>
-
-              <span className="font-medium tabular-nums text-slate-900 dark:text-white">
-                {formatMoney(subtotal, currencyCode)}
-              </span>
-            </div>
-
-            <div className="flex justify-between gap-4 text-sm">
-              <span className="text-slate-500 dark:text-slate-400">
-                Discount
-              </span>
-
-              <span className="font-medium tabular-nums text-red-600 dark:text-red-400">
-                -{formatMoney(safeDiscount, currencyCode)}
-              </span>
-            </div>
-
-            <div className="flex justify-between gap-4 text-sm">
-              <span className="text-slate-500 dark:text-slate-400">
-                Tax ({safeTaxRate}%)
-              </span>
-
-              <span className="font-medium tabular-nums text-slate-900 dark:text-white">
-                {formatMoney(taxAmount, currencyCode)}
-              </span>
-            </div>
-
-            <div className="flex justify-between gap-4 border-t border-slate-200 pt-3 dark:border-slate-800">
-              <span className="font-semibold text-slate-900 dark:text-white">
-                Total Invoice Amount
-              </span>
-
-              <span className="text-lg font-bold tabular-nums text-blue-600 dark:text-blue-400">
-                {formatMoney(totalAmount, currencyCode)}
-              </span>
-            </div>
-
-            <div className="flex justify-between gap-4 text-sm">
-              <span className="text-slate-500 dark:text-slate-400">
-                Amount Paid
-              </span>
-
-              <span className="font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
-                -{formatMoney(safeAmountPaid, currencyCode)}
-              </span>
-            </div>
-
-            <div className="flex justify-between gap-4 border-t border-slate-200 pt-3 dark:border-slate-800">
-              <span className="font-semibold text-slate-900 dark:text-white">
-                Balance Due
-              </span>
-
-              <span className="text-lg font-bold tabular-nums text-red-600 dark:text-red-400">
-                {formatMoney(balanceDue, currencyCode)}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bank Details */}
-        {hasBankDetails && (
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-            <div className="mb-4 flex items-center gap-2">
-              <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-                <Building2 size={17} />
-              </div>
-
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Bank & Payment Details
-              </h4>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {bankName && (
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Bank Name
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
-                      {bankName}
-                    </p>
-                  </div>
-                )}
-
-                {bankBranch && (
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Branch
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
-                      {bankBranch}
-                    </p>
-                  </div>
-                )}
-
-                {accountName && (
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Account Name
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
-                      {accountName}
-                    </p>
-                  </div>
-                )}
-
-                {accountNumber && (
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Account Number
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
-                      {accountNumber}
-                    </p>
-                  </div>
-                )}
-
-                {swiftCode && (
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      SWIFT Code
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
-                      {swiftCode}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {paymentInstructions && (
-                <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700">
-                  <p className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Payment Instructions
-                  </p>
-
-                  <p className="whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-300">
-                    {paymentInstructions}
-                  </p>
+                      <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                        {paymentInstructions}
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
+
+            {/* Additional Notes */}
+            {notes && (
+              <div className="border-t border-slate-200 pt-5">
+                <h4 className="mb-2 text-sm font-bold text-slate-800">
+                  Additional Notes
+                </h4>
+
+                <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                  {notes}
+                </p>
+              </div>
+            )}
+
+            {/* Payment Terms */}
+            {paymentTerms && (
+              <div className="border-t border-slate-200 pt-5">
+                <h4 className="mb-2 text-sm font-bold text-slate-800">
+                  Payment Terms
+                </h4>
+
+                <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                  {paymentTerms}
+                </p>
+              </div>
+            )}
+
+            {/* Document Footer */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400">
+              <CreditCard size={14} />
+
+              <span>
+                This is an invoice preview. It is not yet an issued document.
+              </span>
             </div>
           </div>
-        )}
-
-        {/* Notes */}
-        {notes && (
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-            <h4 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
-              Additional Notes
-            </h4>
-
-            <p className="whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-400">
-              {notes}
-            </p>
-          </div>
-        )}
-
-        {/* Payment Terms */}
-        {paymentTerms && (
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-            <h4 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
-              Payment Terms
-            </h4>
-
-            <p className="whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-400">
-              {paymentTerms}
-            </p>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-400 dark:border-slate-800">
-          <CreditCard size={14} />
-          This is an invoice preview. It is not yet an issued document.
         </div>
       </div>
     </section>

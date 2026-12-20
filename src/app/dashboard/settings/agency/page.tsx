@@ -71,7 +71,7 @@ function FormField({
     <div className="space-y-2">
       <label
         htmlFor={name}
-        className="block text-sm font-medium text-slate-300"
+        className="block text-sm font-medium text-foreground"
       >
         {label}
       </label>
@@ -280,7 +280,7 @@ export default function AgencyProfilePage() {
     return (
       <div className="app-page-container">
         <div className="app-card rounded-xl p-8">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted-foreground">
             Loading agency settings...
           </p>
         </div>
@@ -291,13 +291,13 @@ export default function AgencyProfilePage() {
   const canEdit = role === "OWNER" || role === "ADMIN";
 
   return (
-    <div className="app-page-container space-y-6">
+    <div className="app-page-container space-y-7">
       <div>
-        <p className="text-sm text-blue-400">Settings</p>
-        <h1 className="mt-1 text-2xl font-semibold text-white">
+        <p className="text-sm text-primary">Settings</p>
+        <h1 className="mt-1 text-2xl font-semibold text-foreground">
           Agency Profile
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-muted-foreground">
           Manage your travel agency information and business contact details.
         </p>
       </div>
@@ -323,12 +323,12 @@ export default function AgencyProfilePage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Company Information */}
-        <section className="app-card space-y-5 rounded-xl p-6">
+        <section className="app-card space-y-6 rounded-2xl p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-foreground">
               Company Information
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Basic details about your travel agency.
             </p>
           </div>
@@ -386,19 +386,19 @@ export default function AgencyProfilePage() {
           </div>
 
           {/* Logo Upload and Preview */}
-          <div className="space-y-3 border-t border-slate-800 pt-5">
+          <div className="space-y-4 border-t border-border pt-6">
             <div>
-              <h3 className="text-sm font-medium text-white">
+              <h3 className="text-sm font-medium text-foreground">
                 Company Logo
               </h3>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Select your logo, adjust its crop and rotation, then upload it.
                 PNG, JPG or WebP, maximum 2 MB.
               </p>
             </div>
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-28 w-40 items-center justify-center overflow-hidden rounded-lg border border-slate-700 bg-slate-950 p-3">
+              <div className="flex h-28 w-40 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40 p-3">
                 {form.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -407,7 +407,7 @@ export default function AgencyProfilePage() {
                     className="max-h-full max-w-full object-contain"
                   />
                 ) : (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     No logo uploaded
                   </span>
                 )}
@@ -434,12 +434,12 @@ export default function AgencyProfilePage() {
                   </button>
 
                   {uploadingLogo && (
-                    <p className="text-xs text-blue-400">
+                    <p className="text-xs text-primary">
                       Uploading edited logo...
                     </p>
                   )}
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Your edited logo will be saved automatically.
                   </p>
                 </div>
@@ -450,7 +450,7 @@ export default function AgencyProfilePage() {
           <div className="space-y-2">
             <label
               htmlFor="description"
-              className="block text-sm font-medium text-slate-300"
+              className="block text-sm font-medium text-foreground"
             >
               Company Description
             </label>
@@ -469,12 +469,12 @@ export default function AgencyProfilePage() {
         </section>
 
         {/* Business Address */}
-        <section className="app-card space-y-5 rounded-xl p-6">
+        <section className="app-card space-y-6 rounded-2xl p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-foreground">
               Business Address
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Your agency's registered or business address.
             </p>
           </div>
@@ -523,12 +523,12 @@ export default function AgencyProfilePage() {
         </section>
 
         {/* Social Media */}
-        <section className="app-card space-y-5 rounded-xl p-6">
+        <section className="app-card space-y-6 rounded-2xl p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-foreground">
               Social Media Links
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Add your agency's social media profile links.
             </p>
           </div>
@@ -574,7 +574,7 @@ export default function AgencyProfilePage() {
 
         {/* Save */}
         {canEdit && (
-          <div className="flex justify-end">
+          <div className="sticky bottom-4 z-20 flex justify-end rounded-xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur">
             <button
               type="submit"
               disabled={saving || uploadingLogo || !form.name.trim()}

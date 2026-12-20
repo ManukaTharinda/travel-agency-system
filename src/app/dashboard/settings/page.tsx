@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 const settingsSections = [
@@ -48,54 +47,66 @@ const settingsSections = [
 
 export default function SettingsPage() {
   return (
-    <main className="min-h-full bg-[#08090D] px-4 py-7 text-slate-100 md:px-7">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <p className="text-sm text-slate-400">
-            Workspace / Settings
-          </p>
+    <main className="app-page-container space-y-7">
+      <header className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          Workspace
+        </p>
 
-          <h1 className="mt-2 text-3xl font-bold text-white">
-            Settings
-          </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          Settings
+        </h1>
 
-          <p className="mt-2 text-sm text-slate-400">
-            Manage your agency, account, team and document preferences.
-          </p>
-        </div>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          Manage your agency, account, team and document preferences.
+        </p>
+      </header>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {settingsSections.map((section) => (
-            <Link
-              key={section.title}
-              href={section.href}
-              className="group rounded-xl border border-[#1E293B] bg-[#050914] p-6 transition hover:border-blue-500/60 hover:bg-[#10192D]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10 text-2xl">
-                  {section.icon}
-                </div>
-
-                <span className="text-lg text-slate-500 transition group-hover:translate-x-1 group-hover:text-blue-400">
-                  →
-                </span>
+      <section
+        aria-label="Settings sections"
+        className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-5"
+      >
+        {settingsSections.map((section) => (
+          <Link
+            key={section.title}
+            href={section.href}
+            className="group app-card flex min-h-[220px] flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-2xl">
+                <span aria-hidden="true">{section.icon}</span>
               </div>
 
-              <h2 className="mt-5 text-lg font-semibold text-white">
+              <span
+                aria-hidden="true"
+                className="text-xl text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary"
+              >
+                →
+              </span>
+            </div>
+
+            <div className="mt-5 flex-1">
+              <h2 className="text-base font-semibold text-foreground transition-colors group-hover:text-primary sm:text-lg">
                 {section.title}
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-slate-400">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {section.description}
               </p>
+            </div>
 
-              <p className="mt-5 text-sm font-medium text-blue-400">
-                Manage settings →
-              </p>
-            </Link>
-          ))}
-        </div>
-      </div>
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              Manage settings
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </p>
+          </Link>
+        ))}
+      </section>
     </main>
   );
 }

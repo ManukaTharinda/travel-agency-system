@@ -37,10 +37,10 @@ const currencies = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
+  "w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15";
 
 const labelClass =
-  "mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300";
+  "mb-2 block text-sm font-medium text-foreground";
 
 function formatMoney(value: number, currency: string) {
   try {
@@ -100,28 +100,30 @@ export default function InvoiceFinancialSection({
   );
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950/60 sm:p-6">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-          <Calculator size={18} />
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      {/* Section Header */}
+      <div className="mb-6 flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <Calculator size={19} />
         </div>
 
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
             Invoice Financial Details
           </h2>
 
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             Configure currency, discounts, taxes and payment information.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      {/* Currency, Discount and Tax */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div>
           <label className={labelClass}>
             <span className="inline-flex items-center gap-2">
-              <Coins size={15} />
+              <Coins size={15} className="text-muted-foreground" />
               Currency
             </span>
           </label>
@@ -140,7 +142,9 @@ export default function InvoiceFinancialSection({
         </div>
 
         <div>
-          <label className={labelClass}>Discount Amount</label>
+          <label className={labelClass}>
+            Discount Amount
+          </label>
 
           <input
             type="number"
@@ -154,15 +158,18 @@ export default function InvoiceFinancialSection({
             className={inputClass}
           />
 
-          <p className="mt-1.5 text-xs text-slate-500">
-            Maximum: {formatMoney(safeSubtotal, currencyCode)}
+          <p className="mt-2 text-xs text-muted-foreground">
+            Maximum:{" "}
+            <span className="font-medium text-foreground">
+              {formatMoney(safeSubtotal, currencyCode)}
+            </span>
           </p>
         </div>
 
         <div>
           <label className={labelClass}>
             <span className="inline-flex items-center gap-2">
-              <Percent size={15} />
+              <Percent size={15} className="text-muted-foreground" />
               Tax Rate (%)
             </span>
           </label>
@@ -181,55 +188,84 @@ export default function InvoiceFinancialSection({
             className={inputClass}
           />
 
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-muted-foreground">
             Enter 0 if no tax applies.
           </p>
         </div>
       </div>
 
-      <div className="mt-6">
-        <label className={labelClass}>
-          <span className="inline-flex items-center gap-2">
-            <Wallet size={15} />
+      {/* Payment Input */}
+      <div className="mt-7 rounded-xl border border-border bg-muted/30 p-4 sm:p-5">
+        <div className="mb-4 flex items-center gap-2">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+            <Wallet size={17} />
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">
+              Payment Information
+            </h3>
+
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Record any amount already received from the customer.
+            </p>
+          </div>
+        </div>
+
+        <div className="max-w-md">
+          <label className={labelClass}>
             Amount Already Paid
-          </span>
-        </label>
+          </label>
 
-        <input
-          type="number"
-          min="0"
-          max={totalAmount}
-          step="0.01"
-          value={amountPaid}
-          onChange={(event) =>
-            onAmountPaidChange(Math.max(0, Number(event.target.value)))
-          }
-          className={inputClass}
-        />
+          <input
+            type="number"
+            min="0"
+            max={totalAmount}
+            step="0.01"
+            value={amountPaid}
+            onChange={(event) =>
+              onAmountPaidChange(Math.max(0, Number(event.target.value)))
+            }
+            className={inputClass}
+          />
 
-        <p className="mt-1.5 text-xs text-slate-500">
-          Enter 0 if the customer has not made a payment yet.
-        </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Enter 0 if the customer has not made a payment yet.
+          </p>
+        </div>
       </div>
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
-        <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">
-          Invoice Summary
-        </h3>
+      {/* Invoice Summary */}
+      <div className="mt-7 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">
+              Invoice Summary
+            </h3>
 
-        <div className="space-y-3 text-sm">
+            <p className="mt-1 text-xs text-muted-foreground">
+              Payment and outstanding balance breakdown.
+            </p>
+          </div>
+
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground">
+            <Calculator size={17} />
+          </div>
+        </div>
+
+        <div className="space-y-3.5 text-sm">
           <div className="flex justify-between gap-4">
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-muted-foreground">
               Subtotal
             </span>
 
-            <span className="font-medium tabular-nums text-slate-900 dark:text-white">
+            <span className="font-medium tabular-nums text-foreground">
               {formatMoney(safeSubtotal, currencyCode)}
             </span>
           </div>
 
           <div className="flex justify-between gap-4">
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-muted-foreground">
               Discount
             </span>
 
@@ -239,29 +275,29 @@ export default function InvoiceFinancialSection({
           </div>
 
           <div className="flex justify-between gap-4">
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-muted-foreground">
               Tax ({safeTaxRate}%)
             </span>
 
-            <span className="font-medium tabular-nums text-slate-900 dark:text-white">
+            <span className="font-medium tabular-nums text-foreground">
               {formatMoney(taxAmount, currencyCode)}
             </span>
           </div>
 
-          <div className="border-t border-slate-200 pt-3 dark:border-slate-700">
-            <div className="flex justify-between gap-4">
-              <span className="font-semibold text-slate-900 dark:text-white">
+          <div className="border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-semibold text-foreground">
                 Total Invoice Amount
               </span>
 
-              <span className="text-lg font-bold tabular-nums text-blue-600 dark:text-blue-400">
+              <span className="text-xl font-bold tabular-nums tracking-tight text-primary">
                 {formatMoney(totalAmount, currencyCode)}
               </span>
             </div>
           </div>
 
           <div className="flex justify-between gap-4">
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-muted-foreground">
               Amount Paid
             </span>
 
@@ -270,13 +306,13 @@ export default function InvoiceFinancialSection({
             </span>
           </div>
 
-          <div className="border-t border-slate-200 pt-3 dark:border-slate-700">
-            <div className="flex justify-between gap-4">
-              <span className="font-semibold text-slate-900 dark:text-white">
+          <div className="border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-semibold text-foreground">
                 Balance Due
               </span>
 
-              <span className="text-lg font-bold tabular-nums text-red-600 dark:text-red-400">
+              <span className="text-xl font-bold tabular-nums text-red-600 dark:text-red-400">
                 {formatMoney(balanceDue, currencyCode)}
               </span>
             </div>
@@ -284,11 +320,12 @@ export default function InvoiceFinancialSection({
         </div>
       </div>
 
-      <div className="mt-6 space-y-5">
+      {/* Notes and Payment Terms */}
+      <div className="mt-7 space-y-6">
         <div>
           <label className={labelClass}>
             <span className="inline-flex items-center gap-2">
-              <FileText size={15} />
+              <FileText size={15} className="text-muted-foreground" />
               Additional Notes
             </span>
           </label>
@@ -299,10 +336,10 @@ export default function InvoiceFinancialSection({
             rows={3}
             maxLength={2000}
             placeholder="Add additional information for the customer..."
-            className={`${inputClass} resize-y`}
+            className={`${inputClass} min-h-[100px] resize-y leading-6`}
           />
 
-          <p className="mt-1 text-right text-xs text-slate-400">
+          <p className="mt-2 text-right text-xs text-muted-foreground">
             {notes.length}/2000
           </p>
         </div>
@@ -318,10 +355,10 @@ export default function InvoiceFinancialSection({
             rows={4}
             maxLength={5000}
             placeholder="Enter payment conditions, bank transfer instructions and other payment information..."
-            className={`${inputClass} resize-y`}
+            className={`${inputClass} min-h-[125px] resize-y leading-6`}
           />
 
-          <p className="mt-1 text-right text-xs text-slate-400">
+          <p className="mt-2 text-right text-xs text-muted-foreground">
             {paymentTerms.length}/5000
           </p>
         </div>

@@ -215,19 +215,19 @@ export default function NewCustomerPage() {
   };
 
   const inputClass =
-    "h-10 w-full rounded-lg border border-[#1E293B] bg-[#10192D] px-3 text-sm text-[#F8FAFC] outline-none transition-colors placeholder:text-[#64748B] focus:border-[#1760F5] focus:ring-2 focus:ring-[#1760F5]/10";
+    "h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
   const textareaClass =
-    "w-full resize-y rounded-lg border border-[#1E293B] bg-[#10192D] px-3 py-2.5 text-sm text-[#F8FAFC] outline-none transition-colors placeholder:text-[#64748B] focus:border-[#1760F5] focus:ring-2 focus:ring-[#1760F5]/10";
+    "w-full resize-y rounded-xl border border-input bg-background px-3 py-3 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
   // Permission loading screen
   if (checkingPermission) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
-          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#1760F5]" />
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
 
-          <p className="mt-3 text-sm text-[#94A3B8]">
+          <p className="mt-3 text-sm text-muted-foreground">
             Verifying your permissions...
           </p>
         </div>
@@ -238,8 +238,8 @@ export default function NewCustomerPage() {
   // Permission verification error
   if (permissionError || !currentUserRole) {
     return (
-      <div className="mx-auto w-full max-w-3xl py-10">
-        <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-5">
+      <div className="mx-auto w-full max-w-4xl py-10">
+        <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5">
           <div className="flex items-center gap-2 text-rose-400">
             <AlertCircle className="h-5 w-5" />
 
@@ -248,14 +248,14 @@ export default function NewCustomerPage() {
             </h2>
           </div>
 
-          <p className="mt-2 text-sm text-[#94A3B8]">
+          <p className="mt-2 text-sm text-muted-foreground">
             {permissionError ||
               "Unable to verify your agency permissions."}
           </p>
 
           <Link
             href="/dashboard/customers"
-            className="mt-4 inline-flex text-sm font-medium text-blue-400 hover:text-blue-300"
+            className="mt-4 inline-flex text-sm font-medium text-primary hover:text-blue-300"
           >
             Back to Customers →
           </Link>
@@ -265,29 +265,29 @@ export default function NewCustomerPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 pb-10">
+    <div className="mx-auto w-full max-w-4xl space-y-7 pb-10">
 
       {/* Header */}
       <div>
         <Link
           href="/dashboard/customers"
-          className="mb-3 inline-flex items-center gap-2 text-xs text-[#94A3B8] transition-colors hover:text-white"
+          className="mb-3 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Customers
         </Link>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
             <UserPlus className="h-5 w-5" />
           </div>
 
           <div>
-            <h1 className="text-xl font-bold text-[#F8FAFC]">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Add New Customer
             </h1>
 
-            <p className="mt-1 text-xs text-[#94A3B8]">
+            <p className="mt-1 text-sm text-muted-foreground">
               Register a customer for your travel agency.
             </p>
           </div>
@@ -296,7 +296,7 @@ export default function NewCustomerPage() {
 
       {/* STAFF Permission Notice */}
       {currentUserRole === "STAFF" && (
-        <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
           <p className="text-sm text-blue-300">
             You can create new customer records. Editing and
             archiving existing customers are restricted to
@@ -323,11 +323,11 @@ export default function NewCustomerPage() {
       <form onSubmit={handleSubmit} className="space-y-5">
 
         {/* Personal Information */}
-        <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-4 sm:p-5">
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-center gap-2.5">
-            <User className="h-4 w-4 text-blue-400" />
+            <User className="h-4 w-4 text-primary" />
 
-            <h2 className="text-sm font-semibold text-[#F8FAFC]">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               Personal Information
             </h2>
           </div>
@@ -338,7 +338,7 @@ export default function NewCustomerPage() {
             <div>
               <label
                 htmlFor="firstName"
-                className="mb-2 block text-xs font-medium text-[#CBD5E1]"
+                className="mb-2 block text-xs font-medium text-foreground"
               >
                 First Name <span className="text-rose-400">*</span>
               </label>
@@ -361,7 +361,7 @@ export default function NewCustomerPage() {
             <div>
               <label
                 htmlFor="lastName"
-                className="mb-2 block text-xs font-medium text-[#CBD5E1]"
+                className="mb-2 block text-xs font-medium text-foreground"
               >
                 Last Name
               </label>
@@ -383,9 +383,9 @@ export default function NewCustomerPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 flex items-center gap-2 text-xs font-medium text-[#CBD5E1]"
+                className="mb-2 flex items-center gap-2 text-xs font-medium text-foreground"
               >
-                <Mail className="h-3.5 w-3.5 text-[#64748B]" />
+                <Mail className="h-3.5 w-3.5 text-muted-foreground" />
                 Email Address
               </label>
 
@@ -406,9 +406,9 @@ export default function NewCustomerPage() {
             <div>
               <label
                 htmlFor="phone"
-                className="mb-2 flex items-center gap-2 text-xs font-medium text-[#CBD5E1]"
+                className="mb-2 flex items-center gap-2 text-xs font-medium text-foreground"
               >
-                <Phone className="h-3.5 w-3.5 text-[#64748B]" />
+                <Phone className="h-3.5 w-3.5 text-muted-foreground" />
                 Phone Number
               </label>
 
@@ -429,9 +429,9 @@ export default function NewCustomerPage() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="nationality"
-                className="mb-2 flex items-center gap-2 text-xs font-medium text-[#CBD5E1]"
+                className="mb-2 flex items-center gap-2 text-xs font-medium text-foreground"
               >
-                <Globe className="h-3.5 w-3.5 text-[#64748B]" />
+                <Globe className="h-3.5 w-3.5 text-muted-foreground" />
                 Nationality
               </label>
 
@@ -452,11 +452,11 @@ export default function NewCustomerPage() {
         </section>
 
         {/* Additional Notes */}
-        <section className="rounded-xl border border-[#1E293B] bg-[#050914] p-4 sm:p-5">
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center gap-2.5">
             <StickyNote className="h-4 w-4 text-amber-400" />
 
-            <h2 className="text-sm font-semibold text-[#F8FAFC]">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               Additional Notes
             </h2>
           </div>
@@ -473,16 +473,16 @@ export default function NewCustomerPage() {
             className={textareaClass}
           />
 
-          <p className="mt-2 text-right text-xs text-[#64748B]">
+          <p className="mt-2 text-right text-sm text-muted-foreground">
             {form.notes.length}/5000
           </p>
         </section>
 
         {/* Actions */}
-        <section className="flex flex-col-reverse gap-3 rounded-xl border border-[#1E293B] bg-[#050914] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col-reverse gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/dashboard/customers"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#1E293B] bg-[#10192D] px-5 text-sm font-medium text-[#CBD5E1] transition-colors hover:bg-[#17243B]"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-input bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             Cancel
           </Link>
@@ -490,7 +490,7 @@ export default function NewCustomerPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1760F5] px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>

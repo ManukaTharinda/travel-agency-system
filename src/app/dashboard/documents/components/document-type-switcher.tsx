@@ -14,14 +14,15 @@ export default function DocumentTypeSwitcher({
   onChange,
 }: DocumentTypeSwitcherProps) {
   return (
-    <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-950/60">
+    <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-muted/40 p-2">
       <button
         type="button"
         onClick={() => onChange("quotation")}
-        className={`flex items-center justify-center gap-3 rounded-xl px-4 py-4 text-sm font-semibold transition ${
+        aria-pressed={value === "quotation"}
+        className={`flex items-center justify-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold transition-all duration-200 ${
           value === "quotation"
-            ? "bg-blue-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:bg-card hover:text-foreground"
         }`}
       >
         <FileText size={19} />
@@ -31,10 +32,11 @@ export default function DocumentTypeSwitcher({
       <button
         type="button"
         onClick={() => onChange("invoice")}
-        className={`flex items-center justify-center gap-3 rounded-xl px-4 py-4 text-sm font-semibold transition ${
+        aria-pressed={value === "invoice"}
+        className={`flex items-center justify-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold transition-all duration-200 ${
           value === "invoice"
-            ? "bg-blue-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:bg-card hover:text-foreground"
         }`}
       >
         <Receipt size={19} />

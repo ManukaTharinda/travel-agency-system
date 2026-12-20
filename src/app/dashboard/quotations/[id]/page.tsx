@@ -132,17 +132,17 @@ function date(value: string | null) {
 function statusStyle(status: string) {
   switch (status) {
     case "CONFIRMED":
-      return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+      return "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-700 dark:text-emerald-300";
     case "SENT":
-      return "bg-blue-500/10 text-blue-400 border-blue-500/20";
+      return "bg-blue-500/10 text-blue-700 border-blue-500/20 dark:text-blue-700 dark:text-blue-300";
     case "REJECTED":
-      return "bg-red-500/10 text-red-400 border-red-500/20";
+      return "bg-red-500/10 text-red-700 border-red-500/20 dark:text-red-700 dark:text-red-300";
     case "EXPIRED":
-      return "bg-orange-500/10 text-orange-400 border-orange-500/20";
+      return "bg-orange-500/10 text-orange-700 border-orange-500/20 dark:text-orange-300";
     case "CANCELLED":
-      return "bg-slate-500/10 text-slate-400 border-slate-500/20";
+      return "bg-slate-500/10 text-muted-foreground border-slate-500/20";
     default:
-      return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+      return "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-300";
   }
 }
 
@@ -313,7 +313,7 @@ function QuotationDetailsContent() {
 
   if (loading) {
     return (
-      <div className="app-page-container max-w-6xl py-16 text-center text-sm text-slate-400">
+      <div className="app-page-container max-w-6xl py-16 text-center text-sm text-muted-foreground">
         Loading quotation details...
       </div>
     );
@@ -322,7 +322,7 @@ function QuotationDetailsContent() {
   if (error || !quotation) {
     return (
       <div className="app-page-container max-w-6xl py-16 text-center">
-        <p className="text-sm text-red-400">
+        <p className="text-sm text-red-700 dark:text-red-700 dark:text-red-300">
           {error || "Quotation not found."}
         </p>
 
@@ -343,12 +343,12 @@ function QuotationDetailsContent() {
         <div>
           <button
             onClick={() => router.push("/dashboard/quotations")}
-            className="mb-3 text-sm text-slate-400 transition hover:text-white"
+            className="mb-3 text-sm text-muted-foreground transition hover:text-foreground"
           >
             ← Back to Quotations
           </button>
 
-          <h1 className="text-2xl font-semibold text-white">
+          <h1 className="text-2xl font-semibold text-foreground">
             {quotation.quotationNumber}
           </h1>
 
@@ -361,7 +361,7 @@ function QuotationDetailsContent() {
               {formatStatus(quotation.status)}
             </span>
 
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               Created {date(quotation.issueDate)}
             </span>
           </div>
@@ -415,16 +415,16 @@ function QuotationDetailsContent() {
       </div>
 
       {/* Quotation Management Actions */}
-      <div className="app-card space-y-4 rounded-xl border border-[#1E293B] p-5 print:hidden">
+      <div className="app-card space-y-4 rounded-2xl border border-border p-5 shadow-sm print:hidden">
         <div>
-          <h2 className="font-semibold text-white">Quotation Management</h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <h2 className="font-semibold text-foreground">Quotation Management</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage the approval and status of this quotation.
           </p>
 
           {currentUserRole === "STAFF" && (
             <div className="mt-3 rounded-lg border border-blue-500/20 bg-blue-500/10 p-3">
-              <p className="text-sm text-blue-300">
+              <p className="text-sm text-blue-700 dark:text-blue-300">
                 You have view-only access to this quotation. Contact your
                 agency OWNER or ADMIN to manage its status.
               </p>
@@ -433,13 +433,13 @@ function QuotationDetailsContent() {
         </div>
 
         {actionError && (
-          <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
+          <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-700 dark:text-red-300">
             {actionError}
           </div>
         )}
 
         {actionSuccess && (
-          <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-400">
+          <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-700 dark:text-emerald-300">
             {actionSuccess}
           </div>
         )}
@@ -469,7 +469,7 @@ function QuotationDetailsContent() {
                     handleQuotationAction("CONFIRM");
                   }
                 }}
-                className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-emerald-700 disabled:opacity-50"
               >
                 Confirm Quotation
               </button>
@@ -481,7 +481,7 @@ function QuotationDetailsContent() {
                   setActionSuccess("");
                   setShowRejectDialog(true);
                 }}
-                className="rounded-lg border border-red-500/40 px-4 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                className="rounded-lg border border-red-500/40 px-4 py-2.5 text-sm font-medium text-red-700 dark:text-red-700 dark:text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
               >
                 Reject Quotation
               </button>
@@ -504,32 +504,32 @@ function QuotationDetailsContent() {
                     handleQuotationAction("CANCEL");
                   }
                 }}
-                className="rounded-lg border border-slate-600 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-red-500 hover:text-red-400 disabled:opacity-50"
+                className="rounded-lg border border-slate-600 px-4 py-2.5 text-sm font-medium text-muted-foreground transition hover:border-red-500 hover:text-red-700 dark:text-red-700 dark:text-red-300 disabled:opacity-50"
               >
                 Cancel Quotation
               </button>
             )}
 
           {quotation.status === "CONFIRMED" && (
-            <span className="self-center text-xs text-emerald-400">
+            <span className="self-center text-xs text-emerald-700 dark:text-emerald-700 dark:text-emerald-300">
               Quotation approved
             </span>
           )}
 
           {quotation.status === "REJECTED" && (
-            <span className="self-center text-xs text-red-400">
+            <span className="self-center text-xs text-red-700 dark:text-red-700 dark:text-red-300">
               This quotation has been rejected.
             </span>
           )}
 
           {quotation.status === "CANCELLED" && (
-            <span className="self-center text-xs text-slate-400">
+            <span className="self-center text-xs text-muted-foreground">
               This quotation has been cancelled.
             </span>
           )}
 
           {quotation.status === "EXPIRED" && (
-            <span className="self-center text-xs text-orange-400">
+            <span className="self-center text-xs text-orange-700 dark:text-orange-300">
               This quotation has expired.
             </span>
           )}
@@ -538,13 +538,13 @@ function QuotationDetailsContent() {
 
       {/* Rejection Reason Dialog */}
       {showRejectDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 print:hidden">
-          <div className="app-card w-full max-w-md rounded-xl border border-[#1E293B] p-6">
-            <h2 className="text-lg font-semibold text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm print:hidden">
+          <div className="app-card w-full max-w-md rounded-2xl border border-border p-6 shadow-xl">
+            <h2 className="text-lg font-semibold text-foreground">
               Reject Quotation
             </h2>
 
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-muted-foreground">
               Please provide a reason for rejecting this quotation.
             </p>
 
@@ -554,15 +554,15 @@ function QuotationDetailsContent() {
               rows={4}
               maxLength={1000}
               placeholder="Enter rejection reason..."
-              className="app-input mt-4 w-full resize-none rounded-lg px-4 py-3 text-sm text-white outline-none"
+              className="app-input mt-4 w-full resize-none rounded-lg px-4 py-3 text-sm text-foreground outline-none"
             />
 
-            <p className="mt-1 text-right text-xs text-slate-500">
+            <p className="mt-1 text-right text-xs text-muted-foreground">
               {rejectionReason.length}/1000
             </p>
 
             {actionError && (
-              <p className="mt-2 text-sm text-red-400">{actionError}</p>
+              <p className="mt-2 text-sm text-red-700 dark:text-red-700 dark:text-red-300">{actionError}</p>
             )}
 
             <div className="mt-5 flex justify-end gap-3">
@@ -583,7 +583,7 @@ function QuotationDetailsContent() {
                 onClick={() =>
                   handleQuotationAction("REJECT", rejectionReason.trim())
                 }
-                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {actionLoading ? "Rejecting..." : "Confirm Rejection"}
               </button>
@@ -595,7 +595,7 @@ function QuotationDetailsContent() {
       {/* Conversion Information */}
       {alreadyConverted && existingInvoice && (
         <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 print:hidden">
-          <p className="text-sm font-medium text-emerald-400">
+          <p className="text-sm font-medium text-emerald-700 dark:text-emerald-700 dark:text-emerald-300">
             This quotation has been converted into an invoice.
           </p>
 
@@ -603,7 +603,7 @@ function QuotationDetailsContent() {
             onClick={() =>
               router.push(`/dashboard/invoices/${existingInvoice.id}`)
             }
-            className="mt-2 text-sm text-emerald-300 underline underline-offset-4 hover:text-white"
+            className="mt-2 text-sm text-emerald-700 dark:text-emerald-300 underline underline-offset-4 hover:text-foreground"
           >
             View Invoice {existingInvoice.invoiceNumber}
           </button>
@@ -612,7 +612,7 @@ function QuotationDetailsContent() {
 
       {quotation.status === "CONFIRMED" && !alreadyConverted && (
         <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 print:hidden">
-          <p className="text-sm text-blue-300">
+          <p className="text-sm text-blue-700 dark:text-blue-300">
             This quotation is confirmed and ready to be converted into an invoice.
           </p>
         </div>

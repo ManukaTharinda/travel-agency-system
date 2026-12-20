@@ -904,13 +904,9 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
     <>
       <style jsx global>{`
         @media print {
-          @page {
-            size: A4 portrait;
-            margin: 0;
-          }
+          @page { size: A4 portrait; margin: 0; }
 
-          html,
-          body {
+          html, body {
             width: 210mm !important;
             min-height: 297mm !important;
             margin: 0 !important;
@@ -920,19 +916,11 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
             print-color-adjust: exact;
           }
 
-          body * {
-            visibility: hidden !important;
-          }
+          body * { visibility: hidden !important; }
+          #quotation-print-area, #quotation-print-area *,
+          #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
 
-          #quotation-print-area,
-          #quotation-print-area *,
-          #invoice-print-area,
-          #invoice-print-area * {
-            visibility: visible !important;
-          }
-
-          #quotation-print-area,
-          #invoice-print-area {
+          #quotation-print-area, #invoice-print-area {
             position: absolute !important;
             top: 0 !important;
             left: 0 !important;
@@ -943,14 +931,14 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
             margin: 0 !important;
             padding: 0 !important;
             overflow: visible !important;
-            border: none !important;
+            border: 0 !important;
             border-radius: 0 !important;
             box-shadow: none !important;
             background: transparent !important;
             color: #1f2937 !important;
           }
 
-          /* Keep the uploaded A4 letterhead behind the document content. */
+          /* Full-page uploaded A4 letterhead. */
           .document-letterhead-print-background {
             position: fixed !important;
             inset: 0 !important;
@@ -959,13 +947,13 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
             width: 210mm !important;
             height: 297mm !important;
             object-fit: fill !important;
-            border: none !important;
+            border: 0 !important;
             background: transparent !important;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
           }
 
-          /* Respect the print margins configured in Agency Document Settings. */
+          /* Move content safely below the logo/header artwork. */
           .document-letterhead-print-content {
             position: relative !important;
             z-index: 1 !important;
@@ -973,251 +961,174 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
             width: 210mm !important;
             min-height: 297mm !important;
             margin: 0 auto !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: center !important;
-            padding-top: ${letterheadSettings.letterheadMarginTop}px !important;
+            padding-top: calc(${letterheadSettings.letterheadMarginTop}px + 55px) !important;
             padding-right: ${letterheadSettings.letterheadMarginRight}px !important;
             padding-bottom: ${letterheadSettings.letterheadMarginBottom}px !important;
             padding-left: ${letterheadSettings.letterheadMarginLeft}px !important;
             background: transparent !important;
           }
 
-          /* Centre the actual quotation/invoice sheet inside the printable area. */
-          #quotation-print-area .document-letterhead-print-content > section,
-          #invoice-print-area .document-letterhead-print-content > section {
-            display: block !important;
-            box-sizing: border-box !important;
-            width: 100% !important;
-            max-width: 170mm !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            border: 0 !important;
-            outline: 0 !important;
-            border-radius: 0 !important;
-          }
-
-          /* Keep the document itself frameless and remove the preview header rule. */
-          #quotation-print-area .document-letterhead-print-content > section,
-          #invoice-print-area .document-letterhead-print-content > section {
-            display: block !important;
-            box-sizing: border-box !important;
-            width: 100% !important;
-            max-width: 170mm !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            border: 0 !important;
-            outline: 0 !important;
-            border-radius: 0 !important;
-          }
-
+          /* Hide only the interactive preview title and draft/payment badge. */
           #quotation-print-area .document-letterhead-print-content > section > div:first-child,
           #invoice-print-area .document-letterhead-print-content > section > div:first-child {
-            border: 0 !important;
-          }
-
-          /* Keep customer and travel details in separate rounded frames. */
-          #quotation-print-area .document-letterhead-print-content > section .grid > div,
-          #invoice-print-area .document-letterhead-print-content > section .grid > div {
-            box-sizing: border-box !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 10px !important;
-            padding: 12px 14px !important;
-            background: transparent !important;
-          }
-
-          /* Keep inner content within the centred A4 document width. */
-          #quotation-print-area .document-letterhead-print-content > section > div,
-          #invoice-print-area .document-letterhead-print-content > section > div {
-            box-sizing: border-box !important;
-            max-width: 100% !important;
-          }
-
-          /* Remove coloured panels while preserving the letterhead image. */
-          #quotation-print-area *,
-          #invoice-print-area * {
-            background-color: transparent !important;
-            background-image: none !important;
-            box-shadow: none !important;
-            text-shadow: none !important;
-          }
-
-          /* Restore subtle rounded frames after clearing decorative backgrounds. */
-          #quotation-print-area .document-letterhead-print-content > section .grid > div,
-          #invoice-print-area .document-letterhead-print-content > section .grid > div {
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 10px !important;
-          }
-
-          /* Remove unnecessary rounded outlines from the main preview wrapper. */
-          #quotation-print-area .rounded-xl,
-          #quotation-print-area .rounded-lg,
-          #invoice-print-area .rounded-xl,
-          #invoice-print-area .rounded-lg {
-            box-shadow: none !important;
-          }
-
-          /* Keep green accents only beside section labels. */
-          #quotation-print-area .document-letterhead-print-content > section .grid > div > div:first-child,
-          #invoice-print-area .document-letterhead-print-content > section .grid > div > div:first-child {
-            padding-left: 8px !important;
-            border-left: 2px solid #527a38 !important;
-          }
-
-          /* Remove the extra horizontal rules inserted between every content block. */
-          #quotation-print-area .document-letterhead-print-content > section .space-y-6 > div,
-          #invoice-print-area .document-letterhead-print-content > section .space-y-6 > div {
-            border-bottom: 0 !important;
-            margin-top: 16px !important;
-            padding-bottom: 0 !important;
-          }
-
-          /* Use only the table's own clean horizontal dividers. */
-          #quotation-print-area table,
-          #invoice-print-area table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-            background: transparent !important;
-          }
-
-          #quotation-print-area th,
-          #quotation-print-area td,
-          #invoice-print-area th,
-          #invoice-print-area td {
-            border-left: 0 !important;
-            border-right: 0 !important;
-            border-color: #d1d5db !important;
-            background: transparent !important;
-            color: #374151 !important;
-          }
-
-          #quotation-print-area th,
-          #invoice-print-area th {
-            font-weight: 600 !important;
-            color: #111827 !important;
-            border-bottom: 1px solid #9ca3af !important;
-          }
-
-          /* Minimalist, readable document typography. */
-          #quotation-print-area,
-          #invoice-print-area {
-            font-family: Arial, Helvetica, sans-serif !important;
-            font-size: 10pt !important;
-            line-height: 1.45 !important;
-          }
-
-          #quotation-print-area h1,
-          #quotation-print-area h2,
-          #quotation-print-area h3,
-          #invoice-print-area h1,
-          #invoice-print-area h2,
-          #invoice-print-area h3,
-          #quotation-print-area strong,
-          #quotation-print-area b,
-          #invoice-print-area strong,
-          #invoice-print-area b {
-            color: #111827 !important;
-          }
-
-          #quotation-print-area p,
-          #quotation-print-area span,
-          #quotation-print-area div,
-          #quotation-print-area td,
-          #quotation-print-area th,
-          #invoice-print-area p,
-          #invoice-print-area span,
-          #invoice-print-area div,
-          #invoice-print-area td,
-          #invoice-print-area th {
-            color: #374151 !important;
-          }
-
-          /* Itinerary-inspired section headings with a restrained green accent. */
-          #quotation-print-area .document-letterhead-print-content > section .grid > div > div:first-child,
-          #invoice-print-area .document-letterhead-print-content > section .grid > div > div:first-child {
-            padding-left: 8px !important;
-            border-left: 2px solid #527a38 !important;
-          }
-
-          #quotation-print-area .document-letterhead-print-content > section .grid,
-          #invoice-print-area .document-letterhead-print-content > section .grid {
-            gap: 16px !important;
-          }
-
-          /* Keep section spacing consistent and use horizontal separators only. */
-          #quotation-print-area .document-letterhead-print-content > section .space-y-6 > div,
-          #invoice-print-area .document-letterhead-print-content > section .space-y-6 > div {
-            margin-top: 18px !important;
-            padding-bottom: 12px !important;
-            border-bottom: 1px solid #d1d5db !important;
-          }
-
-          #quotation-print-area .document-letterhead-print-content > section .space-y-6 > div:last-child,
-          #invoice-print-area .document-letterhead-print-content > section .space-y-6 > div:last-child {
-            border-bottom: 0 !important;
-          }
-
-          /* Avoid individual card outlines; preserve table and section dividers. */
-          #quotation-print-area .document-letterhead-print-content > section .grid > div,
-          #invoice-print-area .document-letterhead-print-content > section .grid > div {
-            border-left: 0 !important;
-            border-right: 0 !important;
-            border-top: 0 !important;
-            border-bottom: 1px solid #d1d5db !important;
-            padding: 10px 0 12px !important;
-          }
-
-          /* Simple tables without coloured header fills. */
-          #quotation-print-area table,
-          #invoice-print-area table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-            background: transparent !important;
-          }
-
-          #quotation-print-area th,
-          #quotation-print-area td,
-          #invoice-print-area th,
-          #invoice-print-area td {
-            border-color: #d1d5db !important;
-            background: transparent !important;
-            color: #374151 !important;
-          }
-
-          #quotation-print-area th,
-          #invoice-print-area th {
-            font-weight: 600 !important;
-            color: #111827 !important;
-            border-bottom: 1px solid #9ca3af !important;
-          }
-
-          .print\\:hidden {
             display: none !important;
           }
+
+          /* Main printable content: centred and without an outer frame. */
+          #quotation-print-area .document-letterhead-print-content > section,
+          #invoice-print-area .document-letterhead-print-content > section {
+            display: block !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 170mm !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+          }
+
+          /* Rounded frames around each main content section. */
+          #quotation-print-area .document-letterhead-print-content > section .space-y-6 > div,
+          #invoice-print-area .document-letterhead-print-content > section .space-y-6 > div {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 0 12px !important;
+            padding: 12px 14px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+
+          /* Customer and travel panels remain side by side on A4. */
+          #quotation-print-area .document-letterhead-print-content > section .space-y-6 .grid > div,
+          #invoice-print-area .document-letterhead-print-content > section .space-y-6 .grid > div {
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            padding: 10px 12px !important;
+            background: #ffffff !important;
+          }
+
+          /* Remove decorative rules outside tables; retain table row separators. */
+          #quotation-print-area hr, #invoice-print-area hr {
+            display: none !important;
+          }
+          #quotation-print-area .border-b, #invoice-print-area .border-b,
+          #quotation-print-area .border-t, #invoice-print-area .border-t {
+            border-color: transparent !important;
+          }
+
+          /* Readable table: white header, visible headings, thin row rules. */
+          #quotation-print-area table, #invoice-print-area table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            table-layout: fixed !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            overflow: hidden !important;
+          }
+          #quotation-print-area thead, #quotation-print-area tbody,
+          #quotation-print-area tr, #quotation-print-area th,
+          #quotation-print-area td, #invoice-print-area thead,
+          #invoice-print-area tbody, #invoice-print-area tr,
+          #invoice-print-area th, #invoice-print-area td {
+            background: #ffffff !important;
+            color: #1f2937 !important;
+            opacity: 1 !important;
+          }
+          #quotation-print-area th, #quotation-print-area td,
+          #invoice-print-area th, #invoice-print-area td {
+            padding: 8px 7px !important;
+            border: 0 !important;
+            border-bottom: 1px solid #d1d5db !important;
+            text-align: left !important;
+            vertical-align: top !important;
+            overflow-wrap: anywhere !important;
+          }
+          #quotation-print-area th, #invoice-print-area th {
+            font-weight: 700 !important;
+            color: #111827 !important;
+            border-bottom: 1px solid #9ca3af !important;
+          }
+          #quotation-print-area td:last-child, #quotation-print-area th:last-child,
+          #invoice-print-area td:last-child, #invoice-print-area th:last-child {
+            text-align: right !important;
+          }
+
+          /* Force every date, label and value to print in readable ink. */
+          #quotation-print-area .document-letterhead-print-content *,
+          #invoice-print-area .document-letterhead-print-content * {
+            opacity: 1 !important;
+            text-shadow: none !important;
+            visibility: visible !important;
+          }
+          #quotation-print-area .document-letterhead-print-content p,
+          #quotation-print-area .document-letterhead-print-content span,
+          #quotation-print-area .document-letterhead-print-content div,
+          #quotation-print-area .document-letterhead-print-content h1,
+          #quotation-print-area .document-letterhead-print-content h2,
+          #quotation-print-area .document-letterhead-print-content h3,
+          #quotation-print-area .document-letterhead-print-content td,
+          #quotation-print-area .document-letterhead-print-content th,
+          #invoice-print-area .document-letterhead-print-content p,
+          #invoice-print-area .document-letterhead-print-content span,
+          #invoice-print-area .document-letterhead-print-content div,
+          #invoice-print-area .document-letterhead-print-content h1,
+          #invoice-print-area .document-letterhead-print-content h2,
+          #invoice-print-area .document-letterhead-print-content h3,
+          #invoice-print-area .document-letterhead-print-content td,
+          #invoice-print-area .document-letterhead-print-content th {
+            color: #273444 !important;
+            -webkit-text-fill-color: #273444 !important;
+          }
+          #quotation-print-area .document-letterhead-print-content h1,
+          #quotation-print-area .document-letterhead-print-content h2,
+          #quotation-print-area .document-letterhead-print-content h3,
+          #quotation-print-area .document-letterhead-print-content strong,
+          #quotation-print-area .document-letterhead-print-content b,
+          #invoice-print-area .document-letterhead-print-content h1,
+          #invoice-print-area .document-letterhead-print-content h2,
+          #invoice-print-area .document-letterhead-print-content h3,
+          #invoice-print-area .document-letterhead-print-content strong,
+          #invoice-print-area .document-letterhead-print-content b {
+            color: #111827 !important;
+            -webkit-text-fill-color: #111827 !important;
+          }
+
+          .print\:hidden { display: none !important; }
         }
       `}</style>
 
-      <main className="mx-auto w-full max-w-[1320px] space-y-5 px-3 pb-8 sm:px-5 lg:px-6">
+      <main className="mx-auto w-full max-w-[1440px] space-y-7 px-3 pb-10 sm:px-5 lg:px-7">
 
       {/* Page Header */}
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <header className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl border border-blue-500/20 bg-blue-500/10 p-3 text-blue-600 dark:text-blue-400">
+          <div className="rounded-2xl border border-primary/20 bg-primary/10 p-3.5 text-primary">
             <FileText size={22} />
           </div>
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 Document Generator
               </h1>
 
-              <span className="rounded-md bg-blue-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              <span className="rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
                 V1
               </span>
             </div>
 
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Create and manage your travel documents.
             </p>
           </div>
@@ -1227,7 +1138,7 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
           type="button"
           onClick={loadFormOptions}
           disabled={isLoading}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
         >
           <RefreshCw
             size={14}
@@ -1238,7 +1149,7 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
       </header>
 
       {/* Document Switcher */}
-      <div className="max-w-[460px]">
+      <div className="max-w-[480px]">
         <DocumentTypeSwitcher
           value={documentType}
           onChange={(value) => {
@@ -1253,7 +1164,7 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+          className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3.5 text-sm font-medium text-destructive"
         >
           {error}
         </div>
@@ -1262,7 +1173,7 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
       {success && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300"
+          className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3.5 text-sm font-medium text-emerald-700 dark:text-emerald-300"
         >
           {success}
         </div>
@@ -1270,8 +1181,8 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
 
       {/* Loading */}
       {isLoading ? (
-        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/60">
-          <div className="flex items-center gap-3 text-sm text-slate-500">
+        <div className="flex min-h-72 items-center justify-center rounded-2xl border border-border bg-card shadow-sm">
+          <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
             <Loader2 size={18} className="animate-spin" />
             Loading your agency data...
           </div>
@@ -1282,17 +1193,17 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
            QUOTATION WORKSPACE
         ========================================== */
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <Sparkles size={16} className="text-blue-500" />
 
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
                   Create New Quotation
                 </h2>
               </div>
 
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 Complete the details and review your document.
               </p>
             </div>
@@ -1301,16 +1212,16 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
               type="button"
               onClick={resetForm}
               disabled={isSaving}
-              className="rounded-lg px-3 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               Reset Form
             </button>
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.85fr)]">
+          <div className="grid grid-cols-1 items-start gap-5 2xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.85fr)] 2xl:gap-6">
 
             {/* Left: Quotation Form */}
-            <div className="min-w-0 space-y-4">
+            <div className="min-w-0 space-y-5">
               <QuotationCustomerSection
                 customers={customers}
                 itineraries={itineraries}
@@ -1346,8 +1257,8 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
             </div>
 
             {/* Right: Quotation Preview */}
-            <aside className="min-w-0 xl:sticky xl:top-5">
-              <div id="quotation-print-area" className="relative overflow-hidden rounded-xl bg-white text-slate-900">
+            <aside className="min-w-0 2xl:sticky 2xl:top-5">
+              <div id="quotation-print-area" className="relative overflow-hidden rounded-2xl border border-border bg-white text-slate-900 shadow-sm">
                 {letterheadSettings.letterheadUrl && (
                   letterheadSettings.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
                     <iframe title="Agency A4 letterhead" src={letterheadSettings.letterheadUrl} className="document-letterhead-print-background pointer-events-none absolute inset-0 hidden h-full w-full border-0 print:block" aria-hidden="true" />
@@ -1376,20 +1287,20 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
                 type="button"
                 onClick={() => window.print()}
                 disabled={!customerId || isSaving}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 print:hidden"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
               >
                 <Printer size={16} />
                 Print Quotation Preview
               </button>
 
-              <div className="mt-3 rounded-xl border border-blue-200/70 bg-blue-50/60 p-3 dark:border-blue-900/50 dark:bg-blue-950/20 print:hidden">
+              <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-4 print:hidden">
                 <div className="flex items-start gap-2">
                   <Sparkles
                     size={15}
-                    className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400"
+                    className="mt-0.5 shrink-0 text-primary"
                   />
 
-                  <p className="text-xs leading-relaxed text-blue-800 dark:text-blue-300">
+                  <p className="text-sm leading-relaxed text-foreground/80">
                     Your preview updates as you change customer details,
                     services and financial information.
                   </p>
@@ -1412,17 +1323,17 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
            INVOICE WORKSPACE
         ========================================== */
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <Receipt size={17} className="text-blue-500" />
 
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
                   Create New Invoice
                 </h2>
               </div>
 
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 Create an invoice or convert a confirmed quotation.
               </p>
             </div>
@@ -1431,16 +1342,16 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
               type="button"
               onClick={resetInvoiceForm}
               disabled={isSaving}
-              className="rounded-lg px-3 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               Reset Form
             </button>
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.85fr)]">
+          <div className="grid grid-cols-1 items-start gap-5 2xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.85fr)] 2xl:gap-6">
 
             {/* Left: Invoice Form */}
-            <div className="min-w-0 space-y-4">
+            <div className="min-w-0 space-y-5">
               <InvoiceCustomerSection
                 customers={customers}
                 itineraries={itineraries}
@@ -1481,8 +1392,8 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
             </div>
 
             {/* Right: Invoice Preview */}
-            <aside className="min-w-0 xl:sticky xl:top-5">
-              <div id="invoice-print-area" className="relative overflow-hidden rounded-xl bg-white text-slate-900">
+            <aside className="min-w-0 2xl:sticky 2xl:top-5">
+              <div id="invoice-print-area" className="relative overflow-hidden rounded-2xl border border-border bg-white text-slate-900 shadow-sm">
                 {letterheadSettings.letterheadUrl && (
                   letterheadSettings.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
                     <iframe title="Agency A4 letterhead" src={letterheadSettings.letterheadUrl} className="document-letterhead-print-background pointer-events-none absolute inset-0 hidden h-full w-full border-0 print:block" aria-hidden="true" />
@@ -1525,20 +1436,20 @@ const [invoiceIssueDate, setInvoiceIssueDate] = useState("");
                 type="button"
                 onClick={() => window.print()}
                 disabled={!invoiceCustomerId && !invoiceQuotationId}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 print:hidden"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
               >
                 <Printer size={16} />
                 Print Invoice Preview
               </button>
 
-              <div className="mt-3 rounded-xl border border-blue-200/70 bg-blue-50/60 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
+              <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-4 print:hidden">
                 <div className="flex items-start gap-2">
                   <Sparkles
                     size={15}
-                    className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400"
+                    className="mt-0.5 shrink-0 text-primary"
                   />
 
-                  <p className="text-xs leading-relaxed text-blue-800 dark:text-blue-300">
+                  <p className="text-sm leading-relaxed text-foreground/80">
                     Your invoice preview includes your agency profile and
                     configured payment details. Review everything before
                     saving the invoice.

@@ -24,14 +24,21 @@ const services = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
+  "w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15";
+
+const labelClass =
+  "mb-2 block text-xs font-medium text-foreground";
 
 function formatMoney(value: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value);
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
 }
 
 export default function InvoiceItemsSection({
@@ -89,18 +96,20 @@ export default function InvoiceItemsSection({
   );
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950/60 sm:p-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      {/* Section Header */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-            <Package size={18} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <Package size={19} />
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               Invoice Items
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+
+            <p className="mt-1 text-sm text-muted-foreground">
               Add services, quantities and unit prices.
             </p>
           </div>
@@ -109,38 +118,48 @@ export default function InvoiceItemsSection({
         <button
           type="button"
           onClick={addItem}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Plus size={16} />
           Add Item
         </button>
       </div>
 
-      <div className="space-y-3">
+      {/* Invoice Item Cards */}
+      <div className="space-y-4">
         {items.map((item, index) => (
           <div
             key={item.id}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/40"
+            className="rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/20 sm:p-5"
           >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Item {index + 1}
-              </span>
+            {/* Item Header */}
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-card text-xs font-semibold text-muted-foreground">
+                  {index + 1}
+                </span>
+
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Invoice Item
+                </span>
+              </div>
 
               <button
                 type="button"
                 onClick={() => removeItem(item.id)}
                 disabled={items.length <= 1}
                 title="Remove item"
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-red-950/30"
+                aria-label={`Remove item ${index + 1}`}
+                className="rounded-lg border border-transparent p-2 text-muted-foreground transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
               >
                 <Trash2 size={16} />
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
+              {/* Service Category */}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label className={labelClass}>
                   Select Service *
                 </label>
 
@@ -179,13 +198,14 @@ export default function InvoiceItemsSection({
 
                   <ChevronDown
                     size={16}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
                 </div>
               </div>
 
+              {/* Item Name */}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label className={labelClass}>
                   Item Name *
                 </label>
 
@@ -202,8 +222,9 @@ export default function InvoiceItemsSection({
                 />
               </div>
 
+              {/* Description */}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label className={labelClass}>
                   Description
                 </label>
 
@@ -214,13 +235,14 @@ export default function InvoiceItemsSection({
                   }
                   placeholder="Enter service details..."
                   rows={2}
-                  className={`${inputClass} resize-y`}
+                  className={`${inputClass} min-h-[80px] resize-y leading-6`}
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Quantity and Unit Price */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <label className={labelClass}>
                     Quantity *
                   </label>
 
@@ -242,7 +264,7 @@ export default function InvoiceItemsSection({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <label className={labelClass}>
                     Unit Price ({currencyCode}) *
                   </label>
 
@@ -266,12 +288,13 @@ export default function InvoiceItemsSection({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+            {/* Line Total */}
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+              <span className="text-sm font-medium text-muted-foreground">
                 Line Total
               </span>
 
-              <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+              <span className="text-base font-bold tabular-nums text-foreground">
                 {formatMoney(item.lineTotal, currencyCode)}
               </span>
             </div>
@@ -279,15 +302,23 @@ export default function InvoiceItemsSection({
         ))}
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
-        <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-          <Calculator size={17} className="text-blue-600 dark:text-blue-400" />
-          Subtotal
-        </div>
+      {/* Subtotal */}
+      <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Calculator size={18} />
+            </div>
 
-        <span className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-          {formatMoney(subtotal, currencyCode)}
-        </span>
+            <span className="text-sm font-semibold text-foreground">
+              Invoice Subtotal
+            </span>
+          </div>
+
+          <span className="text-xl font-bold tabular-nums tracking-tight text-primary">
+            {formatMoney(subtotal, currencyCode)}
+          </span>
+        </div>
       </div>
     </section>
   );

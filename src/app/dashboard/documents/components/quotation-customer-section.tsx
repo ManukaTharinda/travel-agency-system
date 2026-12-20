@@ -22,10 +22,10 @@ interface QuotationCustomerSectionProps {
 }
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
+  "mt-2 w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm text-foreground shadow-sm outline-none transition-all placeholder:text-muted-foreground hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50";
 
 const labelClass =
-  "text-sm font-medium text-slate-700 dark:text-slate-300";
+  "text-sm font-medium text-foreground";
 
 export default function QuotationCustomerSection({
   customers,
@@ -52,28 +52,31 @@ export default function QuotationCustomerSection({
   );
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950/60 sm:p-6">
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors sm:p-6">
+      {/* Section Header */}
       <div className="mb-6">
-        <div className="flex items-center gap-2">
-          <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-            <UserRound size={18} />
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+            <UserRound size={19} />
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               Customer & Trip Details
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Select the customer and travel itinerary for this quotation.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div>
+      {/* Form Fields */}
+      <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
+        <div className="min-w-0">
           <label className={labelClass}>
-            Customer <span className="text-red-500">*</span>
+            Customer <span className="text-destructive">*</span>
           </label>
 
           <select
@@ -99,7 +102,7 @@ export default function QuotationCustomerSection({
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className={labelClass}>
             Related Itinerary
           </label>
@@ -123,16 +126,16 @@ export default function QuotationCustomerSection({
           </select>
 
           {customerId && filteredItineraries.length === 0 && (
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               No itineraries are available for this customer.
             </p>
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className={labelClass}>
             <span className="inline-flex items-center gap-2">
-              <CalendarDays size={15} />
+              <CalendarDays size={15} className="text-muted-foreground" />
               Issue Date
             </span>
           </label>
@@ -146,10 +149,10 @@ export default function QuotationCustomerSection({
           />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className={labelClass}>
             <span className="inline-flex items-center gap-2">
-              <CalendarDays size={15} />
+              <CalendarDays size={15} className="text-muted-foreground" />
               Valid Until
             </span>
           </label>
@@ -165,17 +168,22 @@ export default function QuotationCustomerSection({
         </div>
       </div>
 
+      {/* Selected Customer */}
       {selectedCustomer && (
-        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Selected Customer
-          </p>
+        <div className="mt-6 rounded-xl border border-border bg-muted/50 p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <UserRound size={14} className="text-primary" />
 
-          <p className="font-semibold text-slate-900 dark:text-white">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Selected Customer
+            </p>
+          </div>
+
+          <p className="font-semibold text-foreground">
             {selectedCustomer.firstName} {selectedCustomer.lastName ?? ""}
           </p>
 
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
             {selectedCustomer.email && (
               <span>{selectedCustomer.email}</span>
             )}
@@ -191,20 +199,23 @@ export default function QuotationCustomerSection({
         </div>
       )}
 
+      {/* Selected Itinerary */}
       {selectedItinerary && (
-        <div className="mt-4 flex items-start gap-3 rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 dark:border-blue-900/60 dark:bg-blue-950/20">
-          <MapPin size={18} className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400" />
+        <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <MapPin size={17} />
+          </div>
 
-          <div>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">
               {selectedItinerary.title}
             </p>
 
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               {selectedItinerary.destination || "Destination not specified"}
             </p>
 
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               {new Date(selectedItinerary.startDate).toLocaleDateString()} –{" "}
               {new Date(selectedItinerary.endDate).toLocaleDateString()}
               {" · "}

@@ -8,9 +8,9 @@ import { prisma } from "@/lib/prisma";
 
 import DashboardNavigation from "./components/dashboard-navigation";
 import LogoutButton from "@/components/logout-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const instant = false;
-
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -46,37 +46,44 @@ export default async function DashboardLayout({
     redirect("/change-password");
   }
 
-  // 3. Render the existing dashboard layout.
+  // 3. Render the dashboard layout.
   return (
-    <div className="min-h-screen bg-[#08090D] text-slate-100">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="flex min-h-screen">
         {/* Sidebar and mobile navigation */}
         <DashboardNavigation />
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top Navigation */}
-          <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#1E293B] bg-[#050914] px-5 pl-16 sm:px-8 sm:pl-8">
-            <div>
-              <p className="text-sm font-semibold text-white">
+          {/* Sticky Workspace Header */}
+          <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border/80 bg-card/90 px-5 pl-16 backdrop-blur-xl sm:px-8 sm:pl-8">
+            {/* Workspace Information */}
+            <div className="min-w-0">
+              <p className="text-sm font-semibold tracking-tight text-card-foreground">
                 Workspace
               </p>
-              <p className="hidden text-xs text-slate-500 sm:block">
+
+              <p className="hidden text-xs text-muted-foreground sm:block">
                 Travel Agency Management System
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-[#1E293B] bg-[#10192D] px-3 py-1 text-xs font-medium text-slate-400 sm:inline-flex">
-                V1 Platform
+            {/* Header Actions */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="hidden items-center rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-secondary-foreground sm:inline-flex">
+                V1 PLATFORM
               </span>
 
+              {/* Light / Dark Mode Toggle */}
+              <ThemeToggle />
+
+              {/* Logout */}
               <LogoutButton />
             </div>
           </header>
 
-          {/* Page Content */}
-          <main className="min-w-0 flex-1 bg-[#08090D] p-4 sm:p-6 lg:p-8">
+          {/* Dashboard Page Content */}
+          <main className="min-w-0 flex-1 bg-background px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
             {children}
           </main>
         </div>
