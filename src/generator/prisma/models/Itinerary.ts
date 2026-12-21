@@ -51,6 +51,7 @@ export type ItineraryMinAggregateOutputType = {
   children: number | null
   infants: number | null
   status: $Enums.ItineraryStatus | null
+  deletedAt: Date | null
   description: string | null
   inclusions: string | null
   exclusions: string | null
@@ -72,6 +73,7 @@ export type ItineraryMaxAggregateOutputType = {
   children: number | null
   infants: number | null
   status: $Enums.ItineraryStatus | null
+  deletedAt: Date | null
   description: string | null
   inclusions: string | null
   exclusions: string | null
@@ -93,6 +95,7 @@ export type ItineraryCountAggregateOutputType = {
   children: number
   infants: number
   status: number
+  deletedAt: number
   description: number
   inclusions: number
   exclusions: number
@@ -128,6 +131,7 @@ export type ItineraryMinAggregateInputType = {
   children?: true
   infants?: true
   status?: true
+  deletedAt?: true
   description?: true
   inclusions?: true
   exclusions?: true
@@ -149,6 +153,7 @@ export type ItineraryMaxAggregateInputType = {
   children?: true
   infants?: true
   status?: true
+  deletedAt?: true
   description?: true
   inclusions?: true
   exclusions?: true
@@ -170,6 +175,7 @@ export type ItineraryCountAggregateInputType = {
   children?: true
   infants?: true
   status?: true
+  deletedAt?: true
   description?: true
   inclusions?: true
   exclusions?: true
@@ -278,6 +284,7 @@ export type ItineraryGroupByOutputType = {
   children: number
   infants: number
   status: $Enums.ItineraryStatus
+  deletedAt: Date | null
   description: string | null
   inclusions: string | null
   exclusions: string | null
@@ -322,6 +329,7 @@ export type ItineraryWhereInput = {
   children?: Prisma.IntFilter<"Itinerary"> | number
   infants?: Prisma.IntFilter<"Itinerary"> | number
   status?: Prisma.EnumItineraryStatusFilter<"Itinerary"> | $Enums.ItineraryStatus
+  deletedAt?: Prisma.DateTimeNullableFilter<"Itinerary"> | Date | string | null
   description?: Prisma.StringNullableFilter<"Itinerary"> | string | null
   inclusions?: Prisma.StringNullableFilter<"Itinerary"> | string | null
   exclusions?: Prisma.StringNullableFilter<"Itinerary"> | string | null
@@ -349,6 +357,7 @@ export type ItineraryOrderByWithRelationInput = {
   children?: Prisma.SortOrder
   infants?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   inclusions?: Prisma.SortOrderInput | Prisma.SortOrder
   exclusions?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -380,6 +389,7 @@ export type ItineraryWhereUniqueInput = Prisma.AtLeast<{
   children?: Prisma.IntFilter<"Itinerary"> | number
   infants?: Prisma.IntFilter<"Itinerary"> | number
   status?: Prisma.EnumItineraryStatusFilter<"Itinerary"> | $Enums.ItineraryStatus
+  deletedAt?: Prisma.DateTimeNullableFilter<"Itinerary"> | Date | string | null
   description?: Prisma.StringNullableFilter<"Itinerary"> | string | null
   inclusions?: Prisma.StringNullableFilter<"Itinerary"> | string | null
   exclusions?: Prisma.StringNullableFilter<"Itinerary"> | string | null
@@ -407,6 +417,7 @@ export type ItineraryOrderByWithAggregationInput = {
   children?: Prisma.SortOrder
   infants?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   inclusions?: Prisma.SortOrderInput | Prisma.SortOrder
   exclusions?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -436,6 +447,7 @@ export type ItineraryScalarWhereWithAggregatesInput = {
   children?: Prisma.IntWithAggregatesFilter<"Itinerary"> | number
   infants?: Prisma.IntWithAggregatesFilter<"Itinerary"> | number
   status?: Prisma.EnumItineraryStatusWithAggregatesFilter<"Itinerary"> | $Enums.ItineraryStatus
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Itinerary"> | Date | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Itinerary"> | string | null
   inclusions?: Prisma.StringNullableWithAggregatesFilter<"Itinerary"> | string | null
   exclusions?: Prisma.StringNullableWithAggregatesFilter<"Itinerary"> | string | null
@@ -455,6 +467,7 @@ export type ItineraryCreateInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -482,6 +495,7 @@ export type ItineraryUncheckedCreateInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -505,6 +519,7 @@ export type ItineraryUpdateInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -532,6 +547,7 @@ export type ItineraryUncheckedUpdateInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -557,6 +573,7 @@ export type ItineraryCreateManyInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -576,6 +593,7 @@ export type ItineraryUpdateManyMutationInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -597,6 +615,7 @@ export type ItineraryUncheckedUpdateManyInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -633,6 +652,7 @@ export type ItineraryCountOrderByAggregateInput = {
   children?: Prisma.SortOrder
   infants?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   description?: Prisma.SortOrder
   inclusions?: Prisma.SortOrder
   exclusions?: Prisma.SortOrder
@@ -660,6 +680,7 @@ export type ItineraryMaxOrderByAggregateInput = {
   children?: Prisma.SortOrder
   infants?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   description?: Prisma.SortOrder
   inclusions?: Prisma.SortOrder
   exclusions?: Prisma.SortOrder
@@ -681,6 +702,7 @@ export type ItineraryMinOrderByAggregateInput = {
   children?: Prisma.SortOrder
   infants?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   description?: Prisma.SortOrder
   inclusions?: Prisma.SortOrder
   exclusions?: Prisma.SortOrder
@@ -864,6 +886,7 @@ export type ItineraryCreateWithoutAgencyInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -889,6 +912,7 @@ export type ItineraryUncheckedCreateWithoutAgencyInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -943,6 +967,7 @@ export type ItineraryScalarWhereInput = {
   children?: Prisma.IntFilter<"Itinerary"> | number
   infants?: Prisma.IntFilter<"Itinerary"> | number
   status?: Prisma.EnumItineraryStatusFilter<"Itinerary"> | $Enums.ItineraryStatus
+  deletedAt?: Prisma.DateTimeNullableFilter<"Itinerary"> | Date | string | null
   description?: Prisma.StringNullableFilter<"Itinerary"> | string | null
   inclusions?: Prisma.StringNullableFilter<"Itinerary"> | string | null
   exclusions?: Prisma.StringNullableFilter<"Itinerary"> | string | null
@@ -962,6 +987,7 @@ export type ItineraryCreateWithoutCustomerInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -987,6 +1013,7 @@ export type ItineraryUncheckedCreateWithoutCustomerInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1036,6 +1063,7 @@ export type ItineraryCreateWithoutDaysInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1062,6 +1090,7 @@ export type ItineraryUncheckedCreateWithoutDaysInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1100,6 +1129,7 @@ export type ItineraryUpdateWithoutDaysInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1126,6 +1156,7 @@ export type ItineraryUncheckedUpdateWithoutDaysInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1148,6 +1179,7 @@ export type ItineraryCreateWithoutPriceItemsInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1174,6 +1206,7 @@ export type ItineraryUncheckedCreateWithoutPriceItemsInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1212,6 +1245,7 @@ export type ItineraryUpdateWithoutPriceItemsInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1238,6 +1272,7 @@ export type ItineraryUncheckedUpdateWithoutPriceItemsInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1260,6 +1295,7 @@ export type ItineraryCreateWithoutInvoicesInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1286,6 +1322,7 @@ export type ItineraryUncheckedCreateWithoutInvoicesInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1324,6 +1361,7 @@ export type ItineraryUpdateWithoutInvoicesInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1350,6 +1388,7 @@ export type ItineraryUncheckedUpdateWithoutInvoicesInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1372,6 +1411,7 @@ export type ItineraryCreateWithoutQuotationsInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1398,6 +1438,7 @@ export type ItineraryUncheckedCreateWithoutQuotationsInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1436,6 +1477,7 @@ export type ItineraryUpdateWithoutQuotationsInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1462,6 +1504,7 @@ export type ItineraryUncheckedUpdateWithoutQuotationsInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1485,6 +1528,7 @@ export type ItineraryCreateManyAgencyInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1504,6 +1548,7 @@ export type ItineraryUpdateWithoutAgencyInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1529,6 +1574,7 @@ export type ItineraryUncheckedUpdateWithoutAgencyInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1553,6 +1599,7 @@ export type ItineraryUncheckedUpdateManyWithoutAgencyInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1573,6 +1620,7 @@ export type ItineraryCreateManyCustomerInput = {
   children?: number
   infants?: number
   status?: $Enums.ItineraryStatus
+  deletedAt?: Date | string | null
   description?: string | null
   inclusions?: string | null
   exclusions?: string | null
@@ -1592,6 +1640,7 @@ export type ItineraryUpdateWithoutCustomerInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1617,6 +1666,7 @@ export type ItineraryUncheckedUpdateWithoutCustomerInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1641,6 +1691,7 @@ export type ItineraryUncheckedUpdateManyWithoutCustomerInput = {
   children?: Prisma.IntFieldUpdateOperationsInput | number
   infants?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumItineraryStatusFieldUpdateOperationsInput | $Enums.ItineraryStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exclusions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1720,6 +1771,7 @@ export type ItinerarySelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   children?: boolean
   infants?: boolean
   status?: boolean
+  deletedAt?: boolean
   description?: boolean
   inclusions?: boolean
   exclusions?: boolean
@@ -1748,6 +1800,7 @@ export type ItinerarySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   children?: boolean
   infants?: boolean
   status?: boolean
+  deletedAt?: boolean
   description?: boolean
   inclusions?: boolean
   exclusions?: boolean
@@ -1771,6 +1824,7 @@ export type ItinerarySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   children?: boolean
   infants?: boolean
   status?: boolean
+  deletedAt?: boolean
   description?: boolean
   inclusions?: boolean
   exclusions?: boolean
@@ -1794,6 +1848,7 @@ export type ItinerarySelectScalar = {
   children?: boolean
   infants?: boolean
   status?: boolean
+  deletedAt?: boolean
   description?: boolean
   inclusions?: boolean
   exclusions?: boolean
@@ -1802,7 +1857,7 @@ export type ItinerarySelectScalar = {
   updatedAt?: boolean
 }
 
-export type ItineraryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "customerId" | "referenceCode" | "title" | "destination" | "startDate" | "endDate" | "adults" | "children" | "infants" | "status" | "description" | "inclusions" | "exclusions" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["itinerary"]>
+export type ItineraryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "customerId" | "referenceCode" | "title" | "destination" | "startDate" | "endDate" | "adults" | "children" | "infants" | "status" | "deletedAt" | "description" | "inclusions" | "exclusions" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["itinerary"]>
 export type ItineraryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1844,6 +1899,7 @@ export type $ItineraryPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     children: number
     infants: number
     status: $Enums.ItineraryStatus
+    deletedAt: Date | null
     description: string | null
     inclusions: string | null
     exclusions: string | null
@@ -2291,6 +2347,7 @@ export interface ItineraryFieldRefs {
   readonly children: Prisma.FieldRef<"Itinerary", 'Int'>
   readonly infants: Prisma.FieldRef<"Itinerary", 'Int'>
   readonly status: Prisma.FieldRef<"Itinerary", 'ItineraryStatus'>
+  readonly deletedAt: Prisma.FieldRef<"Itinerary", 'DateTime'>
   readonly description: Prisma.FieldRef<"Itinerary", 'String'>
   readonly inclusions: Prisma.FieldRef<"Itinerary", 'String'>
   readonly exclusions: Prisma.FieldRef<"Itinerary", 'String'>

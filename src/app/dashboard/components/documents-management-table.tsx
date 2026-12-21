@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -154,17 +153,24 @@ function formatStatus(status: string) {
 function statusStyle(status: string) {
   const styles: Record<string, string> = {
     DRAFT: "border-slate-500/20 bg-slate-500/10 text-muted-foreground",
-    READY: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-    SENT: "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-400",
+    READY:
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    SENT:
+      "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-400",
     CONFIRMED:
       "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-    PAID: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    PAID:
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
     PARTIALLY_PAID:
       "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400",
-    OVERDUE: "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400",
-    REJECTED: "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400",
-    CANCELLED: "border-slate-500/20 bg-slate-500/10 text-muted-foreground",
-    EXPIRED: "border-orange-500/20 bg-orange-500/10 text-orange-700 dark:text-orange-400",
+    OVERDUE:
+      "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+    REJECTED:
+      "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+    CANCELLED:
+      "border-slate-500/20 bg-slate-500/10 text-muted-foreground",
+    EXPIRED:
+      "border-orange-500/20 bg-orange-500/10 text-orange-700 dark:text-orange-400",
   };
 
   return (
@@ -176,11 +182,11 @@ function statusStyle(status: string) {
 function documentTypeStyle(type: DocumentType) {
   const styles: Record<DocumentType, string> = {
     ITINERARY:
-      "border-purple-500/20 bg-purple-500/10 text-purple-700 dark:text-purple-700 dark:text-purple-300",
+      "border-purple-500/20 bg-purple-500/10 text-purple-700 dark:text-purple-300",
     QUOTATION:
-      "border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-700 dark:text-blue-300",
+      "border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-300",
     INVOICE:
-      "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-700 dark:text-emerald-300",
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   };
 
   return styles[type];
@@ -419,27 +425,17 @@ export default function DocumentsManagementTable() {
     return true;
   }
 
-  function canCancelDocument(document: DashboardDocument) {
-    if (!canManage || document.linkedInvoice) return false;
-
-    if (document.type === "INVOICE") return false;
-
-    if (
-      document.status === "CANCELLED" ||
-      document.status === "REJECTED" ||
-      document.status === "EXPIRED"
-    ) {
-      return false;
-    }
-
-    return true;
+  // Only OWNER and ADMIN can move itineraries and quotations to the bin.
+  // Invoices are never eligible for this action.
+  function canMoveToBin(document: DashboardDocument) {
+    return canManage && document.type !== "INVOICE";
   }
 
-  async function cancelDocument(document: DashboardDocument) {
-    if (!canCancelDocument(document)) return;
+  async function moveToBin(document: DashboardDocument) {
+    if (!canMoveToBin(document)) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to cancel ${document.reference}?\n\nThis will preserve the document history. It will not permanently erase the document.`
+      `Move ${document.reference} to the Recycle Bin?\n\nYou can restore it within 30 days. After 30 days, it will be permanently deleted automatically.`
     );
 
     if (!confirmed) return;
@@ -454,24 +450,21 @@ export default function DocumentsManagementTable() {
           : `/api/quotations/${document.id}`;
 
       const response = await fetch(endpoint, {
-        method:
-          document.type === "ITINERARY" ? "DELETE" : "PATCH",
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        ...(document.type === "QUOTATION"
-          ? {
-              body: JSON.stringify({
-                action: "CANCEL",
-              }),
-            }
-          : {}),
+        body: JSON.stringify({
+          action: "MOVE_TO_BIN",
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to cancel document.");
+        throw new Error(
+          data.error || "Unable to move document to Recycle Bin."
+        );
       }
 
       await loadDocuments();
@@ -479,7 +472,7 @@ export default function DocumentsManagementTable() {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to cancel document."
+          : "Unable to move document to Recycle Bin."
       );
     } finally {
       setActionLoading(null);
@@ -663,7 +656,6 @@ export default function DocumentsManagementTable() {
   return (
     <>
       <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-black/[0.03] dark:shadow-black/10">
-
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-border p-5 xl:flex-row xl:items-center">
           <div>
@@ -707,7 +699,9 @@ export default function DocumentsManagementTable() {
             </div>
 
             <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
-              <p className="text-[10px] text-blue-700 dark:text-blue-300/70">Total documents</p>
+              <p className="text-[10px] text-blue-700 dark:text-blue-300/70">
+                Total documents
+              </p>
               <p className="mt-1 text-lg font-semibold text-blue-700 dark:text-blue-300">
                 {summary.total}
               </p>
@@ -717,14 +711,12 @@ export default function DocumentsManagementTable() {
 
         {/* Filters */}
         <div className="space-y-4 border-b border-border p-5">
-
           <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
             <Filter className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
             Find and filter documents
           </div>
 
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-
             <div className="lg:col-span-4">
               <label
                 htmlFor="documents-search"
@@ -841,7 +833,7 @@ export default function DocumentsManagementTable() {
                 onClick={resetFilters}
                 disabled={!hasActiveFilters}
                 title="Reset filters"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition hover:border-blue-500/30 hover:bg-blue-500/5 hover:text-blue-700 dark:text-blue-300 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition hover:border-blue-500/30 hover:bg-blue-500/5 hover:text-blue-700 dark:hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span className="lg:hidden">Reset filters</span>
@@ -876,7 +868,7 @@ export default function DocumentsManagementTable() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[10px] font-medium text-blue-700 dark:text-blue-400 hover:text-blue-700 dark:text-blue-300"
+                className="text-[10px] font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
               >
                 Clear all
               </button>
@@ -898,7 +890,6 @@ export default function DocumentsManagementTable() {
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1120px] border-collapse text-left">
-
             <thead>
               <tr className="border-b border-border bg-muted/70 text-[10px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-5 py-4 font-semibold">Reference</th>
@@ -914,7 +905,6 @@ export default function DocumentsManagementTable() {
             </thead>
 
             <tbody className="divide-y divide-border">
-
               {loading ? (
                 Array.from({ length: 4 }).map((_, index) => (
                   <tr key={index}>
@@ -944,7 +934,7 @@ export default function DocumentsManagementTable() {
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="mt-4 text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-700 dark:text-blue-300"
+                        className="mt-4 text-xs font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                       >
                         Clear filters
                       </button>
@@ -976,12 +966,11 @@ export default function DocumentsManagementTable() {
                       key={`${document.type}-${document.id}`}
                       className="group transition-colors hover:bg-accent/70"
                     >
-
                       {/* Reference */}
                       <td className="px-5 py-4">
                         <Link
                           href={documentLink(document)}
-                          className="text-xs font-semibold text-blue-700 dark:text-blue-400 transition hover:text-blue-700 dark:text-blue-300"
+                          className="text-xs font-semibold text-blue-700 transition hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                         >
                           {document.reference}
                         </Link>
@@ -1045,14 +1034,16 @@ export default function DocumentsManagementTable() {
                         {isInvoice && (
                           <div className="mt-1.5 space-y-0.5">
                             <p className="whitespace-nowrap text-[10px] text-emerald-700 dark:text-emerald-400">
-                              Paid: {formatMoney(
+                              Paid:{" "}
+                              {formatMoney(
                                 document.amountPaid ?? 0,
                                 document.amounts[0]?.currencyCode ?? "LKR"
                               )}
                             </p>
 
                             <p className="whitespace-nowrap text-[10px] text-muted-foreground">
-                              Balance: {formatMoney(
+                              Balance:{" "}
+                              {formatMoney(
                                 document.balanceDue ?? 0,
                                 document.amounts[0]?.currencyCode ?? "LKR"
                               )}
@@ -1068,7 +1059,7 @@ export default function DocumentsManagementTable() {
                         {document.linkedInvoice && (
                           <Link
                             href={`/dashboard/invoices/${document.linkedInvoice.id}`}
-                            className="mt-1.5 block text-[10px] text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:text-emerald-300"
+                            className="mt-1.5 block text-[10px] text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
                           >
                             Invoice: {document.linkedInvoice.invoiceNumber}
                           </Link>
@@ -1078,12 +1069,11 @@ export default function DocumentsManagementTable() {
                       {/* Actions */}
                       <td className="sticky right-0 z-10 bg-card px-4 py-4 text-right shadow-sm transition-colors group-hover:bg-secondary">
                         <div className="flex items-center justify-end gap-1.5">
-
                           <Link
                             href={documentLink(document)}
                             title="View document"
                             aria-label={`View ${document.reference}`}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-700 dark:text-blue-300"
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-blue-300"
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
@@ -1106,8 +1096,8 @@ export default function DocumentsManagementTable() {
                                 title="Edit document"
                                 className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition ${
                                   canEditDocument(document)
-                                    ? "border-blue-500/25 bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-500/20"
-                                    : "cursor-not-allowed border-border bg-secondary text-muted-foreground/70 opacity-40 pointer-events-none"
+                                    ? "border-blue-500/25 bg-blue-500/10 text-blue-700 hover:bg-blue-500/20 dark:text-blue-300"
+                                    : "pointer-events-none cursor-not-allowed border-border bg-secondary text-muted-foreground/70 opacity-40"
                                 }`}
                                 aria-disabled={!canEditDocument(document)}
                                 tabIndex={
@@ -1180,14 +1170,16 @@ export default function DocumentsManagementTable() {
                               </div>
 
                               <ActionButton
-                                label="Cancel document"
+                                label="Move to Recycle Bin"
                                 variant="red"
-                                disabled={
-                                  !canCancelDocument(document) || isBusy
-                                }
-                                onClick={() => void cancelDocument(document)}
+                                disabled={!canMoveToBin(document) || isBusy}
+                                onClick={() => void moveToBin(document)}
                               >
-                                <ActionIcon name="delete" />
+                                {isBusy ? (
+                                  <RefreshCw className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <ActionIcon name="delete" />
+                                )}
                               </ActionButton>
                             </>
                           )}
@@ -1212,7 +1204,8 @@ export default function DocumentsManagementTable() {
         {/* Mobile status actions */}
         <div className="border-t border-border px-5 py-3 xl:hidden">
           <p className="text-[10px] text-muted-foreground">
-            On smaller screens, use View to open a document and manage its details there.
+            On smaller screens, use View to open a document and manage its
+            details there.
           </p>
         </div>
 
@@ -1274,7 +1267,8 @@ export default function DocumentsManagementTable() {
         {currentUserRole === "STAFF" && (
           <div className="border-t border-border bg-muted/50 px-5 py-3">
             <p className="text-[10px] text-muted-foreground">
-              You have view-only access. Contact your agency OWNER or ADMIN to edit or cancel documents.
+              You have view-only access. Contact your agency OWNER or ADMIN to
+              edit or move documents to the Recycle Bin.
             </p>
           </div>
         )}
@@ -1383,7 +1377,8 @@ export default function DocumentsManagementTable() {
             </div>
 
             <p className="mt-4 text-[10px] leading-5 text-muted-foreground">
-              This opens your email or WhatsApp application with a prepared message. It does not attach a PDF or record successful delivery.
+              This opens your email or WhatsApp application with a prepared
+              message. It does not attach a PDF or record successful delivery.
             </p>
 
             <button

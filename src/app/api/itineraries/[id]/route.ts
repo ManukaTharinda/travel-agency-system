@@ -81,6 +81,7 @@ export async function GET(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       include: {
         customer: {
@@ -189,6 +190,7 @@ export async function PATCH(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       select: {
         id: true,
@@ -203,7 +205,39 @@ export async function PATCH(
         { status: 404 }
       );
     }
+// Move itinerary to Recycle Bin.
+// Only OWNER and ADMIN can perform this action.
+if (body.action === "MOVE_TO_BIN") {
+  const result = await prisma.itinerary.updateMany({
+    where: {
+      id,
+      agencyId: membership.agencyId,
+      deletedAt: null,
+    },
+    data: {
+      deletedAt: new Date(),
+    },
+  });
 
+  if (result.count === 0) {
+    return NextResponse.json(
+      { error: "Active itinerary not found." },
+      { status: 404 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      message: "Itinerary moved to Recycle Bin.",
+      deletedAt: new Date().toISOString(),
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    }
+  );
+}
         // Handle itinerary status updates separately from itinerary editing.
     if (body.action === "SET_STATUS") {
       const allowedStatuses = [
@@ -532,6 +566,7 @@ export async function PATCH(
         where: {
           id,
           agencyId: membership.agencyId,
+          deletedAt: null,
         },
         select: {
           id: true,

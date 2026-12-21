@@ -47,6 +47,7 @@ export type QuotationMinAggregateOutputType = {
   sourceItineraryId: string | null
   quotationNumber: string | null
   status: $Enums.QuotationStatus | null
+  deletedAt: Date | null
   issueDate: Date | null
   validUntil: Date | null
   agencyName: string | null
@@ -79,6 +80,7 @@ export type QuotationMaxAggregateOutputType = {
   sourceItineraryId: string | null
   quotationNumber: string | null
   status: $Enums.QuotationStatus | null
+  deletedAt: Date | null
   issueDate: Date | null
   validUntil: Date | null
   agencyName: string | null
@@ -111,6 +113,7 @@ export type QuotationCountAggregateOutputType = {
   sourceItineraryId: number
   quotationNumber: number
   status: number
+  deletedAt: number
   issueDate: number
   validUntil: number
   agencyName: number
@@ -159,6 +162,7 @@ export type QuotationMinAggregateInputType = {
   sourceItineraryId?: true
   quotationNumber?: true
   status?: true
+  deletedAt?: true
   issueDate?: true
   validUntil?: true
   agencyName?: true
@@ -191,6 +195,7 @@ export type QuotationMaxAggregateInputType = {
   sourceItineraryId?: true
   quotationNumber?: true
   status?: true
+  deletedAt?: true
   issueDate?: true
   validUntil?: true
   agencyName?: true
@@ -223,6 +228,7 @@ export type QuotationCountAggregateInputType = {
   sourceItineraryId?: true
   quotationNumber?: true
   status?: true
+  deletedAt?: true
   issueDate?: true
   validUntil?: true
   agencyName?: true
@@ -342,6 +348,7 @@ export type QuotationGroupByOutputType = {
   sourceItineraryId: string | null
   quotationNumber: string
   status: $Enums.QuotationStatus
+  deletedAt: Date | null
   issueDate: Date
   validUntil: Date
   agencyName: string
@@ -397,6 +404,7 @@ export type QuotationWhereInput = {
   sourceItineraryId?: Prisma.StringNullableFilter<"Quotation"> | string | null
   quotationNumber?: Prisma.StringFilter<"Quotation"> | string
   status?: Prisma.EnumQuotationStatusFilter<"Quotation"> | $Enums.QuotationStatus
+  deletedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   issueDate?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   validUntil?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   agencyName?: Prisma.StringFilter<"Quotation"> | string
@@ -434,6 +442,7 @@ export type QuotationOrderByWithRelationInput = {
   sourceItineraryId?: Prisma.SortOrderInput | Prisma.SortOrder
   quotationNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   agencyName?: Prisma.SortOrder
@@ -475,6 +484,7 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
   sourceItineraryId?: Prisma.StringNullableFilter<"Quotation"> | string | null
   quotationNumber?: Prisma.StringFilter<"Quotation"> | string
   status?: Prisma.EnumQuotationStatusFilter<"Quotation"> | $Enums.QuotationStatus
+  deletedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   issueDate?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   validUntil?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   agencyName?: Prisma.StringFilter<"Quotation"> | string
@@ -512,6 +522,7 @@ export type QuotationOrderByWithAggregationInput = {
   sourceItineraryId?: Prisma.SortOrderInput | Prisma.SortOrder
   quotationNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   agencyName?: Prisma.SortOrder
@@ -552,6 +563,7 @@ export type QuotationScalarWhereWithAggregatesInput = {
   sourceItineraryId?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   quotationNumber?: Prisma.StringWithAggregatesFilter<"Quotation"> | string
   status?: Prisma.EnumQuotationStatusWithAggregatesFilter<"Quotation"> | $Enums.QuotationStatus
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
   issueDate?: Prisma.DateTimeWithAggregatesFilter<"Quotation"> | Date | string
   validUntil?: Prisma.DateTimeWithAggregatesFilter<"Quotation"> | Date | string
   agencyName?: Prisma.StringWithAggregatesFilter<"Quotation"> | string
@@ -581,6 +593,7 @@ export type QuotationCreateInput = {
   id?: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -618,6 +631,7 @@ export type QuotationUncheckedCreateInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -649,6 +663,7 @@ export type QuotationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -686,6 +701,7 @@ export type QuotationUncheckedUpdateInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -720,6 +736,7 @@ export type QuotationCreateManyInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -749,6 +766,7 @@ export type QuotationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -781,6 +799,7 @@ export type QuotationUncheckedUpdateManyInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -833,6 +852,7 @@ export type QuotationCountOrderByAggregateInput = {
   sourceItineraryId?: Prisma.SortOrder
   quotationNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   agencyName?: Prisma.SortOrder
@@ -872,6 +892,7 @@ export type QuotationMaxOrderByAggregateInput = {
   sourceItineraryId?: Prisma.SortOrder
   quotationNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   agencyName?: Prisma.SortOrder
@@ -904,6 +925,7 @@ export type QuotationMinOrderByAggregateInput = {
   sourceItineraryId?: Prisma.SortOrder
   quotationNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   agencyName?: Prisma.SortOrder
@@ -1105,6 +1127,7 @@ export type QuotationCreateWithoutAgencyInput = {
   id?: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1140,6 +1163,7 @@ export type QuotationUncheckedCreateWithoutAgencyInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1203,6 +1227,7 @@ export type QuotationScalarWhereInput = {
   sourceItineraryId?: Prisma.StringNullableFilter<"Quotation"> | string | null
   quotationNumber?: Prisma.StringFilter<"Quotation"> | string
   status?: Prisma.EnumQuotationStatusFilter<"Quotation"> | $Enums.QuotationStatus
+  deletedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   issueDate?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   validUntil?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   agencyName?: Prisma.StringFilter<"Quotation"> | string
@@ -1232,6 +1257,7 @@ export type QuotationCreateWithoutCustomerInput = {
   id?: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1267,6 +1293,7 @@ export type QuotationUncheckedCreateWithoutCustomerInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1324,6 +1351,7 @@ export type QuotationCreateWithoutSourceItineraryInput = {
   id?: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1359,6 +1387,7 @@ export type QuotationUncheckedCreateWithoutSourceItineraryInput = {
   customerId: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1416,6 +1445,7 @@ export type QuotationCreateWithoutInvoiceInput = {
   id?: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1452,6 +1482,7 @@ export type QuotationUncheckedCreateWithoutInvoiceInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1498,6 +1529,7 @@ export type QuotationUpdateWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1534,6 +1566,7 @@ export type QuotationUncheckedUpdateWithoutInvoiceInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1564,6 +1597,7 @@ export type QuotationCreateWithoutItemsInput = {
   id?: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1600,6 +1634,7 @@ export type QuotationUncheckedCreateWithoutItemsInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1646,6 +1681,7 @@ export type QuotationUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1682,6 +1718,7 @@ export type QuotationUncheckedUpdateWithoutItemsInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1714,6 +1751,7 @@ export type QuotationCreateManyAgencyInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1743,6 +1781,7 @@ export type QuotationUpdateWithoutAgencyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1778,6 +1817,7 @@ export type QuotationUncheckedUpdateWithoutAgencyInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1811,6 +1851,7 @@ export type QuotationUncheckedUpdateManyWithoutAgencyInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1842,6 +1883,7 @@ export type QuotationCreateManyCustomerInput = {
   sourceItineraryId?: string | null
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1871,6 +1913,7 @@ export type QuotationUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1906,6 +1949,7 @@ export type QuotationUncheckedUpdateWithoutCustomerInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1939,6 +1983,7 @@ export type QuotationUncheckedUpdateManyWithoutCustomerInput = {
   sourceItineraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1970,6 +2015,7 @@ export type QuotationCreateManySourceItineraryInput = {
   customerId: string
   quotationNumber: string
   status?: $Enums.QuotationStatus
+  deletedAt?: Date | string | null
   issueDate: Date | string
   validUntil: Date | string
   agencyName: string
@@ -1999,6 +2045,7 @@ export type QuotationUpdateWithoutSourceItineraryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2034,6 +2081,7 @@ export type QuotationUncheckedUpdateWithoutSourceItineraryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2067,6 +2115,7 @@ export type QuotationUncheckedUpdateManyWithoutSourceItineraryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agencyName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2130,6 +2179,7 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   sourceItineraryId?: boolean
   quotationNumber?: boolean
   status?: boolean
+  deletedAt?: boolean
   issueDate?: boolean
   validUntil?: boolean
   agencyName?: boolean
@@ -2168,6 +2218,7 @@ export type QuotationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   sourceItineraryId?: boolean
   quotationNumber?: boolean
   status?: boolean
+  deletedAt?: boolean
   issueDate?: boolean
   validUntil?: boolean
   agencyName?: boolean
@@ -2203,6 +2254,7 @@ export type QuotationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   sourceItineraryId?: boolean
   quotationNumber?: boolean
   status?: boolean
+  deletedAt?: boolean
   issueDate?: boolean
   validUntil?: boolean
   agencyName?: boolean
@@ -2238,6 +2290,7 @@ export type QuotationSelectScalar = {
   sourceItineraryId?: boolean
   quotationNumber?: boolean
   status?: boolean
+  deletedAt?: boolean
   issueDate?: boolean
   validUntil?: boolean
   agencyName?: boolean
@@ -2263,7 +2316,7 @@ export type QuotationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "customerId" | "sourceItineraryId" | "quotationNumber" | "status" | "issueDate" | "validUntil" | "agencyName" | "agencyEmail" | "agencyPhone" | "agencyAddress" | "agencyLogoUrl" | "customerName" | "customerEmail" | "customerPhone" | "customerAddress" | "currencyCode" | "subtotal" | "discount" | "tax" | "totalAmount" | "notes" | "termsAndConditions" | "rejectionReason" | "confirmedAt" | "rejectedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
+export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "agencyId" | "customerId" | "sourceItineraryId" | "quotationNumber" | "status" | "deletedAt" | "issueDate" | "validUntil" | "agencyName" | "agencyEmail" | "agencyPhone" | "agencyAddress" | "agencyLogoUrl" | "customerName" | "customerEmail" | "customerPhone" | "customerAddress" | "currencyCode" | "subtotal" | "discount" | "tax" | "totalAmount" | "notes" | "termsAndConditions" | "rejectionReason" | "confirmedAt" | "rejectedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
 export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -2299,6 +2352,7 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     sourceItineraryId: string | null
     quotationNumber: string
     status: $Enums.QuotationStatus
+    deletedAt: Date | null
     issueDate: Date
     validUntil: Date
     agencyName: string
@@ -2756,6 +2810,7 @@ export interface QuotationFieldRefs {
   readonly sourceItineraryId: Prisma.FieldRef<"Quotation", 'String'>
   readonly quotationNumber: Prisma.FieldRef<"Quotation", 'String'>
   readonly status: Prisma.FieldRef<"Quotation", 'QuotationStatus'>
+  readonly deletedAt: Prisma.FieldRef<"Quotation", 'DateTime'>
   readonly issueDate: Prisma.FieldRef<"Quotation", 'DateTime'>
   readonly validUntil: Prisma.FieldRef<"Quotation", 'DateTime'>
   readonly agencyName: Prisma.FieldRef<"Quotation", 'String'>

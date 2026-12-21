@@ -15,8 +15,9 @@ type QuotationAction =
   | "CONFIRM"
   | "REJECT"
   | "CANCEL"
-  | "SET_STATUS";
-
+  | "SET_STATUS"
+  | "MOVE_TO_BIN";
+  
 type QuotationStatus =
   | "DRAFT"
   | "SENT"
@@ -95,6 +96,7 @@ export async function GET(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       include: {
         items: {
@@ -197,6 +199,7 @@ export async function PATCH(
       "REJECT",
       "CANCEL",
       "SET_STATUS",
+      "MOVE_TO_BIN",
     ];
 
     if (!action || !allowedActions.includes(action)) {
@@ -211,6 +214,7 @@ export async function PATCH(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       include: {
         invoice: {
@@ -228,7 +232,41 @@ export async function PATCH(
         { status: 404 }
       );
     }
+// Move quotation to Recycle Bin.
+// Only OWNER and ADMIN can perform this action.
+// This is a soft delete; linked invoice records remain untouched.
+if (action === "MOVE_TO_BIN") {
+  const result = await prisma.quotation.updateMany({
+    where: {
+      id,
+      agencyId: membership.agencyId,
+      deletedAt: null,
+    },
+    data: {
+      deletedAt: new Date(),
+    },
+  });
 
+  if (result.count === 0) {
+    return NextResponse.json(
+      { error: "Active quotation not found." },
+      { status: 404 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      message: "Quotation moved to Recycle Bin.",
+      deletedAt: new Date().toISOString(),
+    },
+    {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    }
+  );
+}
     // Prevent all status modifications after invoice conversion
     if (quotation.invoice) {
       return NextResponse.json(
@@ -372,6 +410,7 @@ export async function PATCH(
         id,
         agencyId: membership.agencyId,
         status: quotation.status,
+        deletedAt: null,  
       },
       data: {
         status: nextStatus,
@@ -518,6 +557,7 @@ export async function PUT(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       include: {
         invoice: {
@@ -785,6 +825,7 @@ export async function PUT(
           where: {
             id,
             agencyId: membership.agencyId,
+            deletedAt: null,
           },
           include: {
             invoice: {

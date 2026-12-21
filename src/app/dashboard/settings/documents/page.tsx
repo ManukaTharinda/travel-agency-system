@@ -167,27 +167,34 @@ const colorFields = [
   },
 ];
 
+// Theme-aware application surfaces.
 const panelClass = `
   overflow-hidden rounded-2xl
-  border border-slate-200/80 bg-white/90
-  shadow-sm shadow-slate-200/40
+  border border-border bg-card
+  shadow-sm
   transition-colors duration-300
-  dark:border-white/[0.08]
-  dark:bg-slate-900/80 dark:shadow-black/10
 `;
 
 const inputClass = `
   h-11 w-full rounded-xl
-  border border-slate-200 bg-white/80
-  px-4 text-sm text-slate-900 outline-none
-  transition-all placeholder:text-slate-400
-  hover:border-slate-300
-  focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-  dark:border-white/10 dark:bg-slate-950/50
-  dark:text-white dark:placeholder:text-slate-500
-  dark:hover:border-white/20
-  dark:focus:border-blue-400 dark:focus:ring-blue-400/10
+  border border-input bg-background
+  px-4 text-sm text-foreground outline-none
+  transition-all placeholder:text-muted-foreground
+  hover:border-primary/40
+  focus:border-primary focus:ring-4 focus:ring-primary/10
 `;
+
+const sectionHeaderClass =
+  "flex items-center gap-3 border-b border-border px-5 py-5 sm:px-6";
+
+const sectionIconClass =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary";
+
+const mutedPanelClass =
+  "rounded-xl border border-border bg-muted/30 p-4";
+
+const accentPanelClass =
+  "rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5";
 
 function SectionHeader({
   icon: Icon,
@@ -199,16 +206,16 @@ function SectionHeader({
   description: string;
 }) {
   return (
-    <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 dark:border-white/[0.07] sm:px-6">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-100 text-blue-600 dark:border-blue-400/20 dark:from-blue-500/15 dark:to-indigo-500/10 dark:text-blue-400">
+    <div className={sectionHeaderClass}>
+      <div className={sectionIconClass}>
         <Icon className="h-5 w-5" />
       </div>
 
       <div>
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-base font-semibold text-foreground">
           {title}
         </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-muted-foreground">
           {description}
         </p>
       </div>
@@ -227,9 +234,12 @@ export default function DocumentSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [uploadingAsset, setUploadingAsset] = useState<"logo" | "header" | "footer" | "letterhead" | null>(null);
 
-  // Load agency settings
+  const [uploadingAsset, setUploadingAsset] = useState<
+    "logo" | "header" | "footer" | "letterhead" | null
+  >(null);
+
+  // Load agency document settings.
   useEffect(() => {
     async function loadSettings() {
       try {
@@ -249,25 +259,32 @@ export default function DocumentSettingsPage() {
           headerImageUrl: data.settings.headerImageUrl ?? "",
           footerImageUrl: data.settings.footerImageUrl ?? "",
           letterheadUrl: data.settings.letterheadUrl ?? "",
-          itineraryTemplateId: data.settings.itineraryTemplateId ?? "classic",
+          itineraryTemplateId:
+            data.settings.itineraryTemplateId ?? "classic",
           itineraryShowLogo: data.settings.itineraryShowLogo ?? true,
           itineraryShowFooter: data.settings.itineraryShowFooter ?? true,
           invoiceTemplateId: data.settings.invoiceTemplateId ?? "classic",
           invoiceShowLogo: data.settings.invoiceShowLogo ?? true,
           invoiceShowFooter: data.settings.invoiceShowFooter ?? true,
-          quotationTemplateId: data.settings.quotationTemplateId ?? "classic",
+          quotationTemplateId:
+            data.settings.quotationTemplateId ?? "classic",
           quotationShowLogo: data.settings.quotationShowLogo ?? true,
           quotationShowFooter: data.settings.quotationShowFooter ?? true,
           footerText: data.settings.footerText ?? "",
-          letterheadLogoPosition: data.settings.letterheadLogoPosition ?? "left",
-          letterheadLogoSize: data.settings.letterheadLogoSize ?? "medium",
-          letterheadHeaderHeight: data.settings.letterheadHeaderHeight ?? 120,
-          letterheadFooterHeight: data.settings.letterheadFooterHeight ?? 70,
+          letterheadLogoPosition:
+            data.settings.letterheadLogoPosition ?? "left",
+          letterheadLogoSize:
+            data.settings.letterheadLogoSize ?? "medium",
+          letterheadHeaderHeight:
+            data.settings.letterheadHeaderHeight ?? 120,
+          letterheadFooterHeight:
+            data.settings.letterheadFooterHeight ?? 70,
           letterheadMarginTop: data.settings.letterheadMarginTop ?? 24,
           letterheadMarginRight: data.settings.letterheadMarginRight ?? 24,
           letterheadMarginBottom: data.settings.letterheadMarginBottom ?? 24,
           letterheadMarginLeft: data.settings.letterheadMarginLeft ?? 24,
-          letterheadShowAgencyDetails: data.settings.letterheadShowAgencyDetails ?? true,
+          letterheadShowAgencyDetails:
+            data.settings.letterheadShowAgencyDetails ?? true,
         });
       } catch (err) {
         setError(
@@ -281,7 +298,7 @@ export default function DocumentSettingsPage() {
     loadSettings();
   }, []);
 
-  // Load selected Google Font
+  // Load selected Google Font.
   useEffect(() => {
     const selectedFont = googleFonts.find(
       (font) => font.name === settings.fontFamily
@@ -311,7 +328,7 @@ export default function DocumentSettingsPage() {
     };
   }, [settings.fontFamily]);
 
-  // Search and filter fonts
+  // Search and filter fonts.
   const filteredFonts = useMemo(() => {
     return googleFonts.filter((font) => {
       const matchesSearch = font.name
@@ -325,7 +342,7 @@ export default function DocumentSettingsPage() {
     });
   }, [fontSearch, fontCategory]);
 
-  // Update colours
+  // Update brand colours.
   function updateColor(
     key: "primaryColor" | "secondaryColor" | "accentColor",
     value: string
@@ -339,7 +356,7 @@ export default function DocumentSettingsPage() {
     setError("");
   }
 
-  // Apply preset palette
+  // Apply a preset palette.
   function applyPalette(palette: (typeof palettes)[number]) {
     setSettings((previous) => ({
       ...previous,
@@ -352,7 +369,7 @@ export default function DocumentSettingsPage() {
     setError("");
   }
 
-  // Select font
+  // Select document font.
   function selectFont(fontName: string) {
     setSettings((previous) => ({
       ...previous,
@@ -363,7 +380,7 @@ export default function DocumentSettingsPage() {
     setError("");
   }
 
-  // Upload an agency document asset, including the shared A4 letterhead.
+  // Upload an agency document asset.
   async function uploadDocumentAsset(
     assetType: "logo" | "header" | "footer" | "letterhead",
     file: File
@@ -372,6 +389,7 @@ export default function DocumentSettingsPage() {
       assetType === "letterhead"
         ? ["application/pdf", "image/png", "image/jpeg", "image/webp"]
         : ["image/png", "image/jpeg", "image/webp"];
+
     const maxSize = 5 * 1024 * 1024;
 
     if (!allowedTypes.includes(file.type)) {
@@ -439,14 +457,22 @@ export default function DocumentSettingsPage() {
   }
 
   function removeDocumentAsset(
-    settingKey: "logoUrl" | "headerImageUrl" | "footerImageUrl" | "letterheadUrl"
+    settingKey:
+      | "logoUrl"
+      | "headerImageUrl"
+      | "footerImageUrl"
+      | "letterheadUrl"
   ) {
-    setSettings((previous) => ({ ...previous, [settingKey]: "" }));
+    setSettings((previous) => ({
+      ...previous,
+      [settingKey]: "",
+    }));
+
     setMessage("");
     setError("");
   }
 
-  // Save settings
+  // Save settings.
   async function saveSettings() {
     setSaving(true);
     setMessage("");
@@ -485,19 +511,20 @@ export default function DocumentSettingsPage() {
     fontFamily: `"${settings.fontFamily}", sans-serif`,
   };
 
-  // Loading screen
+  // Loading screen.
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white/80 px-10 py-8 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+      <main className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-10 py-8 shadow-sm">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
+
           <div className="text-center">
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            <p className="text-sm font-semibold text-foreground">
               Loading Document Branding
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               Please wait while we retrieve your settings.
             </p>
           </div>
@@ -507,31 +534,32 @@ export default function DocumentSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 transition-colors duration-300 dark:bg-slate-950 sm:px-6 sm:py-8 lg:px-8">
+    <main className="min-h-screen bg-background px-4 py-6 transition-colors duration-300 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
 
         {/* Page Header */}
+
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-400">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
               <Sparkles className="h-3.5 w-3.5" />
               Workspace Settings
-              <span className="text-blue-300 dark:text-blue-500">/</span>
+              <span className="opacity-50">/</span>
               Document Branding
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Document Branding
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
               Customize the appearance of your agency itineraries and invoices.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-500 dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-400 sm:flex">
-              <Paintbrush className="h-4 w-4" />
+            <div className="hidden items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground sm:flex">
+              <Paintbrush className="h-4 w-4 text-primary" />
               Branding Settings
             </div>
 
@@ -541,7 +569,7 @@ export default function DocumentSettingsPage() {
               type="button"
               onClick={saveSettings}
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -554,27 +582,33 @@ export default function DocumentSettingsPage() {
         </header>
 
         {/* Alerts */}
+
         {message && (
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">
+          <div className="flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3.5 text-sm text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="h-5 w-5 shrink-0" />
             {message}
           </div>
         )}
 
         {error && (
-          <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
+          <div className="flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3.5 text-sm text-red-600 dark:text-red-400">
             <AlertCircle className="h-5 w-5 shrink-0" />
             {error}
           </div>
         )}
 
         {/* Main Layout */}
+
         <div className="grid items-start gap-7 xl:grid-cols-[1fr_0.95fr]">
 
           {/* LEFT COLUMN */}
+
           <div className="space-y-6">
 
+            {/* Continue with Part 2 */}
+
             {/* Brand Colours */}
+
             <section className={panelClass}>
               <SectionHeader
                 icon={Palette}
@@ -583,9 +617,9 @@ export default function DocumentSettingsPage() {
               />
 
               <div className="space-y-6 p-5 sm:p-6">
-                <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  Choose any colour using the colour picker or enter a HEX value.
-                  Your changes appear instantly in the previews.
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Choose any colour using the colour picker or enter a HEX
+                  value. Your changes appear instantly in the previews.
                 </p>
 
                 {colorFields.map((field) => {
@@ -595,19 +629,21 @@ export default function DocumentSettingsPage() {
 
                   return (
                     <div key={field.key}>
-                      <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      <label className="text-sm font-semibold text-foreground">
                         {field.label}
                       </label>
 
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {field.description}
                       </p>
 
                       <div className="mt-3 flex items-center gap-3">
-                        <div className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-slate-950">
+                        <div className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/40 p-1">
                           <input
                             type="color"
-                            value={validColor ? settings[field.key] : "#000000"}
+                            value={
+                              validColor ? settings[field.key] : "#000000"
+                            }
                             onChange={(event) =>
                               updateColor(
                                 field.key,
@@ -635,7 +671,7 @@ export default function DocumentSettingsPage() {
                         />
 
                         <div
-                          className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 dark:border-white/10"
+                          className="h-12 w-12 shrink-0 rounded-xl border border-border"
                           style={{
                             backgroundColor: validColor
                               ? settings[field.key]
@@ -656,6 +692,7 @@ export default function DocumentSettingsPage() {
             </section>
 
             {/* Preset Palettes */}
+
             <section className={panelClass}>
               <SectionHeader
                 icon={Sparkles}
@@ -677,8 +714,8 @@ export default function DocumentSettingsPage() {
                       onClick={() => applyPalette(palette)}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all ${
                         active
-                          ? "border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/10 dark:border-blue-400 dark:bg-blue-500/10"
-                          : "border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/[0.04]"
+                          ? "border-primary bg-primary/10 ring-2 ring-primary/10"
+                          : "border-border hover:border-primary/40 hover:bg-muted/40"
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -690,19 +727,19 @@ export default function DocumentSettingsPage() {
                           ].map((color) => (
                             <span
                               key={color}
-                              className="h-7 w-7 rounded-full border-2 border-white dark:border-slate-900"
+                              className="h-7 w-7 rounded-full border-2 border-card"
                               style={{ backgroundColor: color }}
                             />
                           ))}
                         </div>
 
-                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        <span className="text-sm font-semibold text-foreground">
                           {palette.name}
                         </span>
                       </div>
 
                       {active && (
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
                           <Check className="h-3.5 w-3.5" />
                         </span>
                       )}
@@ -713,6 +750,7 @@ export default function DocumentSettingsPage() {
             </section>
 
             {/* Document Layout and Assets */}
+
             <section className={panelClass}>
               <SectionHeader
                 icon={FileText}
@@ -721,53 +759,75 @@ export default function DocumentSettingsPage() {
               />
 
               <div className="space-y-6 p-5 sm:p-6">
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-slate-950/40">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                <div className={mutedPanelClass}>
+                  <p className="text-sm font-semibold text-foreground">
                     One shared agency letterhead
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    Upload one complete A4 design below. Separate logo, header and footer uploads are not used.
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    Upload one complete A4 design below. Separate logo, header
+                    and footer uploads are not used.
                   </p>
                 </div>
 
-                <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  Supported letterhead formats: PDF, PNG, JPG and WebP. Maximum file size: 5 MB.
-                  The uploaded letterhead is shared by itineraries, quotations and invoices.
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Supported letterhead formats: PDF, PNG, JPG and WebP.
+                  Maximum file size: 5 MB. The uploaded letterhead is shared
+                  by itineraries, quotations and invoices.
                 </p>
 
-
                 {/* Complete A4 Letterhead Upload */}
-                <div className="space-y-5 rounded-2xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-400/20 dark:bg-blue-500/[0.04] sm:p-5">
+
+                <div className={`${accentPanelClass} space-y-5`}>
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <FileText className="h-5 w-5" />
                     </div>
+
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <h3 className="text-sm font-semibold text-foreground">
                         Complete A4 Letterhead
                       </h3>
-                      <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                        Upload one complete A4 letterhead designed by your agency. The same artwork will be used for itineraries, quotations and invoices.
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                        Upload one complete A4 letterhead designed by your
+                        agency. The same artwork will be used for itineraries,
+                        quotations and invoices.
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-dashed border-blue-300 bg-white/70 p-5 dark:border-blue-400/30 dark:bg-slate-950/40">
+                  <div className="rounded-xl border border-dashed border-primary/40 bg-background p-5">
                     <div className="flex flex-col items-center text-center">
-                      <Upload className="h-8 w-8 text-blue-500" />
-                      <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                        {settings.letterheadUrl ? "Replace your A4 letterhead" : "Upload your A4 letterhead"}
+                      <Upload className="h-8 w-8 text-primary" />
+
+                      <p className="mt-3 text-sm font-semibold text-foreground">
+                        {settings.letterheadUrl
+                          ? "Replace your A4 letterhead"
+                          : "Upload your A4 letterhead"}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+
+                      <p className="mt-1 text-xs text-muted-foreground">
                         PDF, PNG, JPG or WebP · Maximum 5 MB
                       </p>
-                      <label className={`mt-4 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-xs font-semibold text-white transition hover:bg-blue-700 ${uploadingAsset === "letterhead" ? "pointer-events-none opacity-60" : ""}`}>
+
+                      <label
+                        className={`mt-4 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground transition hover:opacity-90 ${
+                          uploadingAsset === "letterhead"
+                            ? "pointer-events-none opacity-60"
+                            : ""
+                        }`}
+                      >
                         {uploadingAsset === "letterhead" ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Upload className="h-4 w-4" />
                         )}
-                        {uploadingAsset === "letterhead" ? "Uploading..." : settings.letterheadUrl ? "Replace Letterhead" : "Choose Letterhead"}
+
+                        {uploadingAsset === "letterhead"
+                          ? "Uploading..."
+                          : settings.letterheadUrl
+                            ? "Replace Letterhead"
+                            : "Choose Letterhead"}
+
                         <input
                           type="file"
                           accept=".pdf,image/png,image/jpeg,image/webp"
@@ -775,7 +835,9 @@ export default function DocumentSettingsPage() {
                           disabled={uploadingAsset !== null}
                           onChange={(event) => {
                             const file = event.target.files?.[0];
-                            if (file) void uploadDocumentAsset("letterhead", file);
+                            if (file) {
+                              void uploadDocumentAsset("letterhead", file);
+                            }
                             event.currentTarget.value = "";
                           }}
                         />
@@ -786,18 +848,27 @@ export default function DocumentSettingsPage() {
                   {settings.letterheadUrl && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Uploaded Letterhead Preview</p>
+                        <p className="text-xs font-semibold text-foreground">
+                          Uploaded Letterhead Preview
+                        </p>
+
                         <button
                           type="button"
-                          onClick={() => removeDocumentAsset("letterheadUrl")}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                          onClick={() =>
+                            removeDocumentAsset("letterheadUrl")
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
                         >
                           <X className="h-3.5 w-3.5" />
                           Remove
                         </button>
                       </div>
-                      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-white/10 dark:bg-slate-950">
-                        {settings.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
+
+                      <div className="overflow-hidden rounded-xl border border-border bg-white p-2">
+                        {settings.letterheadUrl
+                          .toLowerCase()
+                          .split("?")[0]
+                          .endsWith(".pdf") ? (
                           <iframe
                             src={settings.letterheadUrl}
                             title="A4 Letterhead Preview"
@@ -812,39 +883,46 @@ export default function DocumentSettingsPage() {
                           />
                         )}
                       </div>
+
                       <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                        Letterhead uploaded. Click Save Changes to save your settings.
+                        Letterhead uploaded. Click Save Changes to save your
+                        settings.
                       </p>
                     </div>
                   )}
 
-                  <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    Recommended: A4 portrait (210 × 297 mm). Leave the central content area clear for document information.
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    Recommended: A4 portrait (210 × 297 mm). Leave the central
+                    content area clear for document information.
                   </p>
                 </div>
 
                 {/* Shared Letterhead Customizer */}
-                <div className="space-y-5 rounded-2xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-400/20 dark:bg-blue-500/[0.04] sm:p-5">
+
+                <div className={`${accentPanelClass} space-y-5`}>
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-semibold text-foreground">
                       Shared Letterhead Customizer
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                      These settings create one consistent letterhead for itineraries, invoices and quotations.
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      These settings create one consistent letterhead for
+                      itineraries, invoices and quotations.
                     </p>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label className="text-xs font-semibold text-foreground">
                         Logo Position
                       </label>
+
                       <select
                         value={settings.letterheadLogoPosition}
                         onChange={(event) =>
                           setSettings((previous) => ({
                             ...previous,
-                            letterheadLogoPosition: event.target.value as BrandingSettings["letterheadLogoPosition"],
+                            letterheadLogoPosition: event.target
+                              .value as BrandingSettings["letterheadLogoPosition"],
                           }))
                         }
                         className={`${inputClass} mt-2`}
@@ -856,15 +934,17 @@ export default function DocumentSettingsPage() {
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label className="text-xs font-semibold text-foreground">
                         Logo Size
                       </label>
+
                       <select
                         value={settings.letterheadLogoSize}
                         onChange={(event) =>
                           setSettings((previous) => ({
                             ...previous,
-                            letterheadLogoSize: event.target.value as BrandingSettings["letterheadLogoSize"],
+                            letterheadLogoSize: event.target
+                              .value as BrandingSettings["letterheadLogoSize"],
                           }))
                         }
                         className={`${inputClass} mt-2`}
@@ -878,9 +958,10 @@ export default function DocumentSettingsPage() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label className="text-xs font-semibold text-foreground">
                         Header Height (px)
                       </label>
+
                       <input
                         type="number"
                         min={0}
@@ -889,16 +970,21 @@ export default function DocumentSettingsPage() {
                         onChange={(event) =>
                           setSettings((previous) => ({
                             ...previous,
-                            letterheadHeaderHeight: Math.min(500, Math.max(0, Number(event.target.value) || 0)),
+                            letterheadHeaderHeight: Math.min(
+                              500,
+                              Math.max(0, Number(event.target.value) || 0)
+                            ),
                           }))
                         }
                         className={`${inputClass} mt-2`}
                       />
                     </div>
+
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label className="text-xs font-semibold text-foreground">
                         Footer Height (px)
                       </label>
+
                       <input
                         type="number"
                         min={0}
@@ -907,7 +993,10 @@ export default function DocumentSettingsPage() {
                         onChange={(event) =>
                           setSettings((previous) => ({
                             ...previous,
-                            letterheadFooterHeight: Math.min(500, Math.max(0, Number(event.target.value) || 0)),
+                            letterheadFooterHeight: Math.min(
+                              500,
+                              Math.max(0, Number(event.target.value) || 0)
+                            ),
                           }))
                         }
                         className={`${inputClass} mt-2`}
@@ -916,20 +1005,24 @@ export default function DocumentSettingsPage() {
                   </div>
 
                   <div>
-                    <p className="mb-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <p className="mb-3 text-xs font-semibold text-foreground">
                       A4 Page Margins (px)
                     </p>
+
                     <div className="grid grid-cols-2 gap-3">
-                      {([
-                        ["letterheadMarginTop", "Top"],
-                        ["letterheadMarginRight", "Right"],
-                        ["letterheadMarginBottom", "Bottom"],
-                        ["letterheadMarginLeft", "Left"],
-                      ] as const).map(([key, label]) => (
+                      {(
+                        [
+                          ["letterheadMarginTop", "Top"],
+                          ["letterheadMarginRight", "Right"],
+                          ["letterheadMarginBottom", "Bottom"],
+                          ["letterheadMarginLeft", "Left"],
+                        ] as const
+                      ).map(([key, label]) => (
                         <div key={key}>
-                          <label className="text-xs text-slate-500 dark:text-slate-400">
+                          <label className="text-xs text-muted-foreground">
                             {label}
                           </label>
+
                           <input
                             type="number"
                             min={0}
@@ -938,7 +1031,13 @@ export default function DocumentSettingsPage() {
                             onChange={(event) =>
                               setSettings((previous) => ({
                                 ...previous,
-                                [key]: Math.min(500, Math.max(0, Number(event.target.value) || 0)),
+                                [key]: Math.min(
+                                  500,
+                                  Math.max(
+                                    0,
+                                    Number(event.target.value) || 0
+                                  )
+                                ),
                               }))
                             }
                             className={`${inputClass} mt-1`}
@@ -948,15 +1047,16 @@ export default function DocumentSettingsPage() {
                     </div>
                   </div>
 
-                  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-white/10 dark:bg-slate-950/40">
+                  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-background p-4">
                     <span>
-                      <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
+                      <span className="block text-sm font-medium text-foreground">
                         Show agency details
                       </span>
-                      <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         Display agency contact details in the document header.
                       </span>
                     </span>
+
                     <input
                       type="checkbox"
                       checked={settings.letterheadShowAgencyDetails}
@@ -971,11 +1071,14 @@ export default function DocumentSettingsPage() {
                   </label>
                 </div>
 
+                {/* Document Templates */}
+
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    <label className="text-sm font-semibold text-foreground">
                       Itinerary Template
                     </label>
+
                     <select
                       value={settings.itineraryTemplateId}
                       onChange={(event) =>
@@ -993,9 +1096,10 @@ export default function DocumentSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    <label className="text-sm font-semibold text-foreground">
                       Invoice Template
                     </label>
+
                     <select
                       value={settings.invoiceTemplateId}
                       onChange={(event) =>
@@ -1013,9 +1117,10 @@ export default function DocumentSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    <label className="text-sm font-semibold text-foreground">
                       Quotation Template
                     </label>
+
                     <select
                       value={settings.quotationTemplateId}
                       onChange={(event) =>
@@ -1033,26 +1138,47 @@ export default function DocumentSettingsPage() {
                   </div>
                 </div>
 
+                {/* Document Display Options */}
+
                 <div className="space-y-4">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <p className="text-sm font-semibold text-foreground">
                     Document Display Options
                   </p>
 
                   {[
-                    { key: "itineraryShowLogo" as const, label: "Show logo on itineraries" },
-                    { key: "itineraryShowFooter" as const, label: "Show footer on itineraries" },
-                    { key: "invoiceShowLogo" as const, label: "Show logo on invoices" },
-                    { key: "invoiceShowFooter" as const, label: "Show footer on invoices" },
-                    { key: "quotationShowLogo" as const, label: "Show logo on quotations" },
-                    { key: "quotationShowFooter" as const, label: "Show footer on quotations" },
+                    {
+                      key: "itineraryShowLogo" as const,
+                      label: "Show logo on itineraries",
+                    },
+                    {
+                      key: "itineraryShowFooter" as const,
+                      label: "Show footer on itineraries",
+                    },
+                    {
+                      key: "invoiceShowLogo" as const,
+                      label: "Show logo on invoices",
+                    },
+                    {
+                      key: "invoiceShowFooter" as const,
+                      label: "Show footer on invoices",
+                    },
+                    {
+                      key: "quotationShowLogo" as const,
+                      label: "Show logo on quotations",
+                    },
+                    {
+                      key: "quotationShowFooter" as const,
+                      label: "Show footer on quotations",
+                    },
                   ].map((item) => (
                     <label
                       key={item.key}
-                      className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 p-4 dark:border-white/10"
+                      className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border p-4 transition-colors hover:bg-muted/30"
                     >
-                      <span className="text-sm text-slate-700 dark:text-slate-300">
+                      <span className="text-sm text-foreground">
                         {item.label}
                       </span>
+
                       <input
                         type="checkbox"
                         checked={settings[item.key]}
@@ -1068,13 +1194,17 @@ export default function DocumentSettingsPage() {
                   ))}
                 </div>
 
+                {/* Custom Footer Text */}
+
                 <div>
-                  <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <label className="text-sm font-semibold text-foreground">
                     Custom Footer Text
                   </label>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+
+                  <p className="mt-1 text-xs text-muted-foreground">
                     This text can be used at the bottom of your documents.
                   </p>
+
                   <textarea
                     value={settings.footerText}
                     onChange={(event) =>
@@ -1088,7 +1218,8 @@ export default function DocumentSettingsPage() {
                     placeholder="Thank you for choosing our travel agency!"
                     className={`${inputClass} mt-3 h-auto py-3`}
                   />
-                  <p className="mt-1 text-right text-xs text-slate-400">
+
+                  <p className="mt-1 text-right text-xs text-muted-foreground">
                     {settings.footerText.length}/2000
                   </p>
                 </div>
@@ -1096,6 +1227,7 @@ export default function DocumentSettingsPage() {
             </section>
 
             {/* Google Fonts */}
+
             <section className={panelClass}>
               <SectionHeader
                 icon={Type}
@@ -1104,21 +1236,21 @@ export default function DocumentSettingsPage() {
               />
 
               <div className="p-5 sm:p-6">
-
-                {/* Google Fonts Label */}
                 <div className="mb-5 flex items-center justify-between gap-3">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-muted-foreground">
                     Browse, preview and select your preferred font.
                   </p>
 
-                  <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-400">
+                  <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] font-semibold text-primary">
                     Google Fonts
                   </span>
                 </div>
 
                 {/* Search */}
+
                 <div className="relative">
-                  <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
                   <input
                     type="search"
                     value={fontSearch}
@@ -1129,6 +1261,7 @@ export default function DocumentSettingsPage() {
                 </div>
 
                 {/* Categories */}
+
                 <div className="mt-4 flex flex-wrap gap-2">
                   {fontCategories.map((category) => (
                     <button
@@ -1137,8 +1270,8 @@ export default function DocumentSettingsPage() {
                       onClick={() => setFontCategory(category)}
                       className={`rounded-full px-3 py-2 text-xs font-medium transition ${
                         fontCategory === category
-                          ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/10"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                       }`}
                     >
                       {category}
@@ -1147,45 +1280,50 @@ export default function DocumentSettingsPage() {
                 </div>
 
                 {/* Selected Font */}
-                <div className="mt-5 overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 dark:border-blue-400/20 dark:from-blue-500/10 dark:to-indigo-500/10">
+
+                <div className="mt-5 overflow-hidden rounded-2xl border border-primary/20 bg-primary/5 p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
                       Selected Typography
                     </p>
 
-                    <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-semibold text-white">
+                    <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-foreground">
                       Active
                     </span>
                   </div>
 
                   <h3
-                    className="mt-3 text-3xl font-bold text-slate-900 dark:text-white"
+                    className="mt-3 text-3xl font-bold text-foreground"
                     style={fontStyle}
                   >
                     {settings.fontFamily}
                   </h3>
 
                   <p
-                    className="mt-2 text-sm text-slate-600 dark:text-slate-300"
+                    className="mt-2 text-sm text-muted-foreground"
                     style={fontStyle}
                   >
                     Travel Beyond the Ordinary
                   </p>
 
-                  <p className="mt-3 text-xs text-blue-700/70 dark:text-blue-400/70">
-                    {selectedFont?.category ?? "System font"} · Document typography
+                  <p className="mt-3 text-xs text-primary/80">
+                    {selectedFont?.category ?? "System font"} · Document
+                    typography
                   </p>
                 </div>
 
                 {/* Font List */}
+
                 <div className="mt-5 max-h-[430px] space-y-2 overflow-y-auto pr-1">
                   {filteredFonts.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-white/10">
-                      <Search className="mx-auto h-6 w-6 text-slate-400" />
-                      <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <div className="rounded-xl border border-dashed border-border p-8 text-center">
+                      <Search className="mx-auto h-6 w-6 text-muted-foreground" />
+
+                      <p className="mt-3 text-sm font-medium text-foreground">
                         No fonts found
                       </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+
+                      <p className="mt-1 text-xs text-muted-foreground">
                         Try another search or category.
                       </p>
                     </div>
@@ -1201,34 +1339,39 @@ export default function DocumentSettingsPage() {
                         onClick={() => selectFont(font.name)}
                         className={`w-full rounded-xl border p-4 text-left transition-all ${
                           active
-                            ? "border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/10 dark:border-blue-400 dark:bg-blue-500/10"
-                            : "border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/[0.04]"
+                            ? "border-primary bg-primary/10 ring-2 ring-primary/10"
+                            : "border-border hover:border-primary/40 hover:bg-muted/30"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <p
-                              className="text-lg font-semibold text-slate-900 dark:text-white"
-                              style={{ fontFamily: `"${font.name}", sans-serif` }}
+                              className="text-lg font-semibold text-foreground"
+                              style={{
+                                fontFamily: `"${font.name}", sans-serif`,
+                              }}
                             >
                               {font.name}
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                              {font.category} · Weights: {font.weights.join(", ")}
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {font.category} · Weights:{" "}
+                              {font.weights.join(", ")}
                             </p>
                           </div>
 
                           {active && (
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                               <Check className="h-4 w-4" />
                             </span>
                           )}
                         </div>
 
                         <p
-                          className="mt-3 text-sm text-slate-600 dark:text-slate-300"
-                          style={{ fontFamily: `"${font.name}", sans-serif` }}
+                          className="mt-3 text-sm text-muted-foreground"
+                          style={{
+                            fontFamily: `"${font.name}", sans-serif`,
+                          }}
                         >
                           Discover beautiful destinations around the world.
                         </p>
@@ -1237,51 +1380,62 @@ export default function DocumentSettingsPage() {
                   })}
                 </div>
 
-                <p className="mt-4 text-xs leading-5 text-slate-400 dark:text-slate-500">
-                  Fonts load from Google Fonts. An internet connection is required.
+                <p className="mt-4 text-xs leading-5 text-muted-foreground">
+                  Fonts load from Google Fonts. An internet connection is
+                  required.
                 </p>
               </div>
             </section>
           </div>
 
+          {/* Part 3 continues with the live previews and save bar */}
+
           {/* RIGHT COLUMN - LIVE PREVIEWS */}
+
           <section className="space-y-6 xl:sticky xl:top-6">
 
             {/* Preview Heading */}
+
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-400">
+              <div className={sectionIconClass}>
                 <Eye className="h-5 w-5" />
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-bold text-foreground">
                   Live Document Preview
                 </h2>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+
+                <p className="mt-1 text-xs text-muted-foreground">
                   Preview your branding before saving.
                 </p>
               </div>
             </div>
 
-
             {/* Shared A4 Letterhead Preview */}
+
             <div className={panelClass}>
-              <div className="border-b border-slate-100 px-5 py-4 dark:border-white/[0.07]">
+              <div className="border-b border-border px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <FileText className="h-4 w-4 text-primary" />
+
+                  <h3 className="text-sm font-semibold text-foreground">
                     Shared A4 Letterhead Preview
                   </h3>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+
+                <p className="mt-1 text-xs text-muted-foreground">
                   Live preview of the common layout for all three document types.
                 </p>
               </div>
 
-              <div className="overflow-x-auto bg-slate-100/70 p-3 dark:bg-slate-950/50 sm:p-5">
+              <div className="overflow-x-auto bg-muted/40 p-3 sm:p-5">
                 {settings.letterheadUrl ? (
                   <div className="mx-auto w-full max-w-[520px] overflow-hidden bg-white shadow-md">
-                    {settings.letterheadUrl.toLowerCase().split("?")[0].endsWith(".pdf") ? (
+                    {settings.letterheadUrl
+                      .toLowerCase()
+                      .split("?")[0]
+                      .endsWith(".pdf") ? (
                       <iframe
                         src={settings.letterheadUrl}
                         title="Shared A4 Letterhead Preview"
@@ -1297,41 +1451,50 @@ export default function DocumentSettingsPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="mx-auto flex min-h-[420px] w-full max-w-[520px] flex-col items-center justify-center border border-dashed border-slate-300 bg-white px-6 text-center dark:border-white/20 dark:bg-slate-900">
+                  <div className="mx-auto flex min-h-[420px] w-full max-w-[520px] flex-col items-center justify-center border border-dashed border-slate-300 bg-white px-6 text-center">
                     <FileText className="h-10 w-10 text-slate-400" />
-                    <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+
+                    <p className="mt-3 text-sm font-semibold text-slate-700">
                       No A4 letterhead uploaded
                     </p>
-                    <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500 dark:text-slate-400">
-                      Upload your complete agency letterhead to preview the shared design for all three document types.
+
+                    <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
+                      Upload your complete agency letterhead to preview the
+                      shared design for all three document types.
                     </p>
                   </div>
                 )}
               </div>
-              <div className="border-t border-slate-100 px-5 py-3 dark:border-white/[0.07]">
-                <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
-                  Preview uses sample agency details. Your saved agency information will be used when the shared letterhead is connected to your actual documents.
+
+              <div className="border-t border-border px-5 py-3">
+                <p className="text-[11px] leading-5 text-muted-foreground">
+                  Preview uses sample agency details. Your saved agency
+                  information will be used when the shared letterhead is
+                  connected to your actual documents.
                 </p>
               </div>
             </div>
 
             {/* Itinerary Preview */}
+
             <div className={panelClass}>
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/[0.07]">
+              <div className="flex items-center justify-between border-b border-border px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <FileText className="h-4 w-4 text-primary" />
+
+                  <h3 className="text-sm font-semibold text-foreground">
                     Itinerary Preview
                   </h3>
                 </div>
 
-                <span className="text-[10px] font-semibold tracking-wider text-slate-400">
+                <span className="text-[10px] font-semibold tracking-wider text-muted-foreground">
                   DOCUMENT 01
                 </span>
               </div>
 
-              {/* Document Canvas */}
-              <div className="bg-slate-100/70 p-3 dark:bg-slate-950/50 sm:p-5">
+              {/* White A4-style Document Canvas */}
+
+              <div className="bg-muted/40 p-3 sm:p-5">
                 <div
                   className="mx-auto max-w-[520px] bg-white p-5 shadow-md sm:p-7"
                   style={fontStyle}
@@ -1383,7 +1546,8 @@ export default function DocumentSettingsPage() {
                       </p>
 
                       <p className="mt-2 text-xs leading-5 text-slate-500">
-                        Discover local attractions and experience Sri Lankan culture.
+                        Discover local attractions and experience Sri Lankan
+                        culture.
                       </p>
                     </div>
                   </div>
@@ -1399,22 +1563,25 @@ export default function DocumentSettingsPage() {
             </div>
 
             {/* Invoice Preview */}
+
             <div className={panelClass}>
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/[0.07]">
+              <div className="flex items-center justify-between border-b border-border px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <Receipt className="h-4 w-4 text-primary" />
+
+                  <h3 className="text-sm font-semibold text-foreground">
                     Invoice Preview
                   </h3>
                 </div>
 
-                <span className="text-[10px] font-semibold tracking-wider text-slate-400">
+                <span className="text-[10px] font-semibold tracking-wider text-muted-foreground">
                   DOCUMENT 02
                 </span>
               </div>
 
-              {/* Document Canvas */}
-              <div className="bg-slate-100/70 p-3 dark:bg-slate-950/50 sm:p-5">
+              {/* White A4-style Document Canvas */}
+
+              <div className="bg-muted/40 p-3 sm:p-5">
                 <div
                   className="mx-auto max-w-[520px] bg-white p-5 shadow-md sm:p-7"
                   style={fontStyle}
@@ -1498,22 +1665,24 @@ export default function DocumentSettingsPage() {
             </div>
 
             {/* Typography Details */}
+
             <div className={panelClass}>
               <div className="p-5 sm:p-6">
                 <div className="flex items-center gap-2">
-                  <Type className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <Type className="h-4 w-4 text-primary" />
+
+                  <h3 className="text-sm font-semibold text-foreground">
                     Current Typography
                   </h3>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-3 border-b border-slate-100 py-3 dark:border-white/[0.07]">
-                  <span className="text-sm text-slate-500 dark:text-slate-400">
+                <div className="mt-4 flex items-center justify-between gap-3 border-b border-border py-3">
+                  <span className="text-sm text-muted-foreground">
                     Selected Font
                   </span>
 
                   <span
-                    className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                    className="text-sm font-semibold text-foreground"
                     style={fontStyle}
                   >
                     {settings.fontFamily}
@@ -1521,11 +1690,11 @@ export default function DocumentSettingsPage() {
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-3">
-                  <span className="text-sm text-slate-500 dark:text-slate-400">
+                  <span className="text-sm text-muted-foreground">
                     Font Category
                   </span>
 
-                  <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="text-sm font-semibold text-foreground">
                     {selectedFont?.category ?? "System font"}
                   </span>
                 </div>
@@ -1533,9 +1702,10 @@ export default function DocumentSettingsPage() {
             </div>
 
             {/* Colour Summary */}
+
             <div className={panelClass}>
               <div className="p-5 sm:p-6">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-foreground">
                   Active Brand Colours
                 </h3>
 
@@ -1543,7 +1713,7 @@ export default function DocumentSettingsPage() {
                   {colorFields.map((field) => (
                     <div key={field.key}>
                       <div
-                        className="h-12 rounded-xl border border-black/5 dark:border-white/10"
+                        className="h-12 rounded-xl border border-border"
                         style={{
                           backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(
                             settings[field.key]
@@ -1553,11 +1723,11 @@ export default function DocumentSettingsPage() {
                         }}
                       />
 
-                      <p className="mt-2 truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                      <p className="mt-2 truncate text-[10px] font-medium text-muted-foreground">
                         {field.label}
                       </p>
 
-                      <p className="mt-1 font-mono text-[10px] text-slate-700 dark:text-slate-300">
+                      <p className="mt-1 font-mono text-[10px] text-foreground">
                         {settings[field.key]}
                       </p>
                     </div>
@@ -1569,19 +1739,21 @@ export default function DocumentSettingsPage() {
         </div>
 
         {/* Bottom Save Bar */}
-        <div className="sticky bottom-4 z-30 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-xl shadow-slate-300/20 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/90 dark:shadow-black/20 sm:flex-row sm:items-center sm:p-5">
+
+        <div className="sticky bottom-4 z-30 flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card/95 p-4 shadow-xl backdrop-blur-xl sm:flex-row sm:items-center sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Save className="h-4 w-4" />
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+              <p className="text-sm font-semibold text-foreground">
                 Save your document branding
               </p>
 
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Apply your selected colours and typography to your agency settings.
+              <p className="mt-1 text-xs text-muted-foreground">
+                Apply your selected colours and typography to your agency
+                settings.
               </p>
             </div>
           </div>
@@ -1590,7 +1762,7 @@ export default function DocumentSettingsPage() {
             type="button"
             onClick={saveSettings}
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1603,7 +1775,8 @@ export default function DocumentSettingsPage() {
         </div>
 
         {/* Footer */}
-        <footer className="pb-5 text-center text-xs text-slate-400 dark:text-slate-500">
+
+        <footer className="pb-5 text-center text-xs text-muted-foreground">
           Travel Agency Management System · Document Branding
         </footer>
       </div>

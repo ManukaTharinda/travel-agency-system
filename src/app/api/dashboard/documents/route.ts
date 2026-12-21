@@ -217,6 +217,7 @@ export async function GET(request: NextRequest) {
 
     const itineraryWhere: any = {
       agencyId,
+      deletedAt: null,
 
       ...(status &&
       ITINERARY_STATUSES.includes(
@@ -286,6 +287,7 @@ export async function GET(request: NextRequest) {
 
     const quotationWhere: any = {
       agencyId,
+      deletedAt: null,
 
       ...(status &&
       QUOTATION_STATUSES.includes(

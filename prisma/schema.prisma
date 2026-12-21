@@ -273,6 +273,9 @@ model Itinerary {
 
   status ItineraryStatus @default(DRAFT)
 
+  // Recycle Bin
+  deletedAt DateTime?
+
   description String?
   inclusions  String?
   exclusions  String?
@@ -294,6 +297,7 @@ model Itinerary {
   @@index([agencyId, status])
   @@index([customerId])
   @@index([startDate])
+  @@index([agencyId, deletedAt])
 }
 
 // ==========================================
@@ -511,6 +515,9 @@ model Quotation {
 
   quotationNumber String
   status          QuotationStatus @default(DRAFT)
+
+  // Recycle Bin
+  deletedAt DateTime?
 
   issueDate  DateTime @db.Date
   validUntil DateTime @db.Date

@@ -17,6 +17,7 @@ import {
   Building2,
   ChevronDown,
   Loader2,
+  Trash2,
 } from "lucide-react";
 
 const navigation = [
@@ -24,6 +25,7 @@ const navigation = [
   { title: "Itineraries", href: "/dashboard/itineraries", icon: Map },
   { title: "Documents", href: "/dashboard/documents", icon: FileText },
   { title: "Customers", href: "/dashboard/customers", icon: Users },
+  { title: "Recycle Bin", href: "/dashboard/recycle-bin", icon: Trash2 },
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
@@ -119,7 +121,10 @@ function AgencySwitcher({
       )}
 
       {error && (
-        <p className="mt-2 text-xs text-red-600 dark:text-red-400" role="alert">
+        <p
+          className="mt-2 text-xs text-red-600 dark:text-red-400"
+          role="alert"
+        >
           {error}
         </p>
       )}
@@ -222,13 +227,13 @@ function DashboardNavigationContent() {
         );
       }
 
-setActiveAgencyId(data.activeAgencyId);
+      setActiveAgencyId(data.activeAgencyId);
 
-// Notify client-side pages to reload their agency-specific data.
-window.dispatchEvent(new Event("agency-changed"));
+      // Notify client-side pages to reload their agency-specific data.
+      window.dispatchEvent(new Event("agency-changed"));
 
-// Refresh server-rendered dashboard data.
-router.refresh();
+      // Refresh server-rendered dashboard data.
+      router.refresh();
     } catch (error) {
       setAgencyError(
         error instanceof Error
@@ -256,6 +261,7 @@ router.refresh();
             key={item.href}
             href={item.href}
             onClick={() => setMobileOpen(false)}
+            aria-current={active ? "page" : undefined}
             className={`flex items-center justify-between rounded-xl border px-3.5 py-3 text-sm font-medium transition-colors duration-150 ${
               active
                 ? "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-300"
@@ -286,6 +292,7 @@ router.refresh();
 
   return (
     <>
+      {/* Mobile menu button */}
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
