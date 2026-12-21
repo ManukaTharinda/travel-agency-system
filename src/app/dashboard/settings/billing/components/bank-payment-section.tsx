@@ -20,6 +20,9 @@ interface BankPaymentSectionProps {
   ) => void;
 }
 
+const inputClassName =
+  "h-11 w-full rounded-xl border border-input bg-background pl-10 pr-4 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
+
 export function BankPaymentSection({
   settings,
   updateField,
@@ -27,55 +30,37 @@ export function BankPaymentSection({
   return (
     <section
       id="bank-payment"
-      className="
-        scroll-mt-28 overflow-hidden rounded-2xl
-        border border-slate-200/80 bg-white/90
-        shadow-sm shadow-slate-200/40
-        transition-colors duration-300
-        dark:border-white/[0.08]
-        dark:bg-slate-900/80
-        dark:shadow-black/10
-      "
+      className="scroll-mt-28 overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-colors duration-300"
     >
       {/* Section Header */}
-      <div className="border-b border-slate-100 px-6 py-6 dark:border-white/[0.07] md:px-7">
+      <div className="border-b border-border px-5 py-5 sm:px-6 md:px-7">
         <div className="flex items-center gap-4">
-          <div
-            className="
-              flex h-12 w-12 shrink-0 items-center justify-center
-              rounded-2xl border border-blue-100
-              bg-gradient-to-br from-blue-50 to-indigo-100
-              text-blue-600 shadow-sm
-              dark:border-blue-400/20
-              dark:from-blue-500/15 dark:to-indigo-500/10
-              dark:text-blue-400
-            "
-          >
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
             <Banknote className="h-5 w-5" />
           </div>
 
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
               Bank & Payment Details
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm leading-5 text-muted-foreground">
               Manage the bank account and payment information displayed on your invoices.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="space-y-8 p-6 md:p-7">
+      <div className="space-y-8 p-5 sm:p-6 md:p-7">
 
         {/* Bank Information */}
         <div>
           <div className="mb-5">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-foreground">
               Bank Account Information
             </h3>
 
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               Enter the official bank account details of your agency.
             </p>
           </div>
@@ -86,13 +71,13 @@ export function BankPaymentSection({
             <div className="space-y-2">
               <label
                 htmlFor="bank-name"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-foreground"
               >
                 Bank Name
               </label>
 
               <div className="relative">
-                <Landmark className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Landmark className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <input
                   id="bank-name"
@@ -102,20 +87,7 @@ export function BankPaymentSection({
                     updateField("bankName", event.target.value)
                   }
                   placeholder="e.g. Commercial Bank"
-                  className="
-                    h-11 w-full rounded-xl
-                    border border-slate-200 bg-white/80
-                    pl-10 pr-4 text-sm text-slate-900
-                    outline-none transition-all duration-200
-                    placeholder:text-slate-400
-                    hover:border-slate-300
-                    focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-                    dark:border-white/10 dark:bg-slate-950/50
-                    dark:text-white dark:placeholder:text-slate-500
-                    dark:hover:border-white/20
-                    dark:focus:border-blue-400
-                    dark:focus:ring-blue-400/10
-                  "
+                  className={inputClassName}
                 />
               </div>
             </div>
@@ -124,13 +96,13 @@ export function BankPaymentSection({
             <div className="space-y-2">
               <label
                 htmlFor="bank-branch"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-foreground"
               >
                 Bank Branch
               </label>
 
               <div className="relative">
-                <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <input
                   id="bank-branch"
@@ -140,20 +112,7 @@ export function BankPaymentSection({
                     updateField("bankBranch", event.target.value)
                   }
                   placeholder="e.g. Colombo Main Branch"
-                  className="
-                    h-11 w-full rounded-xl
-                    border border-slate-200 bg-white/80
-                    pl-10 pr-4 text-sm text-slate-900
-                    outline-none transition-all duration-200
-                    placeholder:text-slate-400
-                    hover:border-slate-300
-                    focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-                    dark:border-white/10 dark:bg-slate-950/50
-                    dark:text-white dark:placeholder:text-slate-500
-                    dark:hover:border-white/20
-                    dark:focus:border-blue-400
-                    dark:focus:ring-blue-400/10
-                  "
+                  className={inputClassName}
                 />
               </div>
             </div>
@@ -162,13 +121,13 @@ export function BankPaymentSection({
             <div className="space-y-2">
               <label
                 htmlFor="account-name"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-foreground"
               >
                 Account Holder Name
               </label>
 
               <div className="relative">
-                <Wallet className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Wallet className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <input
                   id="account-name"
@@ -178,20 +137,7 @@ export function BankPaymentSection({
                     updateField("accountName", event.target.value)
                   }
                   placeholder="Enter account holder name"
-                  className="
-                    h-11 w-full rounded-xl
-                    border border-slate-200 bg-white/80
-                    pl-10 pr-4 text-sm text-slate-900
-                    outline-none transition-all duration-200
-                    placeholder:text-slate-400
-                    hover:border-slate-300
-                    focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-                    dark:border-white/10 dark:bg-slate-950/50
-                    dark:text-white dark:placeholder:text-slate-500
-                    dark:hover:border-white/20
-                    dark:focus:border-blue-400
-                    dark:focus:ring-blue-400/10
-                  "
+                  className={inputClassName}
                 />
               </div>
             </div>
@@ -200,13 +146,13 @@ export function BankPaymentSection({
             <div className="space-y-2">
               <label
                 htmlFor="account-number"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-foreground"
               >
                 Account Number
               </label>
 
               <div className="relative">
-                <CreditCard className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <CreditCard className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <input
                   id="account-number"
@@ -218,20 +164,7 @@ export function BankPaymentSection({
                     updateField("accountNumber", event.target.value)
                   }
                   placeholder="Enter bank account number"
-                  className="
-                    h-11 w-full rounded-xl
-                    border border-slate-200 bg-white/80
-                    pl-10 pr-4 text-sm text-slate-900
-                    outline-none transition-all duration-200
-                    placeholder:text-slate-400
-                    hover:border-slate-300
-                    focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-                    dark:border-white/10 dark:bg-slate-950/50
-                    dark:text-white dark:placeholder:text-slate-500
-                    dark:hover:border-white/20
-                    dark:focus:border-blue-400
-                    dark:focus:ring-blue-400/10
-                  "
+                  className={inputClassName}
                 />
               </div>
             </div>
@@ -240,13 +173,13 @@ export function BankPaymentSection({
             <div className="space-y-2 md:col-span-2">
               <label
                 htmlFor="swift-code"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-foreground"
               >
                 SWIFT / BIC Code
               </label>
 
               <div className="relative">
-                <Hash className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Hash className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <input
                   id="swift-code"
@@ -256,24 +189,11 @@ export function BankPaymentSection({
                     updateField("swiftCode", event.target.value)
                   }
                   placeholder="Enter SWIFT or BIC code"
-                  className="
-                    h-11 w-full rounded-xl
-                    border border-slate-200 bg-white/80
-                    pl-10 pr-4 text-sm text-slate-900
-                    outline-none transition-all duration-200
-                    placeholder:text-slate-400
-                    hover:border-slate-300
-                    focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-                    dark:border-white/10 dark:bg-slate-950/50
-                    dark:text-white dark:placeholder:text-slate-500
-                    dark:hover:border-white/20
-                    dark:focus:border-blue-400
-                    dark:focus:ring-blue-400/10
-                  "
+                  className={inputClassName}
                 />
               </div>
 
-              <p className="text-xs text-slate-400 dark:text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Optional. Useful for international bank transfers.
               </p>
             </div>
@@ -281,13 +201,13 @@ export function BankPaymentSection({
         </div>
 
         {/* Payment Instructions */}
-        <div>
+        <div className="border-t border-border pt-7">
           <div className="mb-5">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-foreground">
               Payment Instructions
             </h3>
 
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               Provide clear payment instructions for your customers.
             </p>
           </div>
@@ -295,7 +215,7 @@ export function BankPaymentSection({
           <div className="space-y-2">
             <label
               htmlFor="payment-instructions"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="text-sm font-medium text-foreground"
             >
               Instructions
             </label>
@@ -311,54 +231,27 @@ export function BankPaymentSection({
                 )
               }
               placeholder="Please transfer the payment to the bank account mentioned above and share the payment receipt with our agency..."
-              className="
-                w-full resize-y rounded-xl
-                border border-slate-200 bg-white/80
-                px-4 py-3 text-sm text-slate-900
-                outline-none transition-all duration-200
-                placeholder:text-slate-400
-                hover:border-slate-300
-                focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
-                dark:border-white/10 dark:bg-slate-950/50
-                dark:text-white dark:placeholder:text-slate-500
-                dark:hover:border-white/20
-                dark:focus:border-blue-400
-                dark:focus:ring-blue-400/10
-              "
+              className="w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-sm leading-6 text-foreground outline-none transition-all placeholder:text-muted-foreground hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
 
-            <p className="text-xs text-slate-400 dark:text-slate-500">
+            <p className="text-xs text-muted-foreground">
               These instructions will appear on generated invoices.
             </p>
           </div>
         </div>
 
         {/* Information Notice */}
-        <div
-          className="
-            flex items-start gap-3 rounded-2xl
-            border border-blue-100
-            bg-gradient-to-br from-blue-50/80 to-indigo-50/40
-            p-5 dark:border-blue-400/15
-            dark:from-blue-500/[0.08] dark:to-indigo-500/[0.04]
-          "
-        >
-          <div
-            className="
-              flex h-10 w-10 shrink-0 items-center justify-center
-              rounded-xl bg-blue-100 text-blue-600
-              dark:bg-blue-500/15 dark:text-blue-400
-            "
-          >
+        <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/5 p-4 sm:p-5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
             <Banknote className="h-5 w-5" />
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-foreground">
               Invoice Payment Information
             </h3>
 
-            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Bank information and payment instructions are used only
               when generating invoices. They are not displayed on
               customer quotations.

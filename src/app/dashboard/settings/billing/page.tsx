@@ -73,7 +73,6 @@ export default function BillingSettingsPage() {
           );
         }
 
-        // Validate the role returned by the API
         if (!isAgencyRole(data.currentUserRole)) {
           throw new Error(
             "Unable to verify your agency permissions. Please refresh the page."
@@ -203,26 +202,32 @@ export default function BillingSettingsPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-slate-50 dark:bg-[#080D19]">
-        <div className="flex items-center gap-3 rounded-2xl border border-white/60 bg-white/70 px-6 py-4 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70">
-          <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
+      <main className="flex min-h-[70vh] items-center justify-center bg-background px-4">
+        <div className="flex w-full max-w-sm items-center gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Loader2 className="h-5 w-5 animate-spin" />
+          </div>
 
-          <span className="text-sm text-slate-600 dark:text-slate-300">
-            Loading billing settings...
-          </span>
+          <div>
+            <p className="text-sm font-semibold text-foreground">
+              Loading billing settings
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Please wait while we retrieve your information.
+            </p>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-7 pb-32 dark:bg-[#080D19] sm:px-6 lg:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-background px-4 pb-32 pt-7 transition-colors duration-300 sm:px-6 lg:px-8">
 
-      {/* Decorative Background */}
+      {/* Subtle Background Decoration */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-blue-400/10 blur-[110px] dark:bg-blue-500/10" />
-
-        <div className="absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full bg-violet-400/10 blur-[110px] dark:bg-violet-500/10" />
+        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-primary/[0.05] blur-[110px]" />
+        <div className="absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full bg-blue-500/[0.04] blur-[110px]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl space-y-8">
@@ -230,21 +235,18 @@ export default function BillingSettingsPage() {
         {/* Page Header */}
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
               <Sparkles className="h-4 w-4" />
-
               Workspace Settings
-
-              <span className="text-slate-400">/</span>
-
+              <span className="text-muted-foreground">/</span>
               Billing & Documents
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white md:text-4xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               Billing Configuration
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
               Manage invoice payment details, quotation validity
               and document terms for your travel agency.
             </p>
@@ -257,14 +259,7 @@ export default function BillingSettingsPage() {
               type="button"
               onClick={saveSettings}
               disabled={!canEdit || saving}
-              className="
-                inline-flex items-center gap-2 rounded-xl
-                bg-blue-600 px-5 py-3 text-sm font-semibold text-white
-                shadow-lg shadow-blue-600/20
-                transition-all duration-200
-                hover:-translate-y-0.5 hover:bg-blue-700
-                disabled:cursor-not-allowed disabled:opacity-60
-              "
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -279,7 +274,7 @@ export default function BillingSettingsPage() {
 
         {/* STAFF Read-Only Notice */}
         {!canEdit && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+          <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-700 dark:text-amber-400">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
 
             <div>
@@ -287,7 +282,7 @@ export default function BillingSettingsPage() {
                 View-only access
               </p>
 
-              <p className="mt-1">
+              <p className="mt-1 text-muted-foreground">
                 You can view billing and quotation settings, but only
                 agency owners and administrators can make changes.
               </p>
@@ -297,7 +292,10 @@ export default function BillingSettingsPage() {
 
         {/* Success Message */}
         {message && (
-          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-800 backdrop-blur-xl dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <div
+            role="status"
+            className="flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm text-emerald-700 dark:text-emerald-400"
+          >
             <CheckCircle2 className="h-5 w-5 shrink-0" />
             {message}
           </div>
@@ -305,22 +303,17 @@ export default function BillingSettingsPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-700 backdrop-blur-xl dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+          <div
+            role="alert"
+            className="flex items-center gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive"
+          >
             <AlertCircle className="h-5 w-5 shrink-0" />
             {error}
           </div>
         )}
 
         {/* Document Type Selector */}
-        <section
-          className="
-            rounded-2xl border border-white/70
-            bg-white/75 p-2 shadow-lg shadow-slate-200/20
-            backdrop-blur-2xl
-            dark:border-white/10 dark:bg-slate-900/75
-            dark:shadow-black/20
-          "
-        >
+        <section className="rounded-2xl border border-border bg-card p-2 shadow-sm">
           <div className="grid grid-cols-2 gap-2">
 
             <button
@@ -330,19 +323,19 @@ export default function BillingSettingsPage() {
                 setMessage("");
                 setError("");
               }}
+              aria-pressed={activeDocument === "invoice"}
               className={`
-                flex items-center justify-center gap-3
-                rounded-xl px-4 py-4 text-sm font-semibold
-                transition-all duration-200
+                flex items-center justify-center gap-2 rounded-xl
+                px-3 py-4 text-sm font-semibold
+                transition-all duration-200 sm:gap-3
                 ${
                   activeDocument === "invoice"
-                    ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }
               `}
             >
               <Receipt className="h-5 w-5" />
-
               Invoice Settings
             </button>
 
@@ -353,19 +346,19 @@ export default function BillingSettingsPage() {
                 setMessage("");
                 setError("");
               }}
+              aria-pressed={activeDocument === "quotation"}
               className={`
-                flex items-center justify-center gap-3
-                rounded-xl px-4 py-4 text-sm font-semibold
-                transition-all duration-200
+                flex items-center justify-center gap-2 rounded-xl
+                px-3 py-4 text-sm font-semibold
+                transition-all duration-200 sm:gap-3
                 ${
                   activeDocument === "quotation"
-                    ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }
               `}
             >
               <FileText className="h-5 w-5" />
-
               Quotation Settings
             </button>
           </div>
@@ -373,22 +366,22 @@ export default function BillingSettingsPage() {
 
         {/* Document Description */}
         <div className="flex items-start gap-3 px-1">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
             {activeDocument === "invoice" ? (
-              <Receipt className="h-4 w-4" />
+              <Receipt className="h-5 w-5" />
             ) : (
-              <FileText className="h-4 w-4" />
+              <FileText className="h-5 w-5" />
             )}
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-foreground">
               {activeDocument === "invoice"
                 ? "Invoice Configuration"
                 : "Quotation Configuration"}
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
               {activeDocument === "invoice"
                 ? "Configure payment information, tax details and default invoice terms."
                 : "Configure quotation validity, customer acceptance conditions and quotation terms."}
@@ -397,12 +390,12 @@ export default function BillingSettingsPage() {
         </div>
 
         {/* Main Settings Layout */}
-        <div className="grid items-start gap-7 lg:grid-cols-[1fr_0.95fr]">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_0.95fr] lg:gap-7">
 
           {/* Left: Settings */}
           <fieldset
             disabled={!canEdit || saving}
-            className="min-w-0 space-y-7 disabled:cursor-not-allowed"
+            className="min-w-0 space-y-6 disabled:cursor-not-allowed"
           >
             {activeDocument === "invoice" ? (
               <>
@@ -425,7 +418,7 @@ export default function BillingSettingsPage() {
           </fieldset>
 
           {/* Right: Live Preview */}
-          <div className="space-y-5 lg:sticky lg:top-6">
+          <div className="min-w-0 space-y-5 lg:sticky lg:top-6">
             <BillingPreviewSection
               settings={settings}
               documentType={activeDocument}
@@ -435,25 +428,15 @@ export default function BillingSettingsPage() {
       </div>
 
       {/* Sticky Bottom Save Bar */}
-      <div
-        className="
-          fixed bottom-0 left-0 right-0 z-30
-          border-t border-slate-200/80
-          bg-white/85 px-4 py-4
-          shadow-[0_-8px_30px_rgba(15,23,42,0.06)]
-          backdrop-blur-2xl
-          dark:border-white/10 dark:bg-slate-950/85
-          dark:shadow-black/20
-          sm:px-6 lg:px-8
-        "
-      >
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-card/95 px-4 py-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 sm:flex-row sm:items-center">
+
           <div>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-              Unsaved changes?
+            <p className="text-sm font-semibold text-foreground">
+              Billing configuration
             </p>
 
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted-foreground">
               Save your billing configuration to apply the changes.
             </p>
           </div>
@@ -462,15 +445,7 @@ export default function BillingSettingsPage() {
             type="button"
             onClick={saveSettings}
             disabled={!canEdit || saving}
-            className="
-              inline-flex items-center justify-center gap-2
-              rounded-xl bg-blue-600 px-6 py-3
-              text-sm font-semibold text-white
-              shadow-lg shadow-blue-600/20
-              transition-all duration-200
-              hover:-translate-y-0.5 hover:bg-blue-700
-              disabled:cursor-not-allowed disabled:opacity-60
-            "
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
