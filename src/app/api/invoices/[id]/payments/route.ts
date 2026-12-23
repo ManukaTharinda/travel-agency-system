@@ -131,37 +131,47 @@ export async function POST(
     } = data;
 
     // 5. Validate payment amount.
-    const paymentAmount = Number(amount);
-
-    if (
-      amount === null ||
-      amount === undefined ||
-      (typeof amount === "string" && !amount.trim()) ||
-      !Number.isFinite(paymentAmount) ||
-      paymentAmount <= 0 ||
-      paymentAmount > 100000000000
-    ) {
-      return NextResponse.json(
-        { error: "Please enter a valid payment amount." },
-        {
-          status: 400,
-          headers: { "Cache-Control": "no-store" },
-        }
-      );
+ // 5. Validate payment amount.
+if (
+  (typeof amount !== "number" && typeof amount !== "string") ||
+  (typeof amount === "string" && !amount.trim())
+) {
+  return NextResponse.json(
+    { error: "Please enter a valid payment amount." },
+    {
+      status: 400,
+      headers: { "Cache-Control": "no-store" },
     }
+  );
+}
 
-    const finalAmount = roundMoney(paymentAmount);
+const paymentAmount = Number(amount);
 
-    if (finalAmount <= 0) {
-      return NextResponse.json(
-        { error: "Payment amount must be greater than zero." },
-        {
-          status: 400,
-          headers: { "Cache-Control": "no-store" },
-        }
-      );
+if (
+  !Number.isFinite(paymentAmount) ||
+  paymentAmount <= 0 ||
+  paymentAmount > 100000000000
+) {
+  return NextResponse.json(
+    { error: "Please enter a valid payment amount." },
+    {
+      status: 400,
+      headers: { "Cache-Control": "no-store" },
     }
+  );
+}
 
+const finalAmount = roundMoney(paymentAmount);
+
+if (finalAmount <= 0) {
+  return NextResponse.json(
+    { error: "Payment amount must be greater than zero." },
+    {
+      status: 400,
+      headers: { "Cache-Control": "no-store" },
+    }
+  );
+}
     // 6. Validate payment date.
     const parsedPaymentDate = parseDate(paymentDate);
 

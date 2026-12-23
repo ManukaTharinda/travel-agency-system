@@ -1,0 +1,11 @@
+
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "recycle-bin-cleanup": {
+      "path": "/api/cron/recycle-bin-cleanup",
+      "schedule": "0 2 * * *",
+      "requestMethod": "GET"
+    }
+  }
+}

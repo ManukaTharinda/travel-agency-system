@@ -112,6 +112,7 @@ export async function GET(request: NextRequest) {
     const quotations = await prisma.quotation.findMany({
       where: {
         agencyId,
+        deletedAt: null,
 
         ...(status
           ? {
@@ -454,6 +455,7 @@ if (!agency) {
           id: itineraryId,
           agencyId: agency.id,
           customerId: customer.id,
+          deletedAt: null,
         },
       });
 

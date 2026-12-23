@@ -296,6 +296,7 @@ export async function POST(request: NextRequest) {
         where: {
           id: quotationId,
           agencyId: agency.id,
+          deletedAt: null,
         },
         include: {
           items: {
@@ -384,6 +385,7 @@ export async function POST(request: NextRequest) {
           id: resolvedItineraryId,
           agencyId: agency.id,
           customerId: customer.id,
+          deletedAt: null,
         },
       });
 
@@ -574,6 +576,7 @@ export async function POST(request: NextRequest) {
           where: {
             id: sourceQuotation.id,
             agencyId: agency.id,
+            deletedAt: null,
           },
           include: {
             invoice: {

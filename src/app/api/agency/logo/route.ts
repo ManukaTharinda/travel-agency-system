@@ -1,10 +1,9 @@
 
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+
+import { getAgencyAccess } from "@/lib/agency-access";
 import cloudinary from "@/lib/cloudinary";
-
-
+import { prisma } from "@/lib/prisma";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
@@ -12,21 +11,18 @@ function isValidImage(
   buffer: Buffer,
   mimeType: string
 ): boolean {
-  // PNG signature
   const isPng =
     buffer.length >= 8 &&
     buffer.subarray(0, 8).equals(
       Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
     );
 
-  // JPEG signature
   const isJpeg =
     buffer.length >= 3 &&
     buffer[0] === 0xff &&
     buffer[1] === 0xd8 &&
     buffer[2] === 0xff;
 
-  // WebP signature
   const isWebp =
     buffer.length >= 12 &&
     buffer.toString("ascii", 0, 4) === "RIFF" &&
@@ -41,42 +37,33 @@ function isValidImage(
 
 export async function POST(request: Request) {
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
+    // 1. Authenticate and authorize the selected agency.
+    const access = await getAgencyAccess({
       headers: request.headers,
+      allowedRoles: ["OWNER", "ADMIN"],
     });
 
-    if (!session) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Please log in first." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Find agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-      },
-    });
+    const { membership } = access;
 
-    if (!membership) {
+    // 2. Read uploaded file.
+    let formData: FormData;
+
+    try {
+      formData = await request.formData();
+    } catch {
       return NextResponse.json(
-        { error: "Agency membership not found." },
-        { status: 404 }
+        { error: "Invalid file upload request." },
+        { status: 400 }
       );
     }
 
-    // 3. Check permissions
-    if (!["OWNER", "ADMIN"].includes(membership.role)) {
-      return NextResponse.json(
-        { error: "You do not have permission to upload a logo." },
-        { status: 403 }
-      );
-    }
-
-    // 4. Read uploaded file
-    const formData = await request.formData();
     const file = formData.get("logo");
 
     if (!(file instanceof File) || file.size === 0) {
@@ -86,7 +73,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. Check file size
+    // 3. Check file size.
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { error: "Maximum logo size is 2 MB." },
@@ -94,7 +81,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 6. Check image content and format
+    // 4. Validate declared image MIME type.
     const allowedTypes = [
       "image/png",
       "image/jpeg",
@@ -108,16 +95,21 @@ export async function POST(request: Request) {
       );
     }
 
+    // 5. Verify actual image signature.
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    if (!isValidImage(buffer, file.type)) {
+    if (
+      buffer.length === 0 ||
+      buffer.length > MAX_FILE_SIZE ||
+      !isValidImage(buffer, file.type)
+    ) {
       return NextResponse.json(
         { error: "The uploaded file is not a valid image." },
         { status: 400 }
       );
     }
 
-    // 7. Upload to agency-specific Cloudinary folder
+    // 6. Upload to the selected agency's Cloudinary folder.
     const uploadResult = await new Promise<{
       secure_url: string;
       public_id: string;
@@ -132,7 +124,9 @@ export async function POST(request: Request) {
         },
         (error, result) => {
           if (error || !result) {
-            reject(error || new Error("Cloudinary upload failed."));
+            reject(
+              error || new Error("Cloudinary upload failed.")
+            );
             return;
           }
 
@@ -146,7 +140,7 @@ export async function POST(request: Request) {
       stream.end(buffer);
     });
 
-    // 8. Save logo URL in the agency database
+    // 7. Update the selected agency's logo.
     await prisma.agency.update({
       where: {
         id: membership.agencyId,
@@ -156,6 +150,7 @@ export async function POST(request: Request) {
       },
     });
 
+    // 8. Return the existing response structure.
     return NextResponse.json({
       message: "Logo uploaded successfully.",
       logoUrl: uploadResult.secure_url,

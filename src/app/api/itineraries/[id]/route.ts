@@ -264,6 +264,7 @@ if (body.action === "MOVE_TO_BIN") {
         where: {
           id,
           agencyId: membership.agencyId,
+          deletedAt: null,
         },
         data: {
           status: body.status as (typeof allowedStatuses)[number],
@@ -729,6 +730,7 @@ export async function DELETE(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       data: {
         status: "CANCELLED",

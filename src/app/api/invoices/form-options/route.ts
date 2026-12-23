@@ -70,6 +70,7 @@ export async function GET(request: NextRequest) {
     const itineraries = await prisma.itinerary.findMany({
       where: {
         agencyId,
+        deletedAt: null,
       },
       select: {
         id: true,

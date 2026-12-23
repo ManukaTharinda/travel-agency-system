@@ -4,8 +4,23 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAgencyAccess } from "@/lib/agency-access";
 
-export const instant = false;
+// Prevent caching of authenticated document data.
+function jsonNoStore(
+  data: unknown,
+  init?: ResponseInit
+) {
+  const headers = new Headers(init?.headers);
 
+  headers.set("Cache-Control", "no-store");
+
+  // Important: call NextResponse.json here, not jsonNoStore.
+  return NextResponse.json(data, {
+    ...init,
+    headers,
+  });
+}
+
+export const instant = false;
 
 const ITINERARY_STATUSES = [
   "DRAFT",
@@ -78,9 +93,9 @@ function isValidStatus(value: string): boolean {
 function isManager(role: string): boolean {
   return role === "OWNER" || role === "ADMIN";
 }
+
 export async function GET(request: NextRequest) {
   // This endpoint depends on request-specific authentication and query data.
-  // Prevent Next.js from attempting to prerender it as a static route.
   await connection();
 
   try {
@@ -90,7 +105,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!access.ok) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: access.error },
         { status: access.status }
       );
@@ -126,7 +141,7 @@ export async function GET(request: NextRequest) {
     const dateToValue = searchParams.get("dateTo");
 
     if (search.length > 100) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Search query cannot exceed 100 characters." },
         { status: 400 }
       );
@@ -137,14 +152,14 @@ export async function GET(request: NextRequest) {
         type as (typeof DOCUMENT_TYPES)[number]
       )
     ) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid document type." },
         { status: 400 }
       );
     }
 
     if (status && !isValidStatus(status)) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid document status." },
         { status: 400 }
       );
@@ -155,7 +170,7 @@ export async function GET(request: NextRequest) {
         sort as (typeof SORT_OPTIONS)[number]
       )
     ) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid sorting option." },
         { status: 400 }
       );
@@ -166,7 +181,7 @@ export async function GET(request: NextRequest) {
       page < 1 ||
       page > 1000
     ) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid page number." },
         { status: 400 }
       );
@@ -177,7 +192,7 @@ export async function GET(request: NextRequest) {
         pageSize as (typeof PAGE_SIZES)[number]
       )
     ) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid page size." },
         { status: 400 }
       );
@@ -187,21 +202,21 @@ export async function GET(request: NextRequest) {
     const dateTo = parseDate(dateToValue);
 
     if (dateFromValue && !dateFrom) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid start date. Use YYYY-MM-DD." },
         { status: 400 }
       );
     }
 
     if (dateToValue && !dateTo) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Invalid end date. Use YYYY-MM-DD." },
         { status: 400 }
       );
     }
 
     if (dateFrom && dateTo && dateFrom > dateTo) {
-      return NextResponse.json(
+      return jsonNoStore(
         { error: "Start date cannot be after end date." },
         { status: 400 }
       );
@@ -731,51 +746,44 @@ export async function GET(request: NextRequest) {
 
     // 11. Return the unified document list.
 
-    return NextResponse.json(
-      {
-        documents,
+    return jsonNoStore({
+      documents,
 
-        pagination: {
-          page,
-          pageSize,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPreviousPage: page > 1,
-        },
-
-        filters: {
-          search,
-          type,
-          status,
-          dateFrom: dateFromValue,
-          dateTo: dateToValue,
-          sort,
-        },
-
-        summary: {
-          itineraries: itineraryCount,
-          quotations: quotationCount,
-          invoices: invoiceCount,
-          total,
-        },
-
-        currentUserRole: membership.role,
-        canManage: isManager(membership.role),
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
       },
-      {
-        headers: {
-          "Cache-Control": "no-store",
-        },
-      }
-    );
+
+      filters: {
+        search,
+        type,
+        status,
+        dateFrom: dateFromValue,
+        dateTo: dateToValue,
+        sort,
+      },
+
+      summary: {
+        itineraries: itineraryCount,
+        quotations: quotationCount,
+        invoices: invoiceCount,
+        total,
+      },
+
+      currentUserRole: membership.role,
+      canManage: isManager(membership.role),
+    });
   } catch (error) {
     console.error(
       "Dashboard documents retrieval error:",
       error
     );
 
-    return NextResponse.json(
+    return jsonNoStore(
       {
         error: "Failed to retrieve dashboard documents.",
       },

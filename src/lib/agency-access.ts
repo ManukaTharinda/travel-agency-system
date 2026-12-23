@@ -69,12 +69,13 @@ export async function getAgencyAccess({
     };
   }
 
-  // 2. Check whether the user must change their temporary password.
+  // 2. Verify the user account is active.
   const user = await prisma.user.findUnique({
     where: {
       id: session.user.id,
     },
     select: {
+      isActive: true,
       mustChangePassword: true,
     },
   });
@@ -87,6 +88,16 @@ export async function getAgencyAccess({
     };
   }
 
+  if (!user.isActive) {
+    return {
+      ok: false as const,
+      error: "Your account has been deactivated. Please contact your administrator.",
+      status: 403,
+      code: "ACCOUNT_DEACTIVATED" as const,
+    };
+  }
+
+  // 3. Check whether the user must change their temporary password.
   if (user.mustChangePassword) {
     return {
       ok: false as const,
@@ -97,7 +108,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 3. Retrieve all active agency memberships.
+  // 4. Retrieve all active agency memberships.
   const memberships = await prisma.agencyMember.findMany({
     where: {
       userId: session.user.id,
@@ -134,7 +145,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 4. Resolve the requested or cookie-selected agency.
+  // 5. Resolve the requested or cookie-selected agency.
   const cookieAgencyId = getCookieValue(
     headers,
     ACTIVE_AGENCY_COOKIE
@@ -157,10 +168,8 @@ export async function getAgencyAccess({
       };
     }
   } else if (memberships.length === 1) {
-    // Automatically use the only available agency.
     membership = memberships[0];
   } else {
-    // Multiple agencies require an explicit selection.
     return {
       ok: false as const,
       error:
@@ -169,7 +178,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 5. Validate the membership role.
+  // 6. Validate the membership role.
   const validRoles: AgencyRole[] = [
     "OWNER",
     "ADMIN",
@@ -186,7 +195,7 @@ export async function getAgencyAccess({
     };
   }
 
-  // 6. Enforce the requested role permissions.
+  // 7. Enforce the requested role permissions.
   if (
     allowedRoles &&
     !allowedRoles.includes(membership.role as AgencyRole)

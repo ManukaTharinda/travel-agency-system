@@ -729,6 +729,7 @@ export async function PUT(
           id: itineraryId,
           agencyId: membership.agencyId,
           customerId: customer.id,
+          deletedAt: null,
         },
       });
 
@@ -851,6 +852,7 @@ export async function PUT(
             id,
             agencyId: membership.agencyId,
             status: "DRAFT",
+            deletedAt: null,
           },
           data: {
             customerId: customer.id,
@@ -918,6 +920,7 @@ export async function PUT(
       where: {
         id,
         agencyId: membership.agencyId,
+        deletedAt: null,
       },
       include: {
         items: {

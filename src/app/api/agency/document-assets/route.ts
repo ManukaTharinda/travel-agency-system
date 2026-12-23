@@ -1,7 +1,8 @@
 
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
+import { getAgencyAccess } from "@/lib/agency-access";
 import cloudinary from "@/lib/cloudinary";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -44,7 +45,7 @@ function detectFileMimeType(buffer: Buffer): string | null {
     return "image/jpeg";
   }
 
-  // WebP signature: RIFF....WEBP
+  // WebP signature
   if (
     buffer.length >= 12 &&
     buffer.toString("ascii", 0, 4) === "RIFF" &&
@@ -66,54 +67,32 @@ function detectFileMimeType(buffer: Buffer): string | null {
 
 export async function POST(request: Request) {
   try {
-    // 1. Authenticate the user
-    const session = await auth.api.getSession({
+    // 1. Authenticate and authorize the selected agency.
+    const access = await getAgencyAccess({
       headers: request.headers,
+      allowedRoles: ["OWNER", "ADMIN"],
     });
 
-    if (!session?.user?.id) {
+    if (!access.ok) {
       return NextResponse.json(
-        { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        { error: access.error },
+        { status: access.status }
       );
     }
 
-    // 2. Retrieve active agency membership
-    const membership = await prisma.agencyMember.findFirst({
-      where: {
-        userId: session.user.id,
-        agency: {
-          status: "ACTIVE",
-        },
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
+    const { membership } = access;
 
-    if (!membership) {
+    // 2. Read uploaded form data.
+    let formData: FormData;
+
+    try {
+      formData = await request.formData();
+    } catch {
       return NextResponse.json(
-        { error: "No active agency membership found." },
-        { status: 403 }
+        { error: "Invalid file upload request." },
+        { status: 400 }
       );
     }
-
-    // 3. Check role permissions
-    if (
-      membership.role !== "OWNER" &&
-      membership.role !== "ADMIN"
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Only agency owners and administrators can upload document assets.",
-        },
-        { status: 403 }
-      );
-    }
-
-    // 4. Read uploaded form data
-    const formData = await request.formData();
 
     const file = formData.get("file");
     const assetType = formData.get("assetType");
@@ -125,7 +104,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. Validate asset type
+    // 3. Validate asset type.
     if (
       assetType !== "logo" &&
       assetType !== "header" &&
@@ -140,13 +119,13 @@ export async function POST(request: Request) {
 
     const validatedAssetType = assetType as AssetType;
 
-    // 6. Validate declared MIME type
-   const allowedMimeTypes: readonly string[] =
-  validatedAssetType === "letterhead"
-    ? allowedLetterheadMimeTypes
-    : allowedImageMimeTypes;
+    // 4. Validate declared MIME type.
+    const allowedMimeTypes: readonly string[] =
+      validatedAssetType === "letterhead"
+        ? allowedLetterheadMimeTypes
+        : allowedImageMimeTypes;
 
-if (!allowedMimeTypes.includes(file.type)) {
+    if (!allowedMimeTypes.includes(file.type)) {
       return NextResponse.json(
         {
           error:
@@ -158,7 +137,7 @@ if (!allowedMimeTypes.includes(file.type)) {
       );
     }
 
-    // 7. Validate file size
+    // 5. Validate file size.
     if (file.size === 0 || file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         {
@@ -169,10 +148,21 @@ if (!allowedMimeTypes.includes(file.type)) {
       );
     }
 
-    // 8. Convert uploaded file into a buffer
+    // 6. Convert uploaded file into a buffer.
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // 9. Verify actual file format against declared MIME type
+    // Confirm the actual buffer size as well.
+    if (
+      buffer.length === 0 ||
+      buffer.length > MAX_FILE_SIZE
+    ) {
+      return NextResponse.json(
+        { error: "The uploaded file exceeds the allowed size." },
+        { status: 400 }
+      );
+    }
+
+    // 7. Verify actual file format.
     const detectedMimeType = detectFileMimeType(buffer);
 
     if (!detectedMimeType || detectedMimeType !== file.type) {
@@ -185,13 +175,13 @@ if (!allowedMimeTypes.includes(file.type)) {
       );
     }
 
-    // 10. Convert file into a Base64 data URI
+    // 8. Convert file into a Base64 data URI.
     const base64 = buffer.toString("base64");
     const dataUri = `data:${detectedMimeType};base64,${base64}`;
 
     const isPdf = detectedMimeType === "application/pdf";
 
-    // 11. Upload to the agency-specific Cloudinary folder
+    // 9. Upload to the selected agency's Cloudinary folder.
     const uploadResult = await cloudinary.uploader.upload(
       dataUri,
       {
@@ -206,7 +196,7 @@ if (!allowedMimeTypes.includes(file.type)) {
       }
     );
 
-    // 12. Determine the corresponding database field
+    // 10. Determine the corresponding database field.
     const settingField =
       validatedAssetType === "logo"
         ? "logoUrl"
@@ -216,7 +206,7 @@ if (!allowedMimeTypes.includes(file.type)) {
             ? "footerImageUrl"
             : "letterheadUrl";
 
-    // 13. Save uploaded asset URL in agency document settings
+    // 11. Save uploaded asset URL in agency document settings.
     await prisma.agencyDocumentSettings.upsert({
       where: {
         agencyId: membership.agencyId,
@@ -230,7 +220,7 @@ if (!allowedMimeTypes.includes(file.type)) {
       },
     });
 
-    // 14. Return successful response
+    // 12. Return successful response.
     return NextResponse.json({
       message:
         validatedAssetType === "letterhead"

@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+const noStoreHeaders = {
+  "Cache-Control": "no-store, no-cache, must-revalidate",
+};
+
 export async function POST(request: Request) {
   try {
     // 1. Authenticate the current user.
@@ -13,13 +17,18 @@ export async function POST(request: Request) {
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in." },
-        { status: 401 }
+        {
+          status: 401,
+          headers: noStoreHeaders,
+        }
       );
     }
 
-    // 2. Check whether a password change is required.
+    // 2. Check whether a temporary password change is required.
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: {
+        id: session.user.id,
+      },
       select: {
         id: true,
         mustChangePassword: true,
@@ -29,55 +38,103 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json(
         { error: "User account not found." },
-        { status: 404 }
+        {
+          status: 404,
+          headers: noStoreHeaders,
+        }
       );
     }
 
     if (!user.mustChangePassword) {
       return NextResponse.json(
         { error: "A temporary password change is not required." },
-        { status: 409 }
+        {
+          status: 409,
+          headers: noStoreHeaders,
+        }
       );
     }
 
     // 3. Read and validate the request body.
-    let body: {
-      currentPassword?: string;
-      newPassword?: string;
-    };
+    let body: unknown;
 
     try {
       body = await request.json();
     } catch {
       return NextResponse.json(
         { error: "Invalid request body." },
-        { status: 400 }
+        {
+          status: 400,
+          headers: noStoreHeaders,
+        }
       );
     }
 
-    const { currentPassword, newPassword } = body;
-
+    // Ensure the request body is a valid object.
     if (
-      typeof currentPassword !== "string" ||
-      typeof newPassword !== "string"
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
     ) {
       return NextResponse.json(
-        { error: "Current password and new password are required." },
-        { status: 400 }
+        { error: "Invalid request body." },
+        {
+          status: 400,
+          headers: noStoreHeaders,
+        }
       );
     }
 
-    if (newPassword.length < 8 || newPassword.length > 128) {
+    const { currentPassword, newPassword } = body as {
+      currentPassword?: unknown;
+      newPassword?: unknown;
+    };
+
+    // Validate password types.
+    if (
+      typeof currentPassword !== "string" ||
+      typeof newPassword !== "string" ||
+      !currentPassword ||
+      !newPassword
+    ) {
       return NextResponse.json(
-        { error: "New password must contain between 8 and 128 characters." },
-        { status: 400 }
+        {
+          error: "Current password and new password are required.",
+        },
+        {
+          status: 400,
+          headers: noStoreHeaders,
+        }
       );
     }
 
+    // Validate new password length.
+    if (
+      newPassword.length < 8 ||
+      newPassword.length > 128
+    ) {
+      return NextResponse.json(
+        {
+          error: "New password must contain between 8 and 128 characters.",
+        },
+        {
+          status: 400,
+          headers: noStoreHeaders,
+        }
+      );
+    }
+
+    // Prevent reusing the temporary password.
     if (currentPassword === newPassword) {
       return NextResponse.json(
-        { error: "Your new password must be different from the temporary password." },
-        { status: 400 }
+        {
+          error:
+            "Your new password must be different from the temporary password.",
+        },
+        {
+          status: 400,
+          headers: noStoreHeaders,
+        }
       );
     }
 
@@ -93,21 +150,38 @@ export async function POST(request: Request) {
 
     // 5. Remove the temporary-password requirement.
     await prisma.user.update({
-      where: { id: user.id },
+      where: {
+        id: user.id,
+      },
       data: {
         mustChangePassword: false,
       },
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "Password changed successfully.",
-    });
-  } catch {
-    // Do not expose internal authentication or database errors.
+    // 6. Return success without caching the response.
     return NextResponse.json(
-      { error: "Unable to change password. Check your current password and try again." },
-      { status: 400 }
+      {
+        success: true,
+        message: "Password changed successfully.",
+      },
+      {
+        status: 200,
+        headers: noStoreHeaders,
+      }
+    );
+  } catch (error) {
+    // Do not expose internal authentication or database errors.
+    console.error("Temporary password change error:", error);
+
+    return NextResponse.json(
+      {
+        error:
+          "Unable to change password. Check your current password and try again.",
+      },
+      {
+        status: 400,
+        headers: noStoreHeaders,
+      }
     );
   }
 }

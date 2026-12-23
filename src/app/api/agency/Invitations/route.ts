@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
   try {
     const access = await getAgencyAccess({
       headers: request.headers,
+      allowedRoles: ["OWNER", "ADMIN"],
     });
 
     if (!access.ok) {
